@@ -1,0 +1,103 @@
+.backdrop {
+  background: var(--forma-backdrop);
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  background: var(--forma-surface);
+  color: var(--forma-ink);
+  box-shadow: var(--forma-shadow-panel);
+  padding: 1.25rem 1.35rem;
+}
+.content[data-side='right'] {
+  width: min(25rem, calc(100vw - 2rem));
+  height: 100dvh;
+  border-inline-start: 1px solid var(--forma-line);
+}
+.content[data-side='left'] {
+  width: min(25rem, calc(100vw - 2rem));
+  height: 100dvh;
+  border-inline-end: 1px solid var(--forma-line);
+}
+.content[data-side='bottom'] {
+  width: min(36rem, 100vw);
+  max-height: calc(100dvh - 3rem);
+  margin-inline: auto;
+  border-top: 1px solid var(--forma-line);
+  border-radius: var(--forma-radius-card) var(--forma-radius-card) 0 0;
+}
+.content[data-side='top'] {
+  width: min(36rem, 100vw);
+  max-height: calc(100dvh - 3rem);
+  margin-inline: auto;
+  border-bottom: 1px solid var(--forma-line);
+  border-radius: 0 0 var(--forma-radius-card) var(--forma-radius-card);
+}
+.grip,
+.handle {
+  display: block;
+  width: 2.5rem;
+  height: 0.25rem;
+  margin-inline: auto;
+  border-radius: var(--forma-radius-pill);
+  background: var(--forma-line);
+  flex: none;
+}
+.handle {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.handle:hover {
+  background: var(--forma-control-edge);
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.description {
+  margin-top: 0.25rem;
+  font-size: var(--forma-text-sm);
+  color: var(--forma-muted);
+}
+.closeBtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--forma-line);
+  border-radius: var(--forma-radius-control);
+  background: var(--forma-surface);
+  color: var(--forma-muted);
+  cursor: pointer;
+}
+.closeBtn:hover {
+  background: var(--forma-neutral-soft);
+  color: var(--forma-ink);
+}
+.body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--forma-line);
+}
+@media (forced-colors: active) {
+  .content {
+    border-color: CanvasText;
+  }
+}

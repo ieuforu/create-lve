@@ -1,146 +1,169 @@
-import { StudioFooter } from '../components/StudioSite'
 import { Title } from '@solidjs/meta'
-import { Button, Icon, SearchField } from '../design-system'
-import styles from '../components/Catalog.module.css'
-import DemoCard from '../components/DemoCard'
-import { createMemo, createSignal, For, onSettled } from 'solid-js'
-import { categories, demos, type Category } from '../components/ComponentDemos'
-import LayoutShowcase from '../components/LayoutShowcase'
-import StudioHero from '../components/StudioHero'
-import StudioHeader from '../components/StudioHeader'
+import { createMemo, createSignal, For, onSettled, Show } from 'solid-js'
+import catalog from '../features/gallery/Catalog.module.css'
+import { categories, demos, type Category } from '../features/gallery/ComponentDemos'
+import DemoCard from '../features/gallery/DemoCard'
+import LayoutShowcase from '../features/gallery/LayoutShowcase'
+import StudioHero from '../features/gallery/StudioHero'
+import StudioHeader from '../features/shell/StudioHeader'
+import { StudioFooter } from '../features/shell/StudioSite'
+import { Button, SearchField } from '../ui'
 
-const storageKey = 'forma:bookmarks'
+const savedKey = 'forma:saved'
 
 export default function Home() {
-  const [query, setQuery] = createSignal('')
   const [category, setCategory] = createSignal<Category>('全部')
+  const [query, setQuery] = createSignal('')
   const [savedOnly, setSavedOnly] = createSignal(false)
-  const [bookmarks, setBookmarks] = createSignal<string[]>([])
+  const [saved, setSaved] = createSignal<string[]>([])
 
   onSettled(() => {
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
-      if (Array.isArray(saved))
-        setBookmarks(demos.filter((demo) => saved.includes(demo.id)).map((demo) => demo.id))
+      const stored = JSON.parse(localStorage.getItem(savedKey) ?? '[]')
+      if (Array.isArray(stored)) {
+        const validIds = new Set<string>(demos.map((demo) => demo.id))
+        setSaved(stored.filter((id): id is string => typeof id === 'string' && validIds.has(id)))
+      }
     } catch {
-      // Storage can be unavailable in private browsing.
+      /* Ignore storage failure in private windows. */
     }
   })
 
-  const visible = createMemo(() => {
-    const term = query().trim().toLowerCase()
-    return demos.filter(
-      (demo) =>
-        (!savedOnly() || bookmarks().includes(demo.id)) &&
-        (category() === '全部' || demo.category === category()) &&
-        `${demo.title} ${demo.name} ${demo.category} ${demo.description}`
-          .toLowerCase()
-          .includes(term),
-    )
-  })
-
-  function bookmark(id: string, pressed: boolean) {
-    const next = bookmarks().filter((value) => value !== id)
-    if (pressed) next.push(id)
-    setBookmarks(next)
+  function persistSaved(next: string[]) {
+    setSaved(next)
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
+      localStorage.setItem(savedKey, JSON.stringify(next))
     } catch {
-      // The in-memory collection remains available when storage is blocked.
+      /* Ignore storage failure in private windows. */
     }
   }
 
-  function openCollection(saved: boolean) {
-    setSavedOnly(saved)
+  function toggleBookmark(id: string, pressed: boolean) {
+    const current = saved()
+    const next = pressed
+      ? current.includes(id)
+        ? current
+        : [...current, id]
+      : current.filter((item) => item !== id)
+    persistSaved(next)
+  }
+
+  function resetAll() {
     setCategory('全部')
     setQuery('')
+    setSavedOnly(false)
   }
 
+  const shown = createMemo(() => {
+    const keyword = query().trim().toLowerCase()
+    const currentCategory = category()
+    const bookmarks = savedOnly() ? new Set(saved()) : null
+    return demos.filter((demo) => {
+      if (bookmarks && !bookmarks.has(demo.id)) return false
+      if (!bookmarks && currentCategory !== '全部' && demo.category !== currentCategory)
+        return false
+      if (!keyword) return true
+      return (
+        demo.title.toLowerCase().includes(keyword) ||
+        demo.name.toLowerCase().includes(keyword) ||
+        demo.description.toLowerCase().includes(keyword) ||
+        demo.category.toLowerCase().includes(keyword)
+      )
+    })
+  })
+
   return (
-    <div id="studio-top" lang="zh-CN" class="min-h-screen">
-      <Title>Forma Studio · 组件陈列室</Title>
+    <div lang="zh-CN">
+      <Title>Forma Studio · 组件库</Title>
       <StudioHeader
-        onHome={() => openCollection(false)}
+        onHome={resetAll}
         savedOnly={savedOnly()}
-        count={bookmarks().length}
-        onNavigate={(saved) => {
-          openCollection(saved)
-          document.getElementById('catalog')?.scrollIntoView?.({ block: 'start' })
+        count={saved().length}
+        onNavigate={(next) => {
+          setSavedOnly(next)
+          if (next) setCategory('全部')
         }}
       />
 
-      <main class="page-width pt-6 pb-16 sm:pt-8">
-        <StudioHero onExplore={() => openCollection(false)} />
+      <main class="page-width pb-14">
+        <Show when={!savedOnly()}>
+          <StudioHero onExplore={resetAll} />
+        </Show>
 
-        <LayoutShowcase />
-
-        <section id="catalog" aria-labelledby="catalog-title" class="scroll-mt-5 pt-9 sm:pt-11">
+        <section id="catalog" aria-labelledby="catalog-title" class="scroll-mt-5 pt-4 sm:pt-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <h2 id="catalog-title" class={styles.heading}>
-                {savedOnly() ? '我的收藏' : '组件目录'}
+              <h2 id="catalog-title" class={catalog.heading}>
+                {savedOnly() ? '收藏夹' : '组件目录'}
               </h2>
-              <span aria-live="polite" aria-atomic="true" class={styles.count}>
-                <span class="sr-only">当前显示 </span>
-                {visible().length}
-                <span class="sr-only"> 个组件</span>
+              <span class={catalog.count} aria-live="polite">
+                {shown().length}
               </span>
             </div>
             <SearchField
               label="搜索组件"
-              clearLabel="清除"
+              clearLabel="清除搜索"
               value={query()}
               onValueChange={setQuery}
             />
           </div>
-          <div role="group" aria-label="按类别筛选" class="my-5 flex flex-wrap gap-2">
-            <For each={categories}>
-              {(item) => (
-                <Button
-                  variant="chip"
-                  aria-pressed={category() === item ? 'true' : 'false'}
-                  onClick={() => setCategory(item)}
-                >
-                  {item === '全部' && <Icon name="grid" />}
-                  {item}
-                </Button>
-              )}
-            </For>
-          </div>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-5">
-            <For
-              each={visible()}
-              fallback={
-                <div
-                  class={[
-                    styles.empty,
-                    'col-span-full grid min-h-48 place-content-center justify-items-center gap-3',
-                  ]}
-                >
-                  <Icon name={savedOnly() ? 'bookmark' : 'search'} />
-                  <p>
-                    {savedOnly() && !bookmarks().length
-                      ? '收藏夹为空，点击组件卡片的书签即可收藏。'
-                      : '没有匹配的组件。'}
-                  </p>
-                  <Button variant="link" onClick={() => openCollection(false)}>
-                    查看全部组件
+
+          <Show when={!savedOnly()}>
+            <div role="group" aria-label="组件分类" class="mt-4 flex flex-wrap gap-2">
+              <For each={categories}>
+                {(item) => (
+                  <Button
+                    variant="chip"
+                    aria-pressed={category() === item ? 'true' : 'false'}
+                    onClick={() => setCategory(item)}
+                  >
+                    {item}
                   </Button>
-                </div>
-              }
-            >
-              {(demo) => (
-                <DemoCard
-                  demo={demo}
-                  saved={bookmarks().includes(demo.id)}
-                  onBookmark={(pressed) => bookmark(demo.id, pressed)}
-                />
-              )}
-            </For>
-          </div>
+                )}
+              </For>
+            </div>
+          </Show>
+
+          <Show
+            when={shown().length > 0}
+            fallback={
+              <div
+                class={[
+                  catalog.empty,
+                  'mt-6 grid justify-items-center gap-3 px-6 py-10 text-center',
+                ]}
+              >
+                <p>
+                  {savedOnly() && saved().length === 0
+                    ? '收藏夹为空，点击任意组件卡片右上角的书签按钮即可收藏。'
+                    : `没有找到与「${query().trim()}」匹配的组件。`}
+                </p>
+                <Button variant="secondary" onClick={resetAll}>
+                  查看全部组件
+                </Button>
+              </div>
+            }
+          >
+            <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <For each={shown()}>
+                {(demo) => (
+                  <DemoCard
+                    demo={demo}
+                    saved={saved().includes(demo.id)}
+                    onBookmark={(pressed) => toggleBookmark(demo.id, pressed)}
+                  />
+                )}
+              </For>
+            </div>
+          </Show>
         </section>
+
+        <Show when={!savedOnly()}>
+          <LayoutShowcase />
+        </Show>
       </main>
-      <StudioFooter active="/" onHome={() => openCollection(false)} />
+
+      <StudioFooter active="/" onHome={resetAll} />
     </div>
   )
 }

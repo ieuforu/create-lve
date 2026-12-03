@@ -108,9 +108,9 @@ Also:
 
 ## Project entry
 
-This Solid 2 app uses file-based routes in `src/routes` and shared UI in `src/components`.
-Import Forma controls from `src/design-system`. Define shared visual tokens in
-`src/design-system/theme.css` and component appearance in CSS Modules. Use ui-sdk
+This Solid 2 app follows a unidirectional three-layer structure: file-based routes in `src/routes`, feature modules in `src/features` (`shell`, `gallery`, `portfolio`, `dashboard`), and reusable Forma UI primitives in `src/ui`.
+Import Forma controls from `src/ui`. Define shared visual tokens (light and dark themes) in
+`src/ui/theme.css` and component appearance in CSS Modules. Use ui-sdk
 parts and their documented state attributes for interactions. Use Tailwind CSS v4
 utilities for page layout. The application loads the theme once in `src/App.css`.
 Use the package manager recorded in `package.json` for dependencies and scripts (Bun or pnpm). See [the current project summary](README.md#current-project-summary) for the baseline and verification commands.

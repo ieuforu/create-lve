@@ -1,6 +1,6 @@
 @layer ui-sdk;
 @import 'tailwindcss' source('./');
-@import './design-system/theme.css';
+@import './ui/theme.css';
 
 @theme inline {
   --spacing: var(--forma-space);

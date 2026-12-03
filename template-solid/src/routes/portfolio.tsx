@@ -1,9 +1,9 @@
 import { Title } from '@solidjs/meta'
 import { createMemo, createSignal, For } from 'solid-js'
-import { StudioFooter, StudioSiteHeader } from '../components/StudioSite'
-import { works, useStudioProfile } from '../components/studioData'
-import { Button, DetailDialog } from '../design-system'
-import s from '../components/Portfolio.module.css'
+import s from '../features/portfolio/Portfolio.module.css'
+import { StudioFooter, StudioSiteHeader } from '../features/shell/StudioSite'
+import { works, useStudioProfile } from '../features/shell/studioData'
+import { Button, DetailDialog } from '../ui'
 
 export default function Portfolio() {
   const { profile } = useStudioProfile()

@@ -19,3 +19,28 @@ if (!window.matchMedia) {
 
 Element.prototype.getAnimations ??= () => []
 Element.prototype.scrollIntoView ??= () => {}
+
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
+
+if (typeof globalThis.CSS === 'undefined') {
+  Object.defineProperty(globalThis, 'CSS', {
+    configurable: true,
+    value: { supports: () => false },
+  })
+} else if (typeof globalThis.CSS.supports !== 'function') {
+  Object.defineProperty(globalThis.CSS, 'supports', {
+    configurable: true,
+    value: () => false,
+  })
+}
+
+// jsdom ships `[popover] { display: none }` without implementing showPopover()/:popover-open.
+const popoverShim = document.createElement('style')
+popoverShim.textContent = '[popover][data-open]:not([hidden]) { display: block !important; }'
+document.head.appendChild(popoverShim)

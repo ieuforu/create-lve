@@ -1,12 +1,12 @@
 import { Title } from '@solidjs/meta'
 import { useSearchParams } from '@solidjs/router'
 import { createMemo, For, Match, Show, Switch as View } from 'solid-js'
-import { createNotifications, DashboardLayout, Distribution, Toast } from '../design-system'
-import { StudioFooter, StudioSiteHeader } from '../components/StudioSite'
-import { DeskFiles, statusTone } from '../components/DeskFiles'
-import StudioSettings from '../components/StudioSettings'
-import { files, useStudioProfile } from '../components/studioData'
-import s from '../components/Desk.module.css'
+import s from '../features/dashboard/Desk.module.css'
+import { DeskFiles, statusTone } from '../features/dashboard/DeskFiles'
+import StudioSettings from '../features/dashboard/StudioSettings'
+import { StudioFooter, StudioSiteHeader } from '../features/shell/StudioSite'
+import { files, useStudioProfile } from '../features/shell/studioData'
+import { createNotifications, DashboardLayout, Distribution, Toast } from '../ui'
 
 const links = [
   { label: '总览', href: '/dashboard' },
