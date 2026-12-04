@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { HTTPError, TimeoutError, type Options } from 'ky'
-import { ApiError, NetworkError, apiDelete, apiGet, apiPost, apiPut, http } from './http'
+import { ApiError, NetworkError, apiDelete, apiGet, apiPatch, apiPost, apiPut, http } from './http'
 import { queryClient } from './queryClient'
 
 const options: Options = {
@@ -11,6 +11,7 @@ const methods = [
   { method: 'GET', request: apiGet },
   { method: 'POST', request: apiPost },
   { method: 'PUT', request: apiPut },
+  { method: 'PATCH', request: apiPatch },
   { method: 'DELETE', request: apiDelete },
 ]
 
@@ -69,6 +70,45 @@ describe('HTTP errors and retries', () => {
       await expect(
         queryClient.fetchQuery({
           queryKey: ['retry-contract'],
+          queryFn: ({ signal }) => apiGet('users', { prefix: options.prefix, fetch, signal }),
+          retryDelay: 0,
+        }),
+      ).rejects.toBeInstanceOf(ApiError)
+      expect(fetch).toHaveBeenCalledTimes(2)
+    } finally {
+      queryClient.clear()
+    }
+  })
+
+  it.each([400, 401, 403, 404, 422])(
+    'does not retry deterministic HTTP %i errors in Query',
+    async (status) => {
+      const fetch = vi
+        .fn()
+        .mockImplementation(async () => jsonResponse({ message: 'Client error' }, status))
+      try {
+        await expect(
+          queryClient.fetchQuery({
+            queryKey: ['retry-contract-4xx', status],
+            queryFn: ({ signal }) => apiGet('users', { prefix: options.prefix, fetch, signal }),
+            retryDelay: 0,
+          }),
+        ).rejects.toBeInstanceOf(ApiError)
+        expect(fetch).toHaveBeenCalledTimes(1)
+      } finally {
+        queryClient.clear()
+      }
+    },
+  )
+
+  it.each([408, 429])('retries transient HTTP %i errors once in Query', async (status) => {
+    const fetch = vi
+      .fn()
+      .mockImplementation(async () => jsonResponse({ message: 'Retryable' }, status))
+    try {
+      await expect(
+        queryClient.fetchQuery({
+          queryKey: ['retry-contract-transient', status],
           queryFn: ({ signal }) => apiGet('users', { prefix: options.prefix, fetch, signal }),
           retryDelay: 0,
         }),

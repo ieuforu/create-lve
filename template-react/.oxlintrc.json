@@ -15,8 +15,82 @@
           {
             "patterns": [
               {
-                "group": ["#/app", "#/app/**", "#/routes", "#/routes/**", "#/features/**"],
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/routes",
+                  "#/routes/**",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "../../..",
+                  "../../../**"
+                ],
                 "message": "Features may not depend on app, routes, or another feature. Keep same-feature imports relative and promote shared domain code when a second feature needs it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/*/*/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/routes",
+                  "#/routes/**",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "../..",
+                  "../../**"
+                ],
+                "message": "Features may not depend on app, routes, or another feature. Use #/* across module boundaries and keep relative imports inside the same feature."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/*/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/routes",
+                  "#/routes/**",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "..",
+                  "../**"
+                ],
+                "message": "Features may not depend on app, routes, or another feature. Use #/* across module boundaries and keep relative imports inside the same feature."
               }
             ]
           }
@@ -37,9 +111,48 @@
                   "#/routes",
                   "#/routes/**",
                   "#/features",
-                  "#/features/**"
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "../..",
+                  "../../**"
                 ],
-                "message": "Shared UI primitives may not depend on application or feature code."
+                "message": "Shared UI primitives may not depend on application or feature code. Use #/* for cross-boundary imports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/ui/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/routes",
+                  "#/routes/**",
+                  "#/features",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "..",
+                  "../**"
+                ],
+                "message": "Shared UI primitives may not depend on application or feature code. Use #/* for cross-boundary imports."
               }
             ]
           }
@@ -62,7 +175,52 @@
                   "#/features",
                   "#/features/**",
                   "#/components",
-                  "#/components/**"
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "../..",
+                  "../../**"
+                ],
+                "message": "Infrastructure may not depend on application, route, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/lib/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/routes",
+                  "#/routes/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "..",
+                  "../**"
                 ],
                 "message": "Infrastructure may not depend on application, route, feature, or UI code."
               }
@@ -87,7 +245,17 @@
                   "#/features",
                   "#/features/**",
                   "#/components",
-                  "#/components/**"
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "../../..",
+                  "../../../**"
                 ],
                 "message": "Shared domain rules must stay framework-neutral and may not depend on application, route, feature, or UI code."
               }
@@ -110,7 +278,15 @@
                   "#/features",
                   "#/features/**",
                   "#/components",
-                  "#/components/**"
+                  "#/components/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "..",
+                  "../**"
                 ],
                 "message": "Application composition wires providers and generated routing; product UI belongs to features."
               }
@@ -127,7 +303,45 @@
           {
             "patterns": [
               {
-                "group": ["#/app", "#/app/**", "#/components", "#/components/**"],
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/components",
+                  "**/components/**",
+                  "../..",
+                  "../../**"
+                ],
+                "message": "Routes map URLs to feature entries; they must not own or import UI primitives directly."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/routes/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/components",
+                  "**/components/**",
+                  "..",
+                  "../**"
+                ],
                 "message": "Routes map URLs to feature entries; they must not own or import UI primitives directly."
               }
             ]

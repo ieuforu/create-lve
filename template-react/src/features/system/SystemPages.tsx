@@ -1,9 +1,17 @@
+import { useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import './system.css'
 
-export function AppErrorPage({ error }: ErrorComponentProps) {
+export function AppErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter()
+  const { reset: resetQueries } = useQueryErrorResetBoundary()
+
+  function handleRetry() {
+    resetQueries()
+    reset()
+    void router.invalidate()
+  }
 
   return (
     <SystemPage
@@ -13,10 +21,7 @@ export function AppErrorPage({ error }: ErrorComponentProps) {
       copy="The route could not finish its work. Retry it without throwing away the rest of the application."
       detail={import.meta.env.DEV ? errorMessage(error) : undefined}
     >
-      <button
-        className="system-action system-action-primary"
-        onClick={() => void router.invalidate()}
-      >
+      <button type="button" className="system-action system-action-primary" onClick={handleRetry}>
         Try again
       </button>
       <Link to="/" className="system-action system-action-secondary">

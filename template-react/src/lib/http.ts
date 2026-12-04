@@ -64,6 +64,10 @@ export function apiPut<T = unknown>(url: string, opts?: Options): Promise<T | un
   return http.put(url, opts).json<T | undefined>()
 }
 
+export function apiPatch<T = unknown>(url: string, opts?: Options): Promise<T | undefined> {
+  return http.patch(url, opts).json<T | undefined>()
+}
+
 export function apiDelete<T = unknown>(url: string, opts?: Options): Promise<T | undefined> {
   return http.delete(url, opts).json<T | undefined>()
 }
