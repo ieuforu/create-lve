@@ -224,10 +224,11 @@ describe('transport errors and cancellation', () => {
         }),
     )
     const failure = apiGet('users', { ...options, fetch, signal: controller.signal })
-    const assertion = expect(failure).rejects.toBe(reason)
+    // Attach a handler before aborting so Vitest does not flag a transient unhandled rejection.
+    failure.catch(() => undefined)
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
     controller.abort(reason)
-    await assertion
+    await expect(failure).rejects.toBe(reason)
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 

@@ -68,6 +68,15 @@ meet, and record that reason in the change that adds it.
 Selectors must return primitives or existing references. Update state immutably;
 `setState` skips subscribers when the next state is the same reference.
 
+## Styling
+
+- Default to Tailwind CSS v4 utilities, semantic theme tokens (`bg-background`,
+  `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, etc.),
+  and primitives from `#/components/ui`.
+- Reserve standalone feature `.css` files for bespoke art direction or complex
+  CSS rules that do not fit utilities cleanly (`landing.css` is only for the
+  disposable starter page).
+
 ## Imports
 
 - Use `#/*` imports across module boundaries.

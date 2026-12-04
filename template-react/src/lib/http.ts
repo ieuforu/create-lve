@@ -16,7 +16,7 @@ export class ApiError extends Error {
 }
 
 // --- Config ---
-const API_PREFIX = import.meta.env.VITE_API_URL ?? '/api'
+const API_PREFIX = import.meta.env.VITE_API_URL || '/api'
 
 // --- Ky instance ---
 export const http: KyInstance = ky.create({
