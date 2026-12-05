@@ -246,6 +246,10 @@
             "patterns": [
               {
                 "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
                   "#/app",
                   "#/app/**",
                   "#/routes",
@@ -265,7 +269,85 @@
                   "../../..",
                   "../../../**"
                 ],
-                "message": "Shared domain rules must stay framework-neutral and may not depend on application, route, feature, or UI code."
+                "message": "Shared domain rules must stay framework-neutral and may not depend on React, application, route, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/*/*.{ts,tsx}", "src/entities/*/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "#/app",
+                  "#/app/**",
+                  "#/routes",
+                  "#/routes/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "../..",
+                  "../../**"
+                ],
+                "message": "Shared domain rules must stay framework-neutral and may not depend on React, application, route, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/*.{ts,tsx}", "src/entities/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "#/app",
+                  "#/app/**",
+                  "#/routes",
+                  "#/routes/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/routes",
+                  "**/routes/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "..",
+                  "../**"
+                ],
+                "message": "Shared domain rules must stay framework-neutral and may not depend on React, application, route, feature, or UI code."
               }
             ]
           }
