@@ -1,6 +1,6 @@
 {
   "name": "create-lve",
-  "version": "0.9.4",
+  "version": "0.10.0",
   "description": "A fast, opinionated frontend project scaffolder for React, Vue and Solid.",
   "keywords": [
     "create",
