@@ -61,7 +61,9 @@ function stripVariants(token) {
     if (idx === -1) break
     current = current.slice(idx + 1)
   }
-  return current.startsWith('!') ? current.slice(1) : current
+  if (current.startsWith('!')) current = current.slice(1)
+  if (current.endsWith('!')) current = current.slice(0, -1)
+  return current
 }
 
 function isRestyleClass(token) {
@@ -72,6 +74,25 @@ function isRestyleClass(token) {
       ? base.startsWith(prefix)
       : base === prefix || base.startsWith(`${prefix}-`),
   )
+}
+
+function extractReturnedStrings(stmt) {
+  if (!stmt) return []
+  if (stmt.type === 'ReturnStatement') {
+    return extractStaticStrings(stmt.argument)
+  }
+  if (stmt.type === 'BlockStatement') {
+    return stmt.body.flatMap((child) => extractReturnedStrings(child))
+  }
+  if (stmt.type === 'IfStatement') {
+    return [...extractReturnedStrings(stmt.consequent), ...extractReturnedStrings(stmt.alternate)]
+  }
+  if (stmt.type === 'SwitchStatement') {
+    return stmt.cases.flatMap((switchCase) =>
+      switchCase.consequent.flatMap((child) => extractReturnedStrings(child)),
+    )
+  }
+  return []
 }
 
 function extractStaticStrings(node) {
@@ -92,7 +113,7 @@ function extractStaticStrings(node) {
     return [...extractStaticStrings(node.consequent), ...extractStaticStrings(node.alternate)]
   }
   if (node.type === 'LogicalExpression') {
-    return extractStaticStrings(node.right)
+    return [...extractStaticStrings(node.left), ...extractStaticStrings(node.right)]
   }
   if (node.type === 'ArrayExpression') {
     return node.elements.flatMap((el) => extractStaticStrings(el))
@@ -113,9 +134,7 @@ function extractStaticStrings(node) {
     return extractStaticStrings(node.body)
   }
   if (node.type === 'BlockStatement') {
-    return node.body.flatMap((stmt) =>
-      stmt.type === 'ReturnStatement' ? extractStaticStrings(stmt.argument) : [],
-    )
+    return extractReturnedStrings(node)
   }
   return []
 }
@@ -135,6 +154,8 @@ const plugin = {
         messages: {
           noRestyle:
             "Do not restyle UI primitive <{{component}}> with '{{className}}'. Keep external className for layout only, or add a formal variant in src/components/ui.",
+          noRestyleVariant:
+            "Do not restyle UI variant helper {{helper}}() with '{{className}}'. Keep external className for layout only, or add a formal variant in src/components/ui.",
         },
       },
       create(context) {
@@ -144,6 +165,7 @@ const plugin = {
         }
 
         const uiComponents = new Map()
+        const uiVariantHelpers = new Map()
 
         return {
           ImportDeclaration(node) {
@@ -155,13 +177,11 @@ const plugin = {
               if (spec.type !== 'ImportSpecifier') continue
               const importedName = spec.imported?.name
               const localName = spec.local?.name
-              if (
-                importedName &&
-                localName &&
-                /^[A-Z]/.test(importedName) &&
-                !EXEMPT_LAYOUT_CONTAINERS.has(importedName)
-              ) {
+              if (!importedName || !localName) continue
+              if (/^[A-Z]/.test(importedName) && !EXEMPT_LAYOUT_CONTAINERS.has(importedName)) {
                 uiComponents.set(localName, importedName)
+              } else if (/^[a-z][A-Za-z0-9]*Variants$/.test(importedName)) {
+                uiVariantHelpers.set(localName, importedName)
               }
             }
           },
@@ -186,6 +206,42 @@ const plugin = {
                       },
                     })
                     return
+                  }
+                }
+              }
+            }
+          },
+          CallExpression(node) {
+            if (node.callee?.type !== 'Identifier') return
+            const helperName = uiVariantHelpers.get(node.callee.name)
+            if (!helperName) return
+
+            for (const arg of node.arguments) {
+              if (arg?.type !== 'ObjectExpression') continue
+              for (const prop of arg.properties) {
+                if (prop.type !== 'Property' || prop.computed) continue
+                const keyName =
+                  prop.key?.type === 'Identifier'
+                    ? prop.key.name
+                    : prop.key?.type === 'Literal' && typeof prop.key.value === 'string'
+                      ? prop.key.value
+                      : null
+                if (keyName !== 'className' && keyName !== 'class') continue
+
+                const rawStrings = extractStaticStrings(prop.value)
+                for (const str of rawStrings) {
+                  for (const token of str.split(/\s+/)) {
+                    if (isRestyleClass(token)) {
+                      context.report({
+                        node: prop,
+                        messageId: 'noRestyleVariant',
+                        data: {
+                          helper: helperName,
+                          className: token,
+                        },
+                      })
+                      return
+                    }
                   }
                 }
               }

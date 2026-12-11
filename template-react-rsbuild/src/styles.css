@@ -76,26 +76,26 @@
   --success-soft: light-dark(rgb(5 150 105 / 0.1), rgb(52 211 153 / 0.14));
 
   /* Tactile elevation */
-  --shadow-control: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4));
-  --shadow-primary:
+  --elevation-control: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4));
+  --elevation-primary:
     inset 0 1px 0 light-dark(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.8)),
     0 1px 2px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5));
-  --shadow-input: inset 0 1px 1.5px rgb(0 0 0 / 0.03);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.03), 0 4px 12px rgb(0 0 0 / 0.025);
-  --shadow-overlay: 0 4px 16px rgb(12 20 17 / 0.08), 0 1px 3px rgb(12 20 17 / 0.06);
+  --elevation-input: inset 0 1px 1.5px rgb(0 0 0 / 0.03);
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 0.03), 0 4px 12px rgb(0 0 0 / 0.025);
+  --elevation-overlay: 0 4px 16px rgb(12 20 17 / 0.08), 0 1px 3px rgb(12 20 17 / 0.06);
 
   @media (prefers-color-scheme: dark) {
     &:not(:has(> head > meta[name='color-scheme'][content='light'])) {
-      --shadow-input: inset 0 1px 2px rgb(0 0 0 / 0.25);
-      --shadow-card: 0 1px 3px rgb(0 0 0 / 0.42);
-      --shadow-overlay: 0 10px 30px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+      --elevation-input: inset 0 1px 2px rgb(0 0 0 / 0.25);
+      --elevation-card: 0 1px 3px rgb(0 0 0 / 0.42);
+      --elevation-overlay: 0 10px 30px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
     }
   }
 
   &:has(> head > meta[name='color-scheme'][content='dark']) {
-    --shadow-input: inset 0 1px 2px rgb(0 0 0 / 0.25);
-    --shadow-card: 0 1px 3px rgb(0 0 0 / 0.42);
-    --shadow-overlay: 0 10px 30px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+    --elevation-input: inset 0 1px 2px rgb(0 0 0 / 0.25);
+    --elevation-card: 0 1px 3px rgb(0 0 0 / 0.42);
+    --elevation-overlay: 0 10px 30px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
   }
 }
 
@@ -109,11 +109,11 @@
   --radius-lg: calc(var(--radius) * 1.35);
   --radius-xl: calc(var(--radius) * 1.8);
 
-  --shadow-control: var(--shadow-control);
-  --shadow-primary: var(--shadow-primary);
-  --shadow-input: var(--shadow-input);
-  --shadow-card: var(--shadow-card);
-  --shadow-overlay: var(--shadow-overlay);
+  --shadow-control: var(--elevation-control);
+  --shadow-primary: var(--elevation-primary);
+  --shadow-input: var(--elevation-input);
+  --shadow-card: var(--elevation-card);
+  --shadow-overlay: var(--elevation-overlay);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -7,7 +7,7 @@ A minimal, long-term maintainable React SPA starter built on the Rstack + Oxc to
 - **Build & Compiler**: Rsbuild 2 (Rspack 2.3 + SWC Next + native React Compiler), TypeScript 7
 - **UI & Design System**: React 19, 14 owned Base UI (`@base-ui/react`) primitives, Mint `light-dark()` semantic tokens, Tailwind CSS v4, CSS Modules, `cn`, `cva`
 - **Routing & Data**: React Router (Data Mode, SPA only), TanStack Query, native `fetch` wrapper
-- **Quality & Guardrails**: Oxfmt (import + Tailwind class sorting), Oxlint (layer boundaries + `ds/no-restyle` plugin), Rstest
+- **Quality & Guardrails**: Oxfmt (import + Tailwind class sorting), Oxlint (layer boundaries + `ds/no-restyle` plugin), Rstest (happy-dom + Testing Library)
 
 ## Project Structure
 
@@ -51,7 +51,7 @@ The dev server runs at [http://localhost:3000](http://localhost:3000).
 | `pnpm fmt:check`  | Check formatting without modifying files                   |
 | `pnpm lint`       | Run Oxlint (warnings fail the check)                       |
 | `pnpm typecheck`  | Run TypeScript 7 (`tsc --noEmit`)                          |
-| `pnpm test`       | Run Rstest unit tests (reusing `rsbuild.config.ts`)        |
+| `pnpm test`       | Run Rstest unit and component tests                        |
 | `pnpm test:watch` | Run Rstest in watch mode                                   |
 | `pnpm check`      | Run `fmt:check`, `lint`, `typecheck`, and `test`           |
 
