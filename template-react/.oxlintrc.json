@@ -10,7 +10,13 @@
   "ignorePatterns": ["src/routeTree.gen.ts"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["off", { "allowConstantExport": true }],
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
+    "react/no-deriving-state-in-effects": "error",
+    "react/no-array-index-key": "error",
+    "react/jsx-no-constructed-context-values": "error",
+    "react/no-object-type-as-default-prop": "error",
+    "react/button-has-type": "error",
+    "react/no-danger": "error",
     "typescript/no-explicit-any": "error",
     "vitest/require-mock-type-parameters": "off"
   },
@@ -108,6 +114,7 @@
     {
       "files": ["src/components/ui/**/*.{ts,tsx}"],
       "rules": {
+        "react/only-export-components": "off",
         "no-restricted-imports": [
           "error",
           {
@@ -388,6 +395,7 @@
     {
       "files": ["src/routes/**/*.{ts,tsx}"],
       "rules": {
+        "react/only-export-components": "off",
         "no-restricted-imports": [
           "error",
           {
@@ -415,6 +423,7 @@
     {
       "files": ["src/routes/*.{ts,tsx}"],
       "rules": {
+        "react/only-export-components": "off",
         "no-restricted-imports": [
           "error",
           {
@@ -437,6 +446,12 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "files": ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+      "rules": {
+        "react/only-export-components": "off"
       }
     }
   ]

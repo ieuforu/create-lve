@@ -68,6 +68,44 @@ meet, and record that reason in the change that adds it.
 Selectors must return primitives or existing references. Update state immutably;
 `setState` skips subscribers when the next state is the same reference.
 
+## Runtime invariants
+
+### Remote data and route loaders
+
+- Never fetch business or remote data inside `useEffect`. Model remote reads as
+  reusable `queryOptions` / `infiniteQueryOptions` that forward `({ signal })`
+  into `#/lib/http` (for example `apiGet('/items', { signal })`) and consume
+  them with TanStack Query (`useQuery`, `useSuspenseQuery`, `useInfiniteQuery`).
+- Start URL-known requests early in route `loader` via
+  `context.queryClient.prefetchQuery` or `ensureQueryData` instead of waiting
+  for child components to mount in a waterfall.
+- Keep one canonical `queryKey` per remote resource across the app. Invalidate
+  or update it through `queryClient`; never mirror version counters in a client
+  store just to re-trigger a query.
+- Use `refetchInterval` for polling and `refetchOnWindowFocus` for focus sync
+  instead of manual `setInterval` or `focus`/`visibilitychange` listeners.
+
+### Effects, derived state and identity
+
+- Compute derived values (including loading flags) during render. Do not mirror
+  props or query results in `useState` + `useEffect`.
+- Reserve `useEffect` for synchronizing with external browser systems (DOM APIs,
+  subscriptions, `AbortController`, `URL.revokeObjectURL`). Cleanup must remain
+  idempotent under React `<StrictMode>` (`setup → cleanup → setup`).
+- Do not pair an urgent local `setState` remount `key` with an async router
+  `navigate()` assuming the URL prop updates in the same frame. Never put query
+  timestamps (`dataUpdatedAt`) in a component `key`.
+
+### Failure ownership and React Compiler
+
+- Treat the root `errorComponent` as a last-resort fallback. Wrap independent
+  complex or third-party subtrees (rich editors, charts, streaming panes) in
+  `<ErrorBoundary resetKey={...}>` from `#/components/ui/ErrorBoundary` so the
+  navigation shell remains usable.
+- Keep render pure: never mutate props, state, or refs during render. Rely on
+  React Compiler instead of spraying manual `useMemo`/`useCallback`; add manual
+  memoization only for measured hot paths or explicit `memo()` boundaries.
+
 ## Styling
 
 - Default to Tailwind CSS v4 utilities, semantic theme tokens (`bg-background`,
