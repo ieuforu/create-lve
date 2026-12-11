@@ -20,6 +20,19 @@ const RESTYLE_PREFIXES = [
   'pe-',
 ]
 
+const ALLOWED_LAYOUT_CLASSES = new Set([
+  'text-left',
+  'text-center',
+  'text-right',
+  'text-justify',
+  'text-start',
+  'text-end',
+  'text-wrap',
+  'text-nowrap',
+  'text-balance',
+  'text-pretty',
+])
+
 const EXEMPT_LAYOUT_CONTAINERS = new Set([
   'CardContent',
   'DialogBody',
@@ -27,11 +40,25 @@ const EXEMPT_LAYOUT_CONTAINERS = new Set([
   'ErrorBoundary',
 ])
 
+function findTopLevelColon(value) {
+  let bracketDepth = 0
+  let parenDepth = 0
+  for (let i = 0; i < value.length; i++) {
+    const ch = value[i]
+    if (ch === '[') bracketDepth++
+    else if (ch === ']' && bracketDepth > 0) bracketDepth--
+    else if (ch === '(') parenDepth++
+    else if (ch === ')' && parenDepth > 0) parenDepth--
+    else if (ch === ':' && bracketDepth === 0 && parenDepth === 0) return i
+  }
+  return -1
+}
+
 function stripVariants(token) {
   let current = token.trim()
-  while (current.includes(':')) {
-    const idx = current.indexOf(':')
-    if (current.slice(0, idx).includes('[')) break
+  while (true) {
+    const idx = findTopLevelColon(current)
+    if (idx === -1) break
     current = current.slice(idx + 1)
   }
   return current.startsWith('!') ? current.slice(1) : current
@@ -39,7 +66,7 @@ function stripVariants(token) {
 
 function isRestyleClass(token) {
   const base = stripVariants(token)
-  if (!base) return false
+  if (!base || ALLOWED_LAYOUT_CLASSES.has(base)) return false
   return RESTYLE_PREFIXES.some((prefix) =>
     prefix.endsWith('-')
       ? base.startsWith(prefix)
@@ -66,6 +93,29 @@ function extractStaticStrings(node) {
   }
   if (node.type === 'LogicalExpression') {
     return extractStaticStrings(node.right)
+  }
+  if (node.type === 'ArrayExpression') {
+    return node.elements.flatMap((el) => extractStaticStrings(el))
+  }
+  if (node.type === 'ObjectExpression') {
+    return node.properties.flatMap((prop) => {
+      if (prop.type !== 'Property' || prop.computed) return []
+      if (prop.key?.type === 'Literal' && typeof prop.key.value === 'string') {
+        return [prop.key.value]
+      }
+      if (prop.key?.type === 'Identifier') {
+        return [prop.key.name]
+      }
+      return []
+    })
+  }
+  if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression') {
+    return extractStaticStrings(node.body)
+  }
+  if (node.type === 'BlockStatement') {
+    return node.body.flatMap((stmt) =>
+      stmt.type === 'ReturnStatement' ? extractStaticStrings(stmt.argument) : [],
+    )
   }
   return []
 }

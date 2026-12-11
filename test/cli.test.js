@@ -191,7 +191,8 @@ test('the npm package contains required files without generated artifacts', () =
   })
 
   assert.equal(result.status, 0, result.stderr)
-  const [{ files }] = JSON.parse(result.stdout)
+  const packed = JSON.parse(result.stdout)
+  const { files } = Array.isArray(packed) ? packed[0] : Object.values(packed)[0]
   const paths = new Set(files.map((file) => file.path))
   assert.equal(paths.has('LICENSE'), true)
   assert.equal(paths.has('template-react/_gitignore'), true)

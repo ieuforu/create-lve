@@ -1,6 +1,22 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark {
+  &:where(
+    :root:has(> head > meta[name='color-scheme'][content='dark']),
+    :root:has(> head > meta[name='color-scheme'][content='dark']) *
+  ) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not(:has(> head > meta[name='color-scheme'][content='light'])),
+      :root:not(:has(> head > meta[name='color-scheme'][content='light'])) *
+    ) {
+      @slot;
+    }
+  }
+}
 
 :root {
   color-scheme: light dark;
@@ -60,28 +76,27 @@
   --success-soft: light-dark(rgb(5 150 105 / 0.1), rgb(52 211 153 / 0.14));
 
   /* Tactile elevation */
-  --shadow-control: light-dark(0 1px 2px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4));
-  --shadow-primary: light-dark(
-    inset 0 1px 0 rgb(255 255 255 / 0.15),
-    0 1px 2px rgb(0 0 0 / 0.16),
-    inset 0 1px 0 rgb(255 255 255 / 0.8),
-    0 1px 2px rgb(0 0 0 / 0.5)
-  );
-  --shadow-input: light-dark(
-    inset 0 1px 1.5px rgb(0 0 0 / 0.03),
-    inset 0 1px 2px rgb(0 0 0 / 0.25)
-  );
-  --shadow-card: light-dark(
-    0 1px 2px rgb(0 0 0 / 0.03),
-    0 4px 12px rgb(0 0 0 / 0.025),
-    0 1px 3px rgb(0 0 0 / 0.42)
-  );
-  --shadow-overlay: light-dark(
-    0 4px 16px rgb(12 20 17 / 0.08),
-    0 1px 3px rgb(12 20 17 / 0.06),
-    0 10px 30px rgb(0 0 0 / 0.55),
-    0 2px 6px rgb(0 0 0 / 0.4)
-  );
+  --shadow-control: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4));
+  --shadow-primary:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.8)),
+    0 1px 2px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5));
+  --shadow-input: inset 0 1px 1.5px rgb(0 0 0 / 0.03);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.03), 0 4px 12px rgb(0 0 0 / 0.025);
+  --shadow-overlay: 0 4px 16px rgb(12 20 17 / 0.08), 0 1px 3px rgb(12 20 17 / 0.06);
+
+  @media (prefers-color-scheme: dark) {
+    &:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+      --shadow-input: inset 0 1px 2px rgb(0 0 0 / 0.25);
+      --shadow-card: 0 1px 3px rgb(0 0 0 / 0.42);
+      --shadow-overlay: 0 10px 30px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+    }
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    --shadow-input: inset 0 1px 2px rgb(0 0 0 / 0.25);
+    --shadow-card: 0 1px 3px rgb(0 0 0 / 0.42);
+    --shadow-overlay: 0 10px 30px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+  }
 }
 
 @theme inline {

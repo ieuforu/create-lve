@@ -143,7 +143,15 @@ export async function httpRequest<T = unknown>(
     return undefined
   }
 
-  const text = await response.text()
+  let text: string
+  try {
+    text = await response.text()
+  } catch (error) {
+    if (timeoutSignal?.aborted && !signal?.aborted) {
+      throw new TimeoutError(timeout, { cause: error })
+    }
+    throw error
+  }
   if (text === '') return undefined
 
   return JSON.parse(text) as T

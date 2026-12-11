@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { Button, buttonVariants } from '#/components/ui/button'
-import { applySchemeMeta, getStoredScheme, toggleColorScheme } from '#/lib/theme'
+import { toggleColorScheme } from '#/lib/theme'
 
 import styles from './HomePage.module.css'
 
@@ -49,16 +49,6 @@ const COMMANDS = [
 
 export function HomePage() {
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null)
-
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === 'color-scheme') {
-        applySchemeMeta(getStoredScheme())
-      }
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
 
   useEffect(() => {
     if (!copiedCmd) return
@@ -126,12 +116,12 @@ export function HomePage() {
             <Button type="button" variant="outline" size="sm" onClick={toggleColorScheme}>
               <span className={`${styles.iconToDark} items-center gap-1.5`}>
                 <MoonIcon />
-                <span>Dark</span>
+                <span aria-hidden="true">Dark</span>
                 <span className="sr-only">Switch to dark theme</span>
               </span>
               <span className={`${styles.iconToLight} items-center gap-1.5`}>
                 <SunIcon />
-                <span>Light</span>
+                <span aria-hidden="true">Light</span>
                 <span className="sr-only">Switch to light theme</span>
               </span>
             </Button>
@@ -237,7 +227,7 @@ export function HomePage() {
               <span aria-hidden="true" className="text-muted-foreground">
                 &rarr;
               </span>
-              <span className="text-muted-foreground">components/ui + lib</span>
+              <span className="text-muted-foreground">domain + components/ui + lib</span>
             </div>
           </section>
 
