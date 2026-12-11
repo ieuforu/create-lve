@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { Button, buttonVariants } from '#/components/ui/button'
+import { applySchemeMeta, getStoredScheme, toggleColorScheme } from '#/lib/theme'
 
 import styles from './HomePage.module.css'
 
@@ -23,10 +24,10 @@ const LAYERS = [
   },
   {
     index: '03',
-    meta: 'BASE UI / CVA / CN',
+    meta: 'BASE UI / MINT DS',
     title: 'UI',
     description:
-      'Accessible headless primitives composed with semantic Tailwind v4 tokens and scoped CSS Modules.',
+      '14 owned Base UI primitives driven by semantic Tailwind v4 tokens, guarded by oxlint ds/no-restyle.',
     mark: <UiMark />,
   },
   {
@@ -45,42 +46,6 @@ const COMMANDS = [
   { cmd: 'pnpm test', detail: 'Run Rstest via Rspack adapter' },
   { cmd: 'pnpm build', detail: 'Typecheck and production bundle' },
 ] as const
-
-function getStoredScheme(): 'light' | 'dark' | null {
-  try {
-    const value = localStorage.getItem('color-scheme')
-    return value === 'light' || value === 'dark' ? value : null
-  } catch {
-    return null
-  }
-}
-
-function applySchemeMeta(scheme: 'light' | 'dark' | null) {
-  const meta = document.querySelector('meta[name="color-scheme"]')
-  if (meta) {
-    meta.setAttribute('content', scheme ?? 'light dark')
-  }
-}
-
-function toggleColorScheme() {
-  const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  const systemScheme = systemDark ? 'dark' : 'light'
-  const currentRendered = getStoredScheme() ?? systemScheme
-  const target = currentRendered === 'dark' ? 'light' : 'dark'
-  const nextStored = target === systemScheme ? null : target
-
-  try {
-    if (nextStored) {
-      localStorage.setItem('color-scheme', nextStored)
-    } else {
-      localStorage.removeItem('color-scheme')
-    }
-  } catch {
-    // Apply to current document even if storage is blocked.
-  }
-
-  applySchemeMeta(nextStored)
-}
 
 export function HomePage() {
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null)
@@ -158,13 +123,7 @@ export function HomePage() {
               Docs
               <ArrowUpRightIcon />
             </a>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="rounded-none font-mono text-xs"
-              onClick={toggleColorScheme}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={toggleColorScheme}>
               <span className={`${styles.iconToDark} items-center gap-1.5`}>
                 <MoonIcon />
                 <span>Dark</span>
@@ -204,7 +163,7 @@ export function HomePage() {
               <div className="mt-10 flex flex-wrap items-center gap-5">
                 <a
                   href="#architecture"
-                  className={buttonVariants({ size: 'lg', className: 'rounded-none px-6' })}
+                  className={buttonVariants({ size: 'lg', className: 'px-6' })}
                 >
                   Inspect structure
                   <ArrowDownIcon />
@@ -323,7 +282,6 @@ export function HomePage() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="rounded-none font-mono text-xs text-muted-foreground hover:text-foreground"
                         onClick={() => handleCopy(item.cmd)}
                       >
                         {isCopied ? 'Copied' : 'Copy'}

@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc"],
+  "jsPlugins": ["./oxlint-ds-plugin.mjs"],
   "env": {
     "browser": true
   },
@@ -17,7 +18,8 @@
     "react/no-object-type-as-default-prop": "error",
     "react/button-has-type": "error",
     "react/no-danger": "error",
-    "typescript/no-explicit-any": "error"
+    "typescript/no-explicit-any": "error",
+    "ds/no-restyle": "error"
   },
   "overrides": [
     {

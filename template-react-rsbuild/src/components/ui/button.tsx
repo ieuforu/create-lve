@@ -4,20 +4,21 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '#/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent text-sm leading-none font-medium transition-colors transition-opacity outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent text-[13px] leading-none font-medium tracking-[-0.005em] transition-[color,background-color,border-color,box-shadow,transform] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:opacity-88',
-        secondary: 'bg-secondary text-secondary-foreground hover:opacity-85',
-        outline: 'border-border bg-card text-card-foreground hover:bg-muted',
-        ghost: 'hover:bg-muted',
-        destructive: 'bg-destructive text-white hover:opacity-90',
+        default: 'bg-primary text-primary-foreground shadow-primary hover:bg-primary-hover',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-accent',
+        outline: 'border-input bg-card text-foreground shadow-control hover:bg-muted/70',
+        ghost: 'text-muted-foreground hover:bg-accent hover:text-foreground',
+        destructive:
+          'bg-destructive text-destructive-foreground shadow-control hover:bg-destructive/90',
       },
       size: {
-        sm: 'min-h-8 gap-1.5 px-3 py-1.5 text-xs',
-        default: 'min-h-9 gap-2 px-4 py-2',
-        lg: 'min-h-11 gap-2 px-5 py-2.5',
+        sm: 'min-h-7.5 gap-1.5 px-2.5 py-1 text-xs',
+        default: 'min-h-8.5 gap-1.5 px-3.5 py-1.5',
+        lg: 'min-h-10 gap-2 px-4.5 py-2 text-sm',
       },
     },
     defaultVariants: {

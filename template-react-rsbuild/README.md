@@ -1,29 +1,34 @@
 # React + Rsbuild Starter
 
-A minimal, long-term maintainable React SPA starter built on the Rstack + Oxc toolchain.
+A minimal, long-term maintainable React SPA starter built on the Rstack + Oxc toolchain with an owned Mint Design System.
 
 ## Stack
 
 - **Build & Compiler**: Rsbuild 2 (Rspack 2.3 + SWC Next + native React Compiler), TypeScript 7
-- **UI & Styling**: React 19, Base UI (`@base-ui/react`), Tailwind CSS v4, CSS Modules, `cn`, `cva`
+- **UI & Design System**: React 19, 14 owned Base UI (`@base-ui/react`) primitives, Mint `light-dark()` semantic tokens, Tailwind CSS v4, CSS Modules, `cn`, `cva`
 - **Routing & Data**: React Router (Data Mode, SPA only), TanStack Query, native `fetch` wrapper
-- **Quality & Tests**: Oxfmt (with Tailwind class sorting), Oxlint (with layer boundaries), Rstest
+- **Quality & Guardrails**: Oxfmt (import + Tailwind class sorting), Oxlint (layer boundaries + `ds/no-restyle` plugin), Rstest
 
 ## Project Structure
 
-Dependency flow is strictly one-way (`app -> features -> components/ui + lib`) and enforced by Oxlint:
+Dependency flow is strictly one-way (`app -> features -> domain + components/ui + lib`) and enforced by Oxlint:
 
 ```text
 src/
-├── app/              # Providers, RootLayout, and Data Mode router
+├── app/              # Providers (QueryClient, Toaster), RootLayout, and Data Mode router
 ├── features/         # Self-contained product features (no cross-feature imports)
-├── components/ui/    # Reusable UI primitives (Base UI + cva + cn)
-├── lib/              # Infrastructure (native fetch http, queryClient, utils, store)
-├── styles.css        # Tailwind v4, semantic light-dark() tokens, and @layer base
+├── domain/           # Pure framework-neutral TS models, parsers, and state machines (optional)
+├── components/ui/    # 14 owned Base UI primitives + ErrorBoundary (guarded by ds/no-restyle)
+├── lib/              # Infrastructure (http, queryClient, theme, store, useStore, utils)
+├── styles.css        # Tailwind v4, Mint light-dark() tokens, View Transitions baseline
 └── index.tsx         # Application entry point
 ```
 
 Use `#/*` for cross-module imports and relative paths within the same feature.
+
+## Customizing the Design System
+
+All 14 UI primitives consume semantic tokens from `src/styles.css` (`--background`, `--card`, `--primary`, `--brand`, `--radius`, `--shadow-*`, `--font-*`). Re-theme colors, radius, elevation, or typography in `src/styles.css` without editing component code, or customize component variants directly in `src/components/ui/`.
 
 ## Getting Started
 

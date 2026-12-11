@@ -197,9 +197,12 @@ test('the npm package contains required files without generated artifacts', () =
   assert.equal(paths.has('template-react/_gitignore'), true)
   for (const file of [
     '_gitignore',
+    'oxlint-ds-plugin.mjs',
     'rsbuild.config.ts',
     'rstest.config.ts',
     'src/app/router.ts',
+    'src/components/ui/toast.tsx',
+    'src/lib/theme.ts',
     '.agents/skills/rsbuild-best-practices/SKILL.md',
     'skills-lock.json',
   ]) {
