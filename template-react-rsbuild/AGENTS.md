@@ -13,6 +13,24 @@
 - Base UI (`@base-ui/react`), Tailwind CSS v4, CSS Modules, `cn`, and `cva`
 - Rstest (`@rstest/core` + `@rstest/adapter-rsbuild`), Oxlint (with `oxlint-ds-plugin.mjs`), and Oxfmt
 
+## Core Philosophy
+
+**Model data flow, async races, and business lifecycles before writing UI. Treat React strictly as a thin, boring view projection.**
+
+1. **Never bind business lifecycles to component lifecycles**
+   - Component mount/unmount is strictly a view event, never the start or end of a business workflow.
+   - Never trap business state, drafts, polling, or background tasks inside component state or `useEffect` mount/unmount hooks.
+2. **Single, explicit ownership for every resource**
+   - **URL & navigation state** -> **Router** (search params, non-blocking `prefetchQuery` loaders, `shouldRevalidate`).
+   - **Server state, cache, polling & async races** -> **TanStack Query** (canonical `queryKey`, `({ signal })` abort cancellation, `refetchInterval`, optimistic cache rollback).
+   - **Client business state & drafts** -> **External Store** (`#/lib/store` bridged via `useSyncExternalStore`) and pure framework-neutral **Domain** models / finite state machines (`src/domain/<name>`).
+   - **Cross-module orchestration** -> Pure TypeScript logic layer (`src/domain` / store actions / query helpers). Never use React components as glue to synchronize modules.
+   - **Ephemeral UI-only state** (focus, hover, open/closed, synchronous input echo) -> Local React state.
+3. **Keep components thin and "boring"**
+   - A component does only two things: read snapshots to render UI primitives, and forward user intents.
+   - Derive values during render; never mirror props, URL params, or query results into `useState` + `useEffect`.
+   - Reserve `useEffect` strictly for external browser synchronization (DOM APIs, `window` events, `URL.revokeObjectURL`) with `<StrictMode>`-safe idempotent cleanup.
+
 ## Architecture (One-Way Flow)
 
 ```text
@@ -35,10 +53,11 @@ app (providers + router) -> features -> domain + components/ui + lib
 
 ## State, Async & Transitions
 
-- Keep components thin: move state transitions, URL filter parsing, and validation rules into pure functions in `src/domain/<name>`.
-- TanStack Query owns remote/server state: always forward `({ signal })` into `#/lib/http` for AbortSignal race cancellation, use `placeholderData: keepPreviousData` for search/filter lists, and write optimistic mutations as `cancelQueries` -> snapshot -> optimistic patch -> rollback + `toast.error` -> `invalidateQueries`.
-- React Router owns shareable URL state: prefetch non-blockingly in route `loader` via `void queryClient.prefetchQuery(...)` and pair with `shouldRevalidate` when search params update per keystroke so typing remains synchronous and never blocks on fetches.
-- React owns local interaction state (use `useReducer` + discriminated unions for multi-phase workflows); use `#/lib/store` (`useSyncExternalStore`) only for global client state that does not belong to URL, Query, or React local state.
+- Never fetch business or remote data inside `useEffect`, and never create a fresh Promise inside render for `use(promise)` (Suspense/`use()` has no built-in cache and will infinite-loop; use TanStack Query or pass a stable cached/loader Promise). Keep one canonical `queryKey` per remote resource, forward `({ signal })` into `#/lib/http`, use `placeholderData: keepPreviousData` for search/filter lists, use `refetchInterval` instead of manual `setInterval`, and implement optimistic mutations as `cancelQueries` -> snapshot -> optimistic patch -> rollback + `toast.error` -> `invalidateQueries`.
+- Prefetch URL-known data non-blockingly in route `loader` via `void queryClient.prefetchQuery(...)`, and pair with `shouldRevalidate` when search params update per keystroke so typing stays 0ms synchronous.
+- For `useSyncExternalStore` / `#/lib/store`, ensure `getSnapshot` returns a referentially stable value when unchanged (never `JSON.parse` inline) and define read freshness when no subscribers are mounted. Never put heavy synchronous JS inside a `startTransition` callback (the callback itself runs synchronously).
+- Wrap independent failure-prone subtrees in local `<ErrorBoundary resetKey={...}>` from `#/components/ui/ErrorBoundary` rather than relying solely on the root fallback.
+- Keep render pure and optimize the dominant cost (React render vs browser Style/Layout/Paint): prefer moving state down, `children` composition, and React Compiler over premature manual `memo`/`useMemo`/`useCallback`.
 - For smooth list/card height transitions, use React 19.3 `<ViewTransition>` + `useDeferredValue` with `:root { view-transition-name: none; }`, keeping interactive inputs and filter toolbars outside `<ViewTransition>` snapshots.
 - Use `#/*` across module boundaries and relative imports within the same feature.
 

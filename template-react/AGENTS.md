@@ -8,6 +8,24 @@
 - Base UI, Tailwind CSS v4 and CVA
 - Vitest, Testing Library, Oxlint and Oxfmt
 
+## Core Philosophy
+
+**Model data flow, async races, and business lifecycles before writing UI. Treat React strictly as a thin, boring view projection.**
+
+1. **Never bind business lifecycles to component lifecycles**
+   - Component mount/unmount is strictly a view event, never the start or end of a business workflow.
+   - Never trap business state, drafts, polling, or background tasks inside component state or `useEffect` mount/unmount hooks.
+2. **Single, explicit ownership for every resource**
+   - **URL & navigation state** -> **TanStack Router** (search schemas, route loaders, guards).
+   - **Server state, cache, polling & async races** -> **TanStack Query** (canonical `queryKey`, `({ signal })` abort cancellation, `refetchInterval`, optimistic cache rollback).
+   - **Client business state & drafts** -> **External Store** (`#/lib/store` bridged via `useSyncExternalStore`) and pure framework-neutral **Domain** models / finite state machines (`src/domain/<name>`).
+   - **Cross-module orchestration** -> Pure TypeScript logic layer (`src/domain` / store actions / query helpers). Never use React components as glue to synchronize modules.
+   - **Ephemeral UI-only state** (focus, hover, open/closed, synchronous input echo) -> Local React state.
+3. **Keep components thin and "boring"**
+   - A component does only two things: read snapshots to render UI primitives, and forward user intents.
+   - Derive values during render; never mirror props, URL params, or query results into `useState` + `useEffect`.
+   - Reserve `useEffect` strictly for external browser synchronization (DOM APIs, `window` events, `URL.revokeObjectURL`) with `<StrictMode>`-safe idempotent cleanup.
+
 ## One-way flow
 
 Keep application code moving in one direction:
@@ -82,6 +100,7 @@ Selectors must return primitives or existing references. Update state immutably;
 - Keep one canonical `queryKey` per remote resource across the app. Invalidate
   or update it through `queryClient`; never mirror version counters in a client
   store just to re-trigger a query.
+- Never call `fetch()` inside `use(promise)` during render: Suspense and `use()` carry no cache and will infinite-loop on newly created Promises. Use TanStack Query (`useSuspenseQuery`) or pass a stable Promise created in a route loader, event handler, or external cache.
 - Use `refetchInterval` for polling and `refetchOnWindowFocus` for focus sync
   instead of manual `setInterval` or `focus`/`visibilitychange` listeners.
 
@@ -102,9 +121,8 @@ Selectors must return primitives or existing references. Update state immutably;
   complex or third-party subtrees (rich editors, charts, streaming panes) in
   `<ErrorBoundary resetKey={...}>` from `#/components/ui/ErrorBoundary` so the
   navigation shell remains usable.
-- Keep render pure: never mutate props, state, or refs during render. Rely on
-  React Compiler instead of spraying manual `useMemo`/`useCallback`; add manual
-  memoization only for measured hot paths or explicit `memo()` boundaries.
+- For `useSyncExternalStore` / `#/lib/store`, `getSnapshot` must return a referentially stable value when unchanged (never `JSON.parse` inline) and define read freshness when subscriber count drops to zero. Never put heavy synchronous JS inside a `startTransition` callback (only state updates inside it are deferred).
+- Keep render pure: never mutate props, state, or refs during render. Optimize the dominant cost (React render vs browser Style/Layout/Paint), preferring moving state down, `children` composition, and React Compiler over premature manual `memo`/`useMemo`/`useCallback`.
 
 ## Styling
 
