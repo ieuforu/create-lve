@@ -3,5 +3,6 @@ import { defineConfig } from '@rstest/core'
 
 export default defineConfig({
   extends: withRsbuildConfig(),
-  testEnvironment: 'node',
+  testEnvironment: 'happy-dom',
+  setupFiles: ['./src/test/setup.ts'],
 })

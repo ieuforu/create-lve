@@ -61,12 +61,14 @@ export function SelectTrigger({
 }
 
 export interface SelectContentProps extends SelectPrimitive.Popup.Props {
+  side?: SelectPrimitive.Positioner.Props['side']
   sideOffset?: number
   align?: SelectPrimitive.Positioner.Props['align']
 }
 
 export function SelectContent({
   className,
+  side,
   sideOffset = 6,
   align = 'start',
   children,
@@ -78,6 +80,7 @@ export function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
+        side={side}
         sideOffset={sideOffset}
         align={align}
         alignItemWithTrigger={false}

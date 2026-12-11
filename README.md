@@ -83,6 +83,8 @@ output and a copyable command to continue manually.
 
 ## Current project summary
 
+On 2026-12-11, `create-lve` added the `react-rsbuild` template (`template-react-rsbuild`) built on Rsbuild 2 (Rspack 2.3 + SWC Next + React Compiler) with React Router Data Mode, TanStack Query, 14 owned `@base-ui/react` primitives styled with Mint `light-dark()` semantic tokens in [src/styles.css](template-react-rsbuild/src/styles.css), the `ds/no-restyle` Oxlint plugin ([oxlint-ds-plugin.mjs](template-react-rsbuild/oxlint-ds-plugin.mjs)), and Rstest + `happy-dom` unit and component tests.
+
 On 2026-12-03, the Solid template reorganized into a three-layer structure (`src/routes`, `src/features`, and `src/ui`), unified all components under [src/ui/index.ts](template-solid/src/ui/index.ts), added `Combobox`, `SegmentedControl`, `Drawer`, `AlertDialog`, and a persistent light/dark theme toggle, and expanded the suite to 14 component tests.
 
 The [v0.9.0 release](https://github.com/ieuforu/create-lve/releases/tag/v0.9.0) expands the Solid starter with a searchable gallery of 20 examples, four layout samples, a print portfolio, and a studio dashboard. The [design system](template-solid/src/ui/index.ts) exports responsive navigation, form controls, menus, dialogs, and notifications. The portfolio and dashboard share a browser-local studio profile. On 2026-11-27 the Bun project passed its production build and nine tests. Desktop and mobile Chrome checks on the production preview covered navigation, filters, validation, and saved profile changes.

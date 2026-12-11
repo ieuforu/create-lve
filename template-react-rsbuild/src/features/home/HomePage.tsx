@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { Button, buttonVariants } from '#/components/ui/button'
+import { Button } from '#/components/ui/button'
 import { toggleColorScheme } from '#/lib/theme'
 
 import styles from './HomePage.module.css'
@@ -151,13 +151,10 @@ export function HomePage() {
               </p>
 
               <div className="mt-10 flex flex-wrap items-center gap-5">
-                <a
-                  href="#architecture"
-                  className={buttonVariants({ size: 'lg', className: 'px-6' })}
-                >
+                <Button nativeButton={false} size="lg" render={<a href="#architecture" />}>
                   Inspect structure
                   <ArrowDownIcon />
-                </a>
+                </Button>
                 <a
                   href="#commands"
                   className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"

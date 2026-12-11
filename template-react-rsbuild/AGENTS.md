@@ -11,7 +11,7 @@
 - Rsbuild 2 (Rspack 2.3 + SWC Next) and TypeScript 7
 - React Router (Data Mode, SPA only) and TanStack Query
 - Base UI (`@base-ui/react`), Tailwind CSS v4, CSS Modules, `cn`, and `cva`
-- Rstest (`@rstest/core` + `@rstest/adapter-rsbuild`), Oxlint (with `oxlint-ds-plugin.mjs`), and Oxfmt
+- Rstest (`@rstest/core` + `@rstest/adapter-rsbuild` + `happy-dom` + `@testing-library/react`), Oxlint (with `oxlint-ds-plugin.mjs`), and Oxfmt
 
 ## Core Philosophy
 

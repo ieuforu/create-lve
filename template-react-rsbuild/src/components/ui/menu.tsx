@@ -11,12 +11,14 @@ export const MenuTrigger = MenuPrimitive.Trigger
 export const MenuGroup = MenuPrimitive.Group
 
 export interface MenuContentProps extends MenuPrimitive.Popup.Props {
+  side?: MenuPrimitive.Positioner.Props['side']
   sideOffset?: number
   align?: MenuPrimitive.Positioner.Props['align']
 }
 
 export function MenuContent({
   className,
+  side,
   sideOffset = 6,
   align = 'end',
   children,
@@ -27,7 +29,12 @@ export function MenuContent({
 
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner sideOffset={sideOffset} align={align} className="z-50 outline-none">
+      <MenuPrimitive.Positioner
+        side={side}
+        sideOffset={sideOffset}
+        align={align}
+        className="z-50 outline-none"
+      >
         <MenuPrimitive.Popup
           data-slot="menu-content"
           className={

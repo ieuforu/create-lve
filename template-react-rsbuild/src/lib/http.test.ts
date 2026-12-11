@@ -75,4 +75,27 @@ describe('http', () => {
 
     await expect(apiGet('/slow', { timeout: 20 })).rejects.toBeInstanceOf(TimeoutError)
   })
+
+  it('throws TimeoutError when response body stream exceeds timeout', async () => {
+    globalThis.fetch = rs.fn<typeof fetch>().mockImplementation((_input, init) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'Content-Type': 'application/json' }),
+        text: () =>
+          new Promise<string>((_resolve, reject) => {
+            const abort = () => {
+              reject(init?.signal?.reason ?? new DOMException('Timed out', 'TimeoutError'))
+            }
+            if (init?.signal?.aborted) {
+              abort()
+              return
+            }
+            init?.signal?.addEventListener('abort', abort, { once: true })
+          }),
+      } as unknown as Response),
+    )
+
+    await expect(apiGet('/slow-body', { timeout: 20 })).rejects.toBeInstanceOf(TimeoutError)
+  })
 })
