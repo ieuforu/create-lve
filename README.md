@@ -10,13 +10,14 @@ pnpm create lve
 
 ## Options
 
-| Template | Description                   |
-| -------- | ----------------------------- |
-| React 19 | TanStack Router + React Query |
-| Vue 3    | Vue Router + Pinia + Reka UI  |
-| Solid 2  | Solid Router + ui-sdk         |
+| Template        | Description                                           |
+| --------------- | ----------------------------------------------------- |
+| React 19        | Vite 8 + TanStack Router + React Query + Vitest       |
+| React (Rsbuild) | Rsbuild 2 + React Router (Data Mode) + Query + Rstest |
+| Vue 3           | Vite 8 + Vue Router + Pinia + Reka UI                 |
+| Solid 2         | Vite 8 + Solid Router + ui-sdk                        |
 
-All templates use **Vite `^8.4.0`** and **Tailwind CSS v4**.
+All templates use **Tailwind CSS v4**, **TypeScript**, and **Oxfmt + Oxlint**.
 
 ## Requirements
 
@@ -36,6 +37,7 @@ pnpm create lve my-app
 pnpm create lve my-app --yes
 
 # Choose a template directly
+pnpm create lve my-app --template react-rsbuild
 pnpm create lve my-app --template vue
 
 # Start with the Forma Studio Solid component gallery
@@ -72,11 +74,11 @@ output and a copyable command to continue manually.
 - React 19 / Vue 3 / Solid 2
 - Tailwind CSS v4
 - TypeScript
-- Vite 8
-- TanStack Router and Query in the React templates
-- React Compiler (React template)
+- Vite 8 and Rsbuild 2 (Rspack 2.3 + SWC Next)
+- TanStack Router or React Router (Data Mode) + TanStack Query in the React templates
+- React Compiler (React templates)
 - oxfmt + oxlint
-- Vitest
+- Vitest and Rstest
 - pnpm, with Bun also supported for Solid
 
 ## Current project summary

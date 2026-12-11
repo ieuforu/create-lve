@@ -15,6 +15,11 @@ import {
 const { version } = fs.readJsonSync(new URL('./package.json', import.meta.url))
 const templates = [
   { value: 'react', label: 'React', hint: 'TanStack Router · React Query · Tailwind CSS' },
+  {
+    value: 'react-rsbuild',
+    label: 'React (Rsbuild)',
+    hint: 'Rsbuild · React Router · React Query · Rstest',
+  },
   { value: 'vue', label: 'Vue', hint: 'Vue Router · Pinia · Reka UI · Tailwind CSS' },
   { value: 'solid', label: 'Solid 2', hint: 'Solid Router · ui-sdk · Tailwind CSS' },
 ]
@@ -67,6 +72,7 @@ function printHelp() {
 示例：
   pnpm create lve
   pnpm create lve my-app
+  pnpm create lve my-app --template react-rsbuild
   pnpm create lve my-app --template vue
   pnpm create lve my-app --template solid
   bun create lve my-app --template solid
@@ -155,7 +161,7 @@ function packageName(targetDir) {
     .replace(/[^a-z0-9._-]+/g, '-')
     .replace(/^[._-]+/, '')
     .slice(0, 214)
-  return !name || ['node_modules', 'favicon.ico'].includes(name) ? 'lve-app' : name
+  return !name || ['node_modules', 'favicon.ico'].includes(name) ? 'react-app' : name
 }
 
 function hasGitAncestor(targetDir) {
@@ -214,7 +220,7 @@ async function main() {
   }
 
   printIntro()
-  const defaultDirectory = 'lve-app'
+  const defaultDirectory = 'react-app'
   const projectPath =
     directory ??
     (flags.default

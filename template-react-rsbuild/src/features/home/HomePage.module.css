@@ -1,0 +1,119 @@
+.skipLink {
+  position: fixed;
+  z-index: 50;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transform: translateY(-160%);
+}
+
+.skipLink:focus-visible {
+  transform: translateY(0);
+}
+
+.displayTitle {
+  font-size: clamp(2.85rem, 1.4rem + 5.2vw, 6.4rem);
+  font-weight: 520;
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.displayAccent {
+  display: block;
+  margin-block-start: 0.14em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.sectionTitle {
+  font-size: clamp(1.85rem, 1.2rem + 2.2vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.statementTitle {
+  font-size: clamp(1.75rem, 1.15rem + 2vw, 2.85rem);
+  font-weight: 440;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.heroWireframe {
+  position: absolute;
+  inset-inline-end: -2.5rem;
+  inset-block-end: -2rem;
+  inline-size: clamp(14rem, 26vw, 24rem);
+  opacity: 0.08;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.cardEmblem svg {
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Two-state color-scheme icon visibility without JS hydration mismatch */
+.iconToLight {
+  display: none;
+}
+
+.iconToDark {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .iconToLight {
+    display: inline-flex;
+  }
+
+  :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .iconToDark {
+    display: none;
+  }
+}
+
+:global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .iconToLight {
+  display: inline-flex;
+}
+
+:global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .iconToDark {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .enterDelayed {
+    animation: rise 680ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

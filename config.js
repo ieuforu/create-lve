@@ -57,7 +57,11 @@ async function applyProjectTransform(ctx) {
 
   const documentPath = path.join(
     targetDir,
-    ctx.framework === 'solid' ? 'src/Document.tsx' : 'index.html',
+    ctx.framework === 'solid'
+      ? 'src/Document.tsx'
+      : ctx.framework === 'react-rsbuild'
+        ? 'rsbuild.config.ts'
+        : 'index.html',
   )
   if (fs.existsSync(documentPath)) {
     let content = await fs.readFile(documentPath, 'utf-8')

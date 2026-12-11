@@ -5,6 +5,7 @@
   "keywords": [
     "create",
     "react",
+    "rsbuild",
     "scaffolding",
     "solidjs",
     "tailwindcss",
@@ -28,6 +29,7 @@
     "index.js",
     "config.js",
     "template-react",
+    "template-react-rsbuild",
     "template-vue",
     "template-solid",
     "!template-*/.tanstack",
