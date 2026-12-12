@@ -15,10 +15,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `template-react/src/routeTree.gen.ts` is generated — never edit it.
 - All CLI user-facing text is Chinese, and `test/cli.test.js` asserts on those strings. Update tests when wording changes.
 - Style is oxfmt with no semicolons and single quotes; each template has its own formatter and linter configuration. The Solid template loads `oxlint.solid.ts` explicitly so root checks can run before template dependencies are installed.
+- Shared dependency versions and shared React design-system files (`template-react-rsbuild` -> `template-react`) are governed by `scripts/catalog.json` and `scripts/sync.mjs`. Edit `scripts/catalog.json` (or the shared source file in `template-react-rsbuild`) and run `pnpm sync`.
 
 ## Verification
 
-- CLI changes: `pnpm check` (fmt:check + oxlint + `node --test test/cli.test.js`).
+- CLI changes: `pnpm check` (`sync:check` + `fmt:check` + `oxlint` + `node --test test/cli.test.js`).
 - Template changes: also `cd template-<name> && pnpm install && pnpm check` (template lockfiles are gitignored).
 - `pnpm test:smoke` generates all templates, installs and builds them (slow, needs network) — ask before running it. `LVE_BROWSER_TESTS=1` adds Playwright e2e.
 

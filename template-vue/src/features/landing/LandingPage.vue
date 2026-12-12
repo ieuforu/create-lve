@@ -128,8 +128,7 @@ const flow = [
         <div class="vue-flow-grid">
           <article v-for="step in flow" :key="step.title" class="vue-flow-card">
             <div class="vue-card-meta">
-              <span>{{ step.label }}</span
-              ><span>{{ step.index }}</span>
+              <span>{{ step.label }}</span><span>{{ step.index }}</span>
             </div>
             <div class="vue-card-mark" aria-hidden="true">{{ step.index }}</div>
             <div>

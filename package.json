@@ -46,15 +46,17 @@
   ],
   "type": "module",
   "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "sync:check": "node scripts/sync.mjs --check",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --ignore-pattern template-react-rsbuild && oxlint template-react-rsbuild",
     "lint:fix": "oxlint --fix --ignore-pattern template-react-rsbuild && oxlint --fix template-react-rsbuild",
     "test": "node --test test/cli.test.js",
     "test:smoke": "node test/smoke.mjs",
-    "prepublishOnly": "pnpm fmt:check && pnpm lint",
+    "prepublishOnly": "pnpm sync:check && pnpm fmt:check && pnpm lint",
     "prepare": "husky",
-    "check": "pnpm fmt:check && pnpm lint && pnpm test",
+    "check": "pnpm sync:check && pnpm fmt:check && pnpm lint && pnpm test",
     "release:patch": "node scripts/release.mjs patch",
     "release:minor": "node scripts/release.mjs minor",
     "release:major": "node scripts/release.mjs major"
@@ -67,8 +69,8 @@
   "devDependencies": {
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
-    "oxfmt": "^0.67.0",
-    "oxlint": "^1.90.0"
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs}": [
