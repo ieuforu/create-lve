@@ -50,6 +50,6 @@
       "src/lib/useStore.ts",
       "src/lib/utils.ts"
     ],
-    "directories": ["src/components/ui"]
+    "directories": ["src/components/ui", "src/features/mint"]
   }
 }

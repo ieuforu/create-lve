@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Button, buttonVariants } from '#/components/ui/button'
 import { toggleColorScheme } from '#/lib/theme'
 
@@ -34,7 +36,13 @@ const flow = [
   },
 ] as const
 
-export function LandingPage() {
+export interface LandingPageProps {
+  renderMintLink?: (props: { className: string; children: ReactNode }) => ReactNode
+}
+
+export function LandingPage({ renderMintLink }: LandingPageProps) {
+  const heroMintClass = buttonVariants({ variant: 'outline', size: 'lg' })
+
   return (
     <div className="landing-shell">
       <a className="landing-skip" href="#content">
@@ -55,6 +63,11 @@ export function LandingPage() {
         <nav aria-label="Primary navigation">
           <a href="#flow">Flow</a>
           <a href="#principles">Principles</a>
+          {renderMintLink ? (
+            renderMintLink({ className: '', children: 'Mint DS' })
+          ) : (
+            <a href="/mint">Mint DS</a>
+          )}
           <a href="https://github.com/ieuforu/create-lve" target="_blank" rel="noreferrer">
             GitHub <ArrowUpRightIcon />
           </a>
@@ -93,6 +106,13 @@ export function LandingPage() {
               <a href="#flow" className={buttonVariants({ size: 'lg' })}>
                 See the flow <ArrowDownIcon />
               </a>
+              {renderMintLink ? (
+                renderMintLink({ className: heroMintClass, children: 'Explore Mint DS' })
+              ) : (
+                <a href="/mint" className={heroMintClass}>
+                  Explore Mint DS
+                </a>
+              )}
               <a
                 className="landing-text-link"
                 href="https://github.com/ieuforu/create-lve"

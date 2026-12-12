@@ -20,7 +20,7 @@ export function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
 }
 
 const tabsListVariants = cva(
-  'group/tabs-list relative inline-flex max-w-full items-center overflow-x-auto',
+  'group/tabs-list relative inline-flex max-w-full items-center overflow-x-auto overflow-y-hidden',
   {
     variants: {
       variant: {

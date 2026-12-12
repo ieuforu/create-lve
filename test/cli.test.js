@@ -199,6 +199,7 @@ test('the npm package contains required files without generated artifacts', () =
     '_gitignore',
     'oxlint-ds-plugin.mjs',
     'src/components/ui/toast.tsx',
+    'src/features/mint/MintShowcase.tsx',
     'src/lib/theme.ts',
   ]) {
     assert.equal(paths.has(`template-react/${file}`), true, file)
@@ -210,6 +211,7 @@ test('the npm package contains required files without generated artifacts', () =
     'rstest.config.ts',
     'src/app/router.ts',
     'src/components/ui/toast.tsx',
+    'src/features/mint/MintShowcase.tsx',
     'src/lib/theme.ts',
     '.agents/skills/rsbuild-best-practices/SKILL.md',
     'skills-lock.json',

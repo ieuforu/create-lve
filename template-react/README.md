@@ -63,4 +63,6 @@ Set the public API base URL in `.env.example`.
 `light-dark()` semantic tokens in `src/styles.css` and guarded by
 `ds/no-restyle` (`oxlint-ds-plugin.mjs`), so visual customization happens via
 CSS variables in `src/styles.css` or formal `cva` variants in
-`src/components/ui` without external CLI wrappers.
+`src/components/ui` without external CLI wrappers. Visit `/mint` to explore the
+interactive Mint showcase (`src/features/mint` + `src/routes/mint.tsx`), and
+delete both when you are ready to ship your own product features.

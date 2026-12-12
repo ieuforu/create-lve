@@ -13,6 +13,30 @@ test('the production landing tells the architecture story', async ({ page }) => 
   )
 })
 
+test('the interactive Mint design system showcase works across desktop and narrow viewports', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Explore Mint DS' }).click()
+  await expect(page).toHaveURL(/\/mint$/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Quiet tokens.')
+
+  await page.getByRole('tab', { name: 'Badge' }).click()
+  await expect(page.getByText('<Badge variant="brand" dot>Mint token</Badge>')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Open Dialog' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Publish release v0.13.0')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  const width = await page.evaluate('document.documentElement.scrollWidth')
+  expect(width).toBeLessThanOrEqual(390)
+
+  await page.getByRole('link', { name: 'Starter' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
 test('the landing remains inside a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')

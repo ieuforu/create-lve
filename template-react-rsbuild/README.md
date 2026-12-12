@@ -30,6 +30,8 @@ Use `#/*` for cross-module imports and relative paths within the same feature.
 
 All 14 UI primitives consume semantic tokens from `src/styles.css` (`--background`, `--card`, `--primary`, `--brand`, `--radius`, `--shadow-*`, `--font-*`). Re-theme colors, radius, elevation, or typography in `src/styles.css` without editing component code, or customize component variants directly in `src/components/ui/`.
 
+Visit `/mint` during development to inspect the live Mint Design System showcase (surface hierarchy, live `createTheme` brand seeds, interactive playground, all 14 Base UI primitives, and the `ds/no-restyle` agent contract). When starting your product, delete `src/features/mint/` and the `/mint` route entry in `src/app/router.ts`.
+
 ## Getting Started
 
 ```bash

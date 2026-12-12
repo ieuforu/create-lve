@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 
 import { Button, buttonVariants } from '#/components/ui/button'
 import { toggleColorScheme } from '#/lib/theme'
@@ -47,7 +47,11 @@ const COMMANDS = [
   { cmd: 'pnpm build', detail: 'Typecheck and production bundle' },
 ] as const
 
-export function HomePage() {
+export interface HomePageProps {
+  renderMintLink?: (props: { className: string; children: ReactNode }) => ReactNode
+}
+
+export function HomePage({ renderMintLink }: HomePageProps) {
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null)
 
   useEffect(() => {
@@ -64,6 +68,10 @@ export function HomePage() {
       setCopiedCmd(null)
     }
   }
+
+  const navMintClass =
+    'inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring'
+  const heroMintClass = buttonVariants({ variant: 'outline', size: 'lg' })
 
   return (
     <div className="min-h-svh bg-background text-foreground">
@@ -104,11 +112,18 @@ export function HomePage() {
             >
               Workflow
             </a>
+            {renderMintLink ? (
+              renderMintLink({ className: navMintClass, children: 'Mint DS' })
+            ) : (
+              <a href="/mint" className={navMintClass}>
+                Mint DS
+              </a>
+            )}
             <a
               href="https://rsbuild.rs"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="hidden items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:inline-flex"
             >
               Docs
               <ArrowUpRightIcon />
@@ -150,11 +165,18 @@ export function HomePage() {
                 Base UI primitives, Data Mode routing, and strict lint boundaries out of the box.
               </p>
 
-              <div className="mt-10 flex flex-wrap items-center gap-5">
+              <div className="mt-10 flex flex-wrap items-center gap-4">
                 <a href="#architecture" className={buttonVariants({ size: 'lg' })}>
                   Inspect structure
                   <ArrowDownIcon />
                 </a>
+                {renderMintLink ? (
+                  renderMintLink({ className: heroMintClass, children: 'Explore Mint DS' })
+                ) : (
+                  <a href="/mint" className={heroMintClass}>
+                    Explore Mint DS
+                  </a>
+                )}
                 <a
                   href="#commands"
                   className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
