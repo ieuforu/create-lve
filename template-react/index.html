@@ -8,11 +8,20 @@
       name="description"
       content="A deliberate React starter with one clear path from route to feature."
     />
+    <meta name="color-scheme" content="light dark" />
     <title>__APP_NAME__</title>
+    <script>
+      try {
+        var s = localStorage.getItem('color-scheme')
+        if (s === 'light' || s === 'dark') {
+          document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', s)
+        }
+      } catch {}
+    </script>
   </head>
 
   <body>
-    <div id="react-root"></div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

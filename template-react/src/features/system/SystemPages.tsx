@@ -1,7 +1,18 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query'
-import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { Link, Outlet, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+
 import { Button, buttonVariants } from '#/components/ui/button'
+import { Toaster } from '#/components/ui/toast'
+
+export function RootShell() {
+  return (
+    <>
+      <Outlet />
+      <Toaster />
+    </>
+  )
+}
 
 export function AppErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter()
@@ -64,7 +75,7 @@ function SystemPage({
   return (
     <main className="grid min-h-svh place-items-center bg-background bg-[linear-gradient(to_right,transparent_49.9%,var(--border)_50%,transparent_50.1%)] p-[clamp(1.25rem,4vw,4rem)]">
       <section
-        className="w-full max-w-[52rem] border border-border border-t-4 border-t-foreground bg-card shadow-[0.75rem_0.75rem_0_color-mix(in_srgb,var(--foreground)_8%,transparent)] min-[32rem]:shadow-[1.25rem_1.25rem_0_color-mix(in_srgb,var(--foreground)_8%,transparent)]"
+        className="w-full max-w-[52rem] border border-t-4 border-border border-t-foreground bg-card shadow-[0.75rem_0.75rem_0_color-mix(in_srgb,var(--foreground)_8%,transparent)] min-[32rem]:shadow-[1.25rem_1.25rem_0_color-mix(in_srgb,var(--foreground)_8%,transparent)]"
         aria-labelledby="system-title"
       >
         <div className="flex justify-between border-b border-border px-5 py-4 text-xs font-bold tracking-[0.13em] text-muted-foreground uppercase">

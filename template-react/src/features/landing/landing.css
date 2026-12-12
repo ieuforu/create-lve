@@ -1,9 +1,9 @@
 .landing-shell {
-  --landing-paper: #f3f3f1;
-  --landing-surface: #fbfbfa;
-  --landing-ink: #111210;
-  --landing-muted: #676963;
-  --landing-rule: #d7d8d2;
+  --landing-paper: var(--background);
+  --landing-surface: var(--card);
+  --landing-ink: var(--foreground);
+  --landing-muted: var(--muted-foreground);
+  --landing-rule: var(--border);
   min-height: 100svh;
   background: var(--landing-paper);
   color: var(--landing-ink);
@@ -22,7 +22,7 @@
   padding: 10px 14px;
   transform: translateY(-160%);
   background: var(--landing-ink);
-  color: white !important;
+  color: var(--primary-foreground) !important;
 }
 
 .landing-skip:focus {
@@ -101,6 +101,45 @@
 .landing-header nav a:hover,
 .landing-text-link:hover {
   opacity: 0.58;
+}
+
+/* Two-state color-scheme icon visibility without JS hydration mismatch */
+.landing-theme-to-light,
+.landing-theme-to-dark {
+  align-items: center;
+  gap: 6px;
+}
+
+.landing-header nav .landing-theme-to-light svg,
+.landing-header nav .landing-theme-to-dark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.landing-theme-to-light {
+  display: none;
+}
+
+.landing-theme-to-dark {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .landing-theme-to-light {
+    display: inline-flex;
+  }
+
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .landing-theme-to-dark {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .landing-theme-to-light {
+  display: inline-flex;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .landing-theme-to-dark {
+  display: none;
 }
 
 .landing-hero {
@@ -190,7 +229,7 @@
 }
 
 .landing-actions > :first-child:hover {
-  background: #2b2c29;
+  background: var(--primary-hover);
 }
 
 .landing-actions > :first-child svg {
@@ -446,10 +485,22 @@
 
   .landing-header {
     min-height: 84px;
+    gap: 12px;
+  }
+
+  .landing-brand {
+    gap: 10px;
+  }
+
+  .landing-brand-mark {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    font-size: 18px;
   }
 
   .landing-header nav {
-    gap: 16px;
+    gap: 12px;
     font-size: 12px;
   }
 
@@ -484,7 +535,8 @@
   }
 
   .landing-actions {
-    align-items: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-start;
     gap: 18px;
   }

@@ -1,9 +1,10 @@
-import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
-import { AppErrorPage, NotFoundPage } from '#/features/system/SystemPages'
+import { createRootRouteWithContext } from '@tanstack/react-router'
+
+import { AppErrorPage, NotFoundPage, RootShell } from '#/features/system/SystemPages'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  component: () => <Outlet />,
+  component: RootShell,
   errorComponent: AppErrorPage,
   notFoundComponent: NotFoundPage,
 })

@@ -32,8 +32,8 @@ state. Add a store only when the application develops a real cross-feature need.
 - Vite 8
 - TypeScript with `tsrs` for type checking
 - TanStack Router and Query
-- Base UI, Tailwind CSS v4 and CVA
-- Vitest, Testing Library, Oxlint and Oxfmt
+- 14 owned Base UI (`@base-ui/react`) primitives, Mint `light-dark()` semantic tokens, Tailwind CSS v4, `cn`, and `cva`
+- Vitest, Testing Library, Oxlint (`ds/no-restyle`), and Oxfmt
 
 ## Commands
 
@@ -59,10 +59,8 @@ Set the public API base URL in `.env.example`.
 `pnpm typecheck` uses `tsrs` against the pinned TypeScript 7.1 baseline. Both
 `pnpm check` and `pnpm build` call it.
 
-UI component source is owned by the project. The Tailwind additions used by the
-component layer are vendored in `src/styles/shadcn.css`, so the full shadcn CLI is
-not installed with every application. To add a component using the matching CLI:
-
-```bash
-pnpm dlx shadcn@4.23.0 add dialog
-```
+`src/components/ui` ships 14 owned Base UI primitives driven by Mint
+`light-dark()` semantic tokens in `src/styles.css` and guarded by
+`ds/no-restyle` (`oxlint-ds-plugin.mjs`), so visual customization happens via
+CSS variables in `src/styles.css` or formal `cva` variants in
+`src/components/ui` without external CLI wrappers.

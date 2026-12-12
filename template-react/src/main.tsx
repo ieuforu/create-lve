@@ -3,7 +3,7 @@ import './styles.css'
 import { StrictMode } from 'react'
 import { App } from '#/app/App'
 
-const rootElement = document.getElementById('react-root')!
+const rootElement = document.getElementById('root')!
 
 ReactDOM.createRoot(rootElement).render(
   <StrictMode>

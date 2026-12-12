@@ -1,6 +1,6 @@
 import { isRouteErrorResponse, Link, Outlet, ScrollRestoration, useRouteError } from 'react-router'
 
-import { Button } from '#/components/ui/button'
+import { buttonVariants } from '#/components/ui/button'
 
 export function RootLayout() {
   return (
@@ -28,9 +28,9 @@ export function RouteErrorFallback() {
     <main className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-4 px-6">
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       <p className="text-sm text-muted-foreground">{message}</p>
-      <Button nativeButton={false} render={<Link to="/" />}>
+      <Link to="/" className={buttonVariants()}>
         Back to Home
-      </Button>
+      </Link>
     </main>
   )
 }
@@ -40,9 +40,9 @@ export function NotFoundPage() {
     <main className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-4 px-6">
       <h1 className="text-2xl font-semibold tracking-tight">404 Not Found</h1>
       <p className="text-sm text-muted-foreground">The page you are looking for does not exist.</p>
-      <Button nativeButton={false} render={<Link to="/" />}>
+      <Link to="/" className={buttonVariants()}>
         Back to Home
-      </Button>
+      </Link>
     </main>
   )
 }

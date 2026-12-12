@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '#/lib/utils'
 
-const buttonVariants = cva(
+const baseButtonVariants = cva(
   'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent text-[13px] leading-none font-medium tracking-[-0.005em] transition-[color,background-color,border-color,box-shadow,transform] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45',
   {
     variants: {
@@ -28,7 +28,17 @@ const buttonVariants = cva(
   },
 )
 
-export interface ButtonProps extends ButtonPrimitive.Props, VariantProps<typeof buttonVariants> {}
+export type ButtonVariantProps = VariantProps<typeof baseButtonVariants>
+
+export function buttonVariants({
+  variant,
+  size,
+  className,
+}: ButtonVariantProps & { className?: string } = {}) {
+  return cn(baseButtonVariants({ variant, size }), className)
+}
+
+export interface ButtonProps extends ButtonPrimitive.Props, ButtonVariantProps {}
 
 export function Button({
   className,
@@ -41,12 +51,10 @@ export function Button({
       data-slot="button"
       className={
         typeof className === 'function'
-          ? (state) => cn(buttonVariants({ variant, size }), className(state))
-          : cn(buttonVariants({ variant, size }), className)
+          ? (state) => buttonVariants({ variant, size, className: className(state) })
+          : buttonVariants({ variant, size, className })
       }
       {...props}
     />
   )
 }
-
-export { buttonVariants }

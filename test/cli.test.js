@@ -195,7 +195,14 @@ test('the npm package contains required files without generated artifacts', () =
   const { files } = Array.isArray(packed) ? packed[0] : Object.values(packed)[0]
   const paths = new Set(files.map((file) => file.path))
   assert.equal(paths.has('LICENSE'), true)
-  assert.equal(paths.has('template-react/_gitignore'), true)
+  for (const file of [
+    '_gitignore',
+    'oxlint-ds-plugin.mjs',
+    'src/components/ui/toast.tsx',
+    'src/lib/theme.ts',
+  ]) {
+    assert.equal(paths.has(`template-react/${file}`), true, file)
+  }
   for (const file of [
     '_gitignore',
     'oxlint-ds-plugin.mjs',
@@ -220,6 +227,8 @@ test('the npm package contains required files without generated artifacts', () =
   ]) {
     assert.equal(paths.has(`template-solid/${file}`), true, file)
   }
+  assert.equal(paths.has('template-react/components.json'), false)
+  assert.equal(paths.has('template-react/src/styles/shadcn.css'), false)
   assert.equal(paths.has('template-react/src/routeTree.gen.ts'), false)
   assert.equal(paths.has('template-vue/TODO.md'), false)
   assert.equal(

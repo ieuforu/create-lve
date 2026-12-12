@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc", "vitest"],
+  "jsPlugins": ["./oxlint-ds-plugin.mjs"],
   "env": {
     "browser": true
   },
@@ -18,7 +19,8 @@
     "react/button-has-type": "error",
     "react/no-danger": "error",
     "typescript/no-explicit-any": "error",
-    "vitest/require-mock-type-parameters": "off"
+    "vitest/require-mock-type-parameters": "off",
+    "ds/no-restyle": "error"
   },
   "overrides": [
     {
@@ -146,6 +148,7 @@
     {
       "files": ["src/components/ui/*.{ts,tsx}"],
       "rules": {
+        "react/only-export-components": "off",
         "no-restricted-imports": [
           "error",
           {

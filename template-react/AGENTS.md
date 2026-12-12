@@ -5,8 +5,8 @@
 - React 19 with React Compiler
 - Vite 8, TypeScript and `tsrs`
 - TanStack Router and TanStack Query
-- Base UI, Tailwind CSS v4 and CVA
-- Vitest, Testing Library, Oxlint and Oxfmt
+- Base UI (`@base-ui/react`), Tailwind CSS v4, `cn`, and `cva`
+- Vitest, Testing Library, Oxlint (with `oxlint-ds-plugin.mjs`), and Oxfmt
 
 ## Core Philosophy
 
@@ -129,6 +129,11 @@ Selectors must return primitives or existing references. Update state immutably;
 - Default to Tailwind CSS v4 utilities, semantic theme tokens (`bg-background`,
   `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, etc.),
   and primitives from `#/components/ui`.
+- `src/styles.css` defines the Mint `light-dark()` semantic tokens consumed by
+  all owned primitives, and `ds/no-restyle` (`oxlint-ds-plugin.mjs`) forbids
+  visual restyle classes on `#/components/ui` primitives outside
+  `src/components/ui/` (keep external `className` for layout only, or add a
+  formal `cva` variant inside `src/components/ui/`).
 - Reserve standalone feature `.css` files for bespoke art direction or complex
   CSS rules that do not fit utilities cleanly (`landing.css` is only for the
   disposable starter page).

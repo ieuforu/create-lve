@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
-import { buttonVariants } from '#/components/ui/button'
+import { Button, buttonVariants } from '#/components/ui/button'
+import { toggleColorScheme } from '#/lib/theme'
+
 import './landing.css'
 
 const flow = [
@@ -55,8 +56,20 @@ export function LandingPage() {
           <a href="#flow">Flow</a>
           <a href="#principles">Principles</a>
           <a href="https://github.com/ieuforu/create-lve" target="_blank" rel="noreferrer">
-            GitHub <ArrowUpRight aria-hidden="true" />
+            GitHub <ArrowUpRightIcon />
           </a>
+          <Button type="button" variant="outline" size="sm" onClick={toggleColorScheme}>
+            <span className="landing-theme-to-dark">
+              <MoonIcon />
+              <span aria-hidden="true">Dark</span>
+              <span className="sr-only">Switch to dark theme</span>
+            </span>
+            <span className="landing-theme-to-light">
+              <SunIcon />
+              <span aria-hidden="true">Light</span>
+              <span className="sr-only">Switch to light theme</span>
+            </span>
+          </Button>
         </nav>
       </header>
 
@@ -78,7 +91,7 @@ export function LandingPage() {
             </p>
             <div className="landing-actions">
               <a href="#flow" className={buttonVariants({ size: 'lg' })}>
-                See the flow <ArrowDown aria-hidden="true" />
+                See the flow <ArrowDownIcon />
               </a>
               <a
                 className="landing-text-link"
@@ -86,7 +99,7 @@ export function LandingPage() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Read the source <ArrowUpRight aria-hidden="true" />
+                Read the source <ArrowUpRightIcon />
               </a>
             </div>
           </div>
@@ -229,6 +242,61 @@ function DataMark() {
       <ellipse cx="48" cy="23" rx="29" ry="11" />
       <path d="M19 23v24c0 6 13 11 29 11s29-5 29-11V23" />
       <path d="M19 47v24c0 6 13 11 29 11s29-5 29-11V47" />
+    </svg>
+  )
+}
+
+function ArrowUpRightIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
+      <path
+        d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ArrowDownIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
+      <path
+        d="M8 3.5v9M4.5 9 8 12.5 11.5 9"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function SunIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
+      <circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M12.4 3.6l-1.05 1.05M4.65 11.35 3.6 12.4"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function MoonIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
+      <path
+        d="M12.8 9.8A5.2 5.2 0 0 1 6.2 3.2a5.5 5.5 0 1 0 6.6 6.6Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }

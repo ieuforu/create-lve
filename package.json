@@ -48,8 +48,8 @@
   "scripts": {
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
+    "lint": "oxlint --ignore-pattern template-react-rsbuild && oxlint template-react-rsbuild",
+    "lint:fix": "oxlint --fix --ignore-pattern template-react-rsbuild && oxlint --fix template-react-rsbuild",
     "test": "node --test test/cli.test.js",
     "test:smoke": "node test/smoke.mjs",
     "prepublishOnly": "pnpm fmt:check && pnpm lint",
@@ -72,7 +72,12 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs}": [
-      "oxfmt --write",
+      "oxfmt --write"
+    ],
+    "template-react-rsbuild/**/*.{js,jsx,ts,tsx,mjs,cjs}": [
+      "oxlint --fix"
+    ],
+    "{index.js,config.js,scripts/**/*.mjs,test/**/*.{js,mjs},template-react/**/*.{js,mjs,ts,tsx},template-vue/**/*.{js,mjs,ts,tsx,vue},template-solid/**/*.{js,mjs,ts,tsx}}": [
       "oxlint --fix"
     ],
     "*.json": "oxfmt --write"

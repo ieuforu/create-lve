@@ -22,38 +22,43 @@
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
-    "@base-ui/react": "^1.6.0",
-    "@tanstack/react-query": "^5.101.3",
+    "@base-ui/react": "^1.9.0",
+    "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.170.46",
     "class-variance-authority": "^0.7.1",
-    "cn": "^0.2.6",
+    "cn": "^0.5.2",
     "ky": "^2.1.0",
-    "lucide-react": "^1.24.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.58.2",
-    "@tailwindcss/vite": "^4.3.3",
+    "@playwright/test": "^1.61.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-generator": "^1.169.0",
     "@tanstack/router-plugin": "^1.170.0",
     "@testing-library/jest-dom": "^7.0.0",
-    "@testing-library/react": "^16.3.2",
-    "@types/node": "^22.20.2",
-    "@types/react": "^19.3.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
     "@vitest/coverage-v8": "^4.1.10",
     "jsdom": "^29.1.1",
     "oxc-transform-react": "0.156.0",
-    "oxfmt": "^0.67.0",
-    "oxlint": "^1.90.0",
-    "tailwindcss": "^4.3.3",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "tailwindcss": "^4.3.5",
     "tsrs": "0.20.1-ts7.1.0-beta",
     "typescript": "7.1.0-beta",
     "vite": "^8.4.0",
     "vitest": "^4.1.10"
   },
+  "browserslist": [
+    "chrome >= 123",
+    "edge >= 123",
+    "firefox >= 124",
+    "safari >= 17.5"
+  ],
   "engines": {
     "node": "^22.18.0 || >=24.12.0"
   },
