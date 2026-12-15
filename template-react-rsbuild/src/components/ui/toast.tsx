@@ -1,8 +1,6 @@
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
 import type { ReactNode } from 'react'
 
-import { cn } from '#/lib/utils'
-
 import { buttonVariants } from './button'
 
 import styles from './toast.module.css'
@@ -46,20 +44,6 @@ export const toast = Object.assign(
   },
 )
 
-function ToastDot({ type }: { type?: string }) {
-  if (type === 'success') {
-    return <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" />
-  }
-  if (type === 'error') {
-    return (
-      <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-destructive" />
-    )
-  }
-  return (
-    <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-muted-foreground" />
-  )
-}
-
 function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager()
 
@@ -72,37 +56,34 @@ function ToastList() {
             toast={item}
             data-slot="toast"
             swipeDirection={['right', 'down']}
-            className={cn(
-              styles.root,
-              'rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-overlay',
-            )}
+            className={styles.root}
           >
-            <ToastPrimitive.Content className="flex items-start gap-2.5">
-              <ToastDot type={item.type} />
-              <div className="min-w-0 flex-1 space-y-0.5 pr-5">
+            <ToastPrimitive.Content className={styles.content}>
+              <span aria-hidden="true" data-tone={item.type ?? 'default'} className={styles.dot} />
+              <div className={styles.body}>
                 {item.title && (
-                  <ToastPrimitive.Title className="text-[13px] leading-snug font-medium text-foreground">
-                    {item.title}
-                  </ToastPrimitive.Title>
+                  <ToastPrimitive.Title className={styles.title}>{item.title}</ToastPrimitive.Title>
                 )}
                 {item.description && (
-                  <ToastPrimitive.Description className="text-xs leading-relaxed text-muted-foreground">
+                  <ToastPrimitive.Description className={styles.description}>
                     {item.description}
                   </ToastPrimitive.Description>
                 )}
                 {item.actionProps && (
-                  <div className="pt-2">
+                  <div className={styles.actionWrap}>
                     <ToastPrimitive.Action
                       className={buttonVariants({ variant: 'outline', size: 'sm' })}
                     />
                   </div>
                 )}
               </div>
-              <ToastPrimitive.Close
-                aria-label="Dismiss notification"
-                className="absolute top-2.5 right-2.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <svg viewBox="0 0 16 16" fill="none" className="size-3" aria-hidden="true">
+              <ToastPrimitive.Close aria-label="Dismiss notification" className={styles.close}>
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  className={styles.closeIcon}
+                  aria-hidden="true"
+                >
                   <path
                     d="M4 4l8 8M12 4l-8 8"
                     stroke="currentColor"

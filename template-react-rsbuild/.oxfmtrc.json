@@ -1,11 +1,11 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["dist", ".agents"],
+  "ignorePatterns": ["dist", ".agents", "**/*.module.css.d.ts"],
   "semi": false,
   "singleQuote": true,
   "sortImports": true,
   "sortTailwindcss": {
     "stylesheet": "./src/styles.css",
-    "functions": ["cn", "cva"]
+    "functions": ["cx"]
   }
 }

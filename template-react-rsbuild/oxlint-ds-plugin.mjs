@@ -66,14 +66,80 @@ function stripVariants(token) {
   return current
 }
 
+const ARBITRARY_RESTYLE_PROPERTY_RE =
+  /^\[(?:background(?:-[a-z-]+)?|color|border(?:-[a-z-]+)?|outline(?:-[a-z-]+)?|box-shadow|padding(?:-[a-z-]+)?|font(?:-[a-z-]+)?|line-height|letter-spacing):/
+
 function isRestyleClass(token) {
   const base = stripVariants(token)
   if (!base || ALLOWED_LAYOUT_CLASSES.has(base)) return false
+  if (ARBITRARY_RESTYLE_PROPERTY_RE.test(base)) return true
   return RESTYLE_PREFIXES.some((prefix) =>
     prefix.endsWith('-')
       ? base.startsWith(prefix)
       : base === prefix || base.startsWith(`${prefix}-`),
   )
+}
+
+function findCssModuleReference(node, cssModuleImports) {
+  if (!node || cssModuleImports.size === 0) return null
+  if (node.type === 'JSXExpressionContainer') {
+    return findCssModuleReference(node.expression, cssModuleImports)
+  }
+  if (
+    node.type === 'MemberExpression' &&
+    node.object?.type === 'Identifier' &&
+    cssModuleImports.has(node.object.name)
+  ) {
+    const prop =
+      !node.computed && node.property?.type === 'Identifier' ? `.${node.property.name}` : '[...]'
+    return `${node.object.name}${prop}`
+  }
+  if (node.type === 'Identifier' && cssModuleImports.has(node.name)) {
+    return node.name
+  }
+  if (node.type === 'TemplateLiteral') {
+    for (const expr of node.expressions) {
+      const hit = findCssModuleReference(expr, cssModuleImports)
+      if (hit) return hit
+    }
+  }
+  if (node.type === 'CallExpression') {
+    for (const arg of node.arguments) {
+      const hit = findCssModuleReference(arg, cssModuleImports)
+      if (hit) return hit
+    }
+  }
+  if (node.type === 'ConditionalExpression') {
+    return (
+      findCssModuleReference(node.consequent, cssModuleImports) ??
+      findCssModuleReference(node.alternate, cssModuleImports)
+    )
+  }
+  if (node.type === 'LogicalExpression') {
+    return (
+      findCssModuleReference(node.left, cssModuleImports) ??
+      findCssModuleReference(node.right, cssModuleImports)
+    )
+  }
+  if (node.type === 'ArrayExpression') {
+    for (const el of node.elements) {
+      const hit = findCssModuleReference(el, cssModuleImports)
+      if (hit) return hit
+    }
+  }
+  if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression') {
+    return findCssModuleReference(node.body, cssModuleImports)
+  }
+  if (node.type === 'ReturnStatement') {
+    return findCssModuleReference(node.argument, cssModuleImports)
+  }
+  if (node.type === 'BlockStatement') {
+    for (const stmt of node.body) {
+      const hit = findCssModuleReference(stmt, cssModuleImports)
+      if (hit) return hit
+    }
+  }
+  return null
 }
 
 function extractReturnedStrings(stmt) {
@@ -156,6 +222,8 @@ const plugin = {
             "Do not restyle UI primitive <{{component}}> with '{{className}}'. Keep external className for layout only, or add a formal variant in src/components/ui.",
           noRestyleVariant:
             "Do not restyle UI variant helper {{helper}}() with '{{className}}'. Keep external className for layout only, or add a formal variant in src/components/ui.",
+          noInlineStyle:
+            'Do not pass inline style to UI primitive <{{component}}>. Keep visual styling inside src/components/ui or semantic tokens in src/styles.css.',
         },
       },
       create(context) {
@@ -166,11 +234,20 @@ const plugin = {
 
         const uiComponents = new Map()
         const uiVariantHelpers = new Map()
+        const cssModuleImports = new Set()
 
         return {
           ImportDeclaration(node) {
             const source = node.source?.value
             if (typeof source !== 'string') return
+
+            if (source.endsWith('.module.css')) {
+              for (const spec of node.specifiers) {
+                if (spec.local?.name) cssModuleImports.add(spec.local.name)
+              }
+              return
+            }
+
             if (source !== '#/components/ui' && !source.startsWith('#/components/ui/')) return
 
             for (const spec of node.specifiers) {
@@ -192,7 +269,28 @@ const plugin = {
             if (!componentName) return
 
             for (const attr of node.attributes) {
-              if (attr.type !== 'JSXAttribute' || attr.name?.name !== 'className') continue
+              if (attr.type !== 'JSXAttribute') continue
+              if (attr.name?.name === 'style') {
+                context.report({
+                  node: attr,
+                  messageId: 'noInlineStyle',
+                  data: { component: componentName },
+                })
+                return
+              }
+              if (attr.name?.name !== 'className') continue
+              const cssModuleRef = findCssModuleReference(attr.value, cssModuleImports)
+              if (cssModuleRef) {
+                context.report({
+                  node: attr,
+                  messageId: 'noRestyle',
+                  data: {
+                    component: componentName,
+                    className: cssModuleRef,
+                  },
+                })
+                return
+              }
               const rawStrings = extractStaticStrings(attr.value)
               for (const str of rawStrings) {
                 for (const token of str.split(/\s+/)) {
@@ -227,6 +325,19 @@ const plugin = {
                       ? prop.key.value
                       : null
                 if (keyName !== 'className' && keyName !== 'class') continue
+
+                const cssModuleRef = findCssModuleReference(prop.value, cssModuleImports)
+                if (cssModuleRef) {
+                  context.report({
+                    node: prop,
+                    messageId: 'noRestyleVariant',
+                    data: {
+                      helper: helperName,
+                      className: cssModuleRef,
+                    },
+                  })
+                  return
+                }
 
                 const rawStrings = extractStaticStrings(prop.value)
                 for (const str of rawStrings) {

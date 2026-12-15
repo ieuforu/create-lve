@@ -1,44 +1,29 @@
-import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
-import { cn } from '#/lib/utils'
+import { cx } from '#/lib/utils'
 
-const badgeVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] leading-4 font-medium tracking-[-0.005em] transition-colors',
-  {
-    variants: {
-      variant: {
-        default: 'border-transparent bg-primary text-primary-foreground',
-        brand: 'border-transparent bg-brand-soft text-brand-text',
-        secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        outline: 'border-border bg-card text-muted-foreground',
-        success: 'border-transparent bg-success-soft text-success',
-        destructive: 'border-transparent bg-destructive-soft text-destructive',
-      },
-    },
-    defaultVariants: {
-      variant: 'secondary',
-    },
-  },
-)
+import styles from './badge.module.css'
 
-const dotVariants = cva('size-1.5 rounded-full', {
-  variants: {
-    variant: {
-      default: 'bg-primary-foreground',
-      brand: 'bg-brand',
-      secondary: 'bg-muted-foreground',
-      outline: 'bg-muted-foreground',
-      success: 'bg-success',
-      destructive: 'bg-destructive',
-    },
-  },
-  defaultVariants: {
-    variant: 'secondary',
-  },
-})
+export type BadgeVariant = 'default' | 'brand' | 'secondary' | 'outline' | 'success' | 'destructive'
 
-export interface BadgeProps extends ComponentProps<'span'>, VariantProps<typeof badgeVariants> {
+const VARIANT_CLASSES: Record<BadgeVariant, string | undefined> = {
+  default: styles.variantDefault,
+  brand: styles.variantBrand,
+  secondary: styles.variantSecondary,
+  outline: styles.variantOutline,
+  success: styles.variantSuccess,
+  destructive: styles.variantDestructive,
+}
+
+export function badgeVariants({
+  variant = 'secondary',
+  className,
+}: { variant?: BadgeVariant; className?: string } = {}) {
+  return cx(styles.root, VARIANT_CLASSES[variant], className)
+}
+
+export interface BadgeProps extends ComponentProps<'span'> {
+  variant?: BadgeVariant
   dot?: boolean
 }
 
@@ -53,13 +38,11 @@ export function Badge({
     <span
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      className={badgeVariants({ variant, className })}
       {...props}
     >
-      {dot && <span aria-hidden="true" className={dotVariants({ variant })} />}
+      {dot && <span aria-hidden="true" className={styles.dot} />}
       {children}
     </span>
   )
 }
-
-export { badgeVariants }

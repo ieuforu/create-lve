@@ -5,7 +5,7 @@ A minimal, long-term maintainable React SPA starter built on the Rstack + Oxc to
 ## Stack
 
 - **Build & Compiler**: Rsbuild 2 (Rspack 2.3 + SWC Next + native React Compiler), TypeScript 7
-- **UI & Design System**: React 19, 14 owned Base UI (`@base-ui/react`) primitives, Mint `light-dark()` semantic tokens, Tailwind CSS v4, CSS Modules, `cn`, `cva`
+- **UI & Design System**: React 19, 14 owned Base UI (`@base-ui/react`) primitives styled with Typed CSS Modules (`@layer components`), Mint `light-dark()` semantic tokens, and Tailwind CSS v4 for layout utilities
 - **Routing & Data**: React Router (Data Mode, SPA only), TanStack Query, native `fetch` wrapper
 - **Quality & Guardrails**: Oxfmt (import + Tailwind class sorting), Oxlint (layer boundaries + `ds/no-restyle` plugin), Rstest (happy-dom + Testing Library)
 

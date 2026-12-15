@@ -264,7 +264,7 @@ const CONTRACT_ROWS = [
     target: 'Button, Badge, Input, SelectTrigger, Switch, Checkbox, RadioGroupItem',
     allowed: 'Layout & placement only (w-*, max-w-*, flex-*, shrink-*, m-*, self-*, col-*)',
     customize:
-      'Component props (variant, size, font, dot) or new cva variants in src/components/ui/',
+      'Component props (variant, size, font, dot) or CSS Module variants in src/components/ui/',
   },
   {
     target: 'Card, DialogContent, MenuContent, PopoverContent, TabsList, TooltipContent',
@@ -291,7 +291,7 @@ const AGENT_SPEC_MARKDOWN = `# Mint Design System — Agent Specification
 - 14 Owned Primitives (\`#/components/ui/<name>\`):
   \`badge\`, \`button\`, \`card\`, \`checkbox\`, \`dialog\`, \`input\`, \`menu\`, \`popover\`, \`radio-group\`, \`select\`, \`switch\`, \`tabs\`, \`toast\`, \`tooltip\` (+ \`ErrorBoundary\`).
 - Guardrail (\`ds/no-restyle\` in \`oxlint-ds-plugin.mjs\`):
-  Never pass \`bg-*\`, \`border*\`, \`rounded*\`, \`shadow*\`, \`ring*\`, \`outline*\`, \`text-*\` (color/size), \`font-*\`, or \`p-*\` to UI primitives outside \`src/components/ui/\`. Keep caller \`className\` strictly for layout, or add a \`cva\` variant inside \`src/components/ui/\`.`
+  Never pass \`bg-*\`, \`border*\`, \`rounded*\`, \`shadow*\`, \`ring*\`, \`outline*\`, \`text-*\` (color/size), \`font-*\`, \`p-*\`, CSS Module classes, or inline \`style\` to UI primitives outside \`src/components/ui/\`. Keep caller \`className\` strictly for layout, or add a formal variant inside \`src/components/ui/\`.`
 
 function FaultyPreview({ shouldThrow }: { shouldThrow: boolean }) {
   if (shouldThrow) {

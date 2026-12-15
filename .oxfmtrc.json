@@ -5,7 +5,8 @@
     "template-react-rsbuild/.agents/**",
     "template-solid/.agents/skills/ui-sdk/**",
     "template-solid/AGENTS.md",
-    "template-solid/file-routes.d.ts"
+    "template-solid/file-routes.d.ts",
+    "**/*.module.css.d.ts"
   ],
   "semi": false,
   "singleQuote": true

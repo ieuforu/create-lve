@@ -41,6 +41,7 @@
     "!template-*/playwright-report",
     "!template-*/test-results",
     "!template-*/TODO.md",
+    "!template-*/**/*.module.css.d.ts",
     "!template-react/src/routeTree.gen.ts",
     "!**/node_modules"
   ],

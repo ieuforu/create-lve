@@ -1,29 +1,16 @@
-import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
-import { cn } from '#/lib/utils'
+import { cx } from '#/lib/utils'
 
-const cardVariants = cva(
-  'group/card flex flex-col overflow-hidden rounded-lg border border-border text-card-foreground',
-  {
-    variants: {
-      variant: {
-        default: 'bg-card shadow-card',
-        subtle: 'bg-muted/45 shadow-none',
-      },
-      size: {
-        default: '',
-        sm: '',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-      size: 'default',
-    },
-  },
-)
+import styles from './card.module.css'
 
-export interface CardProps extends ComponentProps<'section'>, VariantProps<typeof cardVariants> {}
+export type CardVariant = 'default' | 'subtle'
+export type CardSize = 'default' | 'sm'
+
+export interface CardProps extends ComponentProps<'section'> {
+  variant?: CardVariant
+  size?: CardSize
+}
 
 export function Card({ className, variant = 'default', size = 'default', ...props }: CardProps) {
   return (
@@ -31,77 +18,32 @@ export function Card({ className, variant = 'default', size = 'default', ...prop
       data-slot="card"
       data-variant={variant}
       data-size={size}
-      className={cn(cardVariants({ variant, size }), className)}
+      className={cx(styles.root, className)}
       {...props}
     />
   )
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="card-header"
-      className={cn(
-        'grid auto-rows-min items-start gap-1 px-5 pt-5 pb-4 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:pt-4 group-data-[size=sm]/card:pb-3 has-data-[slot=card-action]:grid-cols-[1fr_auto]',
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <div data-slot="card-header" className={cx(styles.header, className)} {...props} />
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
-  return (
-    <h3
-      data-slot="card-title"
-      className={cn('text-sm leading-snug font-semibold tracking-[-0.015em]', className)}
-      {...props}
-    />
-  )
+  return <h3 data-slot="card-title" className={cx(styles.title, className)} {...props} />
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
-  return (
-    <p
-      data-slot="card-description"
-      className={cn('text-[13px] leading-relaxed text-pretty text-muted-foreground', className)}
-      {...props}
-    />
-  )
+  return <p data-slot="card-description" className={cx(styles.description, className)} {...props} />
 }
 
 export function CardAction({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="card-action"
-      className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)}
-      {...props}
-    />
-  )
+  return <div data-slot="card-action" className={cx(styles.action, className)} {...props} />
 }
 
 export function CardContent({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn(
-        'px-5 pb-5 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:pb-4',
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <div data-slot="card-content" className={cx(styles.content, className)} {...props} />
 }
 
 export function CardFooter({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn(
-        'flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/35 px-5 py-3 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:py-2.5',
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <div data-slot="card-footer" className={cx(styles.footer, className)} {...props} />
 }

@@ -10,7 +10,7 @@
 - React 19 (React Compiler enabled natively via `@rsbuild/plugin-react`, `<ViewTransition>` available)
 - Rsbuild 2 (Rspack 2.3 + SWC Next) and TypeScript 7
 - React Router (Data Mode, SPA only) and TanStack Query
-- Base UI (`@base-ui/react`), Tailwind CSS v4, CSS Modules, `cn`, and `cva`
+- Base UI (`@base-ui/react`), CSS Modules (with `@rsbuild/plugin-typed-css-modules` in `@layer components`), and Tailwind CSS v4 (layout utilities)
 - Rstest (`@rstest/core` + `@rstest/adapter-rsbuild` + `happy-dom` + `@testing-library/react`), Oxlint (with `oxlint-ds-plugin.mjs`), and Oxfmt
 
 ## Core Philosophy
@@ -40,16 +40,16 @@ app (providers + router) -> features -> domain + components/ui + lib
 - `src/app`: Application providers (`QueryClientProvider`, `<Toaster />`), root layout (`RootLayout.tsx`), and Data Mode router (`router.ts`). Do not place feature business logic here.
 - `src/features/<name>`: Self-contained product features (thin view components, `api.ts`, `queries.ts`, optional `*.module.css` / transition CSS). Features must not import `app` or another feature.
 - `src/domain/<name>`: Pure TypeScript domain models, filter parsers/serializers, invariants, and discriminated-union finite state machines. Must stay 100% framework-neutral (zero `react`, `react-dom`, `app`, `features`, or `components` imports — enforced by Oxlint).
-- `src/components/ui`: Owned UI primitives built on `@base-ui/react`, `cva`, and `cn` (14 primitives + `ErrorBoundary`). Must not import `app` or `features`.
+- `src/components/ui`: Owned UI primitives built on `@base-ui/react` and co-located `*.module.css` wrapped in `@layer components` (14 primitives + `ErrorBoundary`). Must not import `app` or `features`.
 - `src/lib`: Infrastructure (`http.ts`, `queryClient.ts`, `theme.ts`, `utils.ts`, `store.ts`, `useStore.ts`). Must not import `app`, `features`, or `components`.
 
 ## Design System & Styling
 
 - Global stylesheet: `src/styles.css` (`@import 'tailwindcss'`, `@theme inline`, Mint `light-dark()` semantic tokens, `scrollbar-gutter: stable`, `#root { isolation: isolate; }`, and scoped View Transitions + `prefers-reduced-motion`).
 - Customize visual appearance (colors, brand accent, radius, shadows, fonts) by editing CSS variables in `src/styles.css`; all primitives consume semantic tokens only.
-- `ds/no-restyle` (`oxlint-ds-plugin.mjs`) forbids visual restyle classes (`bg-*`, `border*`, `rounded*`, `shadow*`, `text-*`, `p-*`, etc.) on `#/components/ui` primitives outside `src/components/ui/`. Keep external `className` for layout only, or add a formal `cva` variant inside `src/components/ui/`.
+- `ds/no-restyle` (`oxlint-ds-plugin.mjs`) forbids visual restyle classes (`bg-*`, `border*`, `rounded*`, `shadow*`, `text-*`, `p-*`, arbitrary properties), CSS Module classes, and inline `style` on `#/components/ui` primitives outside `src/components/ui/`. Keep external `className` for layout only, or add a formal variant inside `src/components/ui/`.
 - Prefer direct subpath imports (`#/components/ui/button`, `#/components/ui/toast`) in `src/app` and entry routes so unused primitives stay tree-shaken.
-- Use `*.module.css` for component-scoped animations or pseudo-elements, and avoid `@apply`.
+- Author all UI primitive appearances inside co-located `*.module.css` wrapped in `@layer components` using semantic CSS variables (never `@apply`); keep Tailwind for page/feature layout utilities.
 
 ## State, Async & Transitions
 

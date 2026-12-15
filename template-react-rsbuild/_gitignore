@@ -11,6 +11,7 @@
 # Dist
 node_modules
 dist/
+*.module.css.d.ts
 
 # Profile
 .rspack-profile-*/
