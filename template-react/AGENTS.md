@@ -8,6 +8,18 @@
 - Base UI (`@base-ui/react`), Tailwind CSS v4, `cn`, and `cva`
 - Vitest, Testing Library, Oxlint (with `oxlint-ds-plugin.mjs`), and Oxfmt
 
+## Bundled Skills & Docs
+
+Before making non-trivial routing, data-loading, or build/UI changes, consult the version-matched official skills bundled inside `node_modules` (available after `pnpm install`) and the official docs:
+
+- TanStack Router (React bindings): `node_modules/@tanstack/react-router/skills/react-router/SKILL.md`
+- TanStack Router + TanStack Query integration: `node_modules/@tanstack/react-router/skills/compositions/router-query/SKILL.md`
+- TanStack Router Vite plugin & code splitting: `node_modules/@tanstack/router-plugin/skills/router-plugin/SKILL.md`
+- TanStack Router core topics (`search-params`, `data-loading`, `code-splitting`, `auth-and-guards`, `type-safety`, `not-found-and-errors`): `node_modules/.pnpm/@tanstack+router-core@*/node_modules/@tanstack/router-core/skills/router-core/`
+- Vite 8: https://vite.dev/llms.txt
+- Vitest: https://vitest.dev/llms.txt
+- Base UI: https://base-ui.com/llms.txt
+
 ## Core Philosophy
 
 **Model data flow, async races, and business lifecycles before writing UI. Treat React strictly as a thin, boring view projection.**
