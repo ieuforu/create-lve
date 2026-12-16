@@ -55,10 +55,7 @@ async function applyProjectTransform(ctx) {
   if (ctx.pkgManagerVersion) pkg.packageManager = `${ctx.pkgManager}@${ctx.pkgManagerVersion}`
   await fs.writeJson(pkgPath, pkg, { spaces: 2 })
 
-  const documentPath = path.join(
-    targetDir,
-    ctx.framework === 'react-rsbuild' ? 'rsbuild.config.ts' : 'index.html',
-  )
+  const documentPath = path.join(targetDir, 'index.html')
   if (fs.existsSync(documentPath)) {
     let content = await fs.readFile(documentPath, 'utf-8')
     content = content.replace(/<title>.*?<\/title>/, `<title>${ctx.name}</title>`)

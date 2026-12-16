@@ -23,34 +23,25 @@ function run(command, args, cwd = repoDir) {
 }
 
 try {
-  for (const framework of ['react', 'react-rsbuild']) {
-    const target = path.join(workspace, `${framework}-app`)
+  const target = path.join(workspace, 'react-app')
 
-    run(process.execPath, [cliPath, target, '--template', framework])
-    assert.equal(existsSync(path.join(target, '.gitignore')), true)
-    assert.equal(existsSync(path.join(target, '_gitignore')), false)
+  run(process.execPath, [cliPath, target])
+  assert.equal(existsSync(path.join(target, '.gitignore')), true)
+  assert.equal(existsSync(path.join(target, '_gitignore')), false)
 
-    const pkg = JSON.parse(readFileSync(path.join(target, 'package.json'), 'utf8'))
-    assert.match(pkg.packageManager, /^pnpm@\d+\.\d+\.\d+$/)
+  const pkg = JSON.parse(readFileSync(path.join(target, 'package.json'), 'utf8'))
+  assert.match(pkg.packageManager, /^pnpm@\d+\.\d+\.\d+$/)
 
-    if (framework === 'react') {
-      // Simulate a new clone with no generated routes or incremental artifacts.
-      rmSync(path.join(target, 'src/routeTree.gen.ts'), { force: true })
-      rmSync(path.join(target, 'node_modules/.tmp'), { recursive: true, force: true })
-      rmSync(path.join(target, '.tanstack'), { recursive: true, force: true })
-      run(pnpm, ['--dir', target, 'build'])
-      assert.equal(existsSync(path.join(target, 'src/routeTree.gen.ts')), true)
-      run(pnpm, ['--dir', target, 'check'])
-      if (process.env.LVE_BROWSER_TESTS === '1') {
-        run(pnpm, ['exec', 'playwright', 'install', '--with-deps', 'chromium'], target)
-        run(pnpm, ['test:e2e'], target)
-      }
-    } else {
-      run(pnpm, ['--dir', target, 'build'])
-      run(pnpm, ['--dir', target, 'check'])
-      if (process.env.LVE_BROWSER_TESTS === '1' && pkg.scripts['test:e2e'])
-        run(pnpm, ['test:e2e'], target)
-    }
+  // Simulate a new clone with no generated routes or incremental artifacts.
+  rmSync(path.join(target, 'src/routeTree.gen.ts'), { force: true })
+  rmSync(path.join(target, 'node_modules/.tmp'), { recursive: true, force: true })
+  rmSync(path.join(target, '.tanstack'), { recursive: true, force: true })
+  run(pnpm, ['--dir', target, 'build'])
+  assert.equal(existsSync(path.join(target, 'src/routeTree.gen.ts')), true)
+  run(pnpm, ['--dir', target, 'check'])
+  if (process.env.LVE_BROWSER_TESTS === '1') {
+    run(pnpm, ['exec', 'playwright', 'install', '--with-deps', 'chromium'], target)
+    run(pnpm, ['test:e2e'], target)
   }
 } finally {
   rmSync(workspace, { recursive: true, force: true })

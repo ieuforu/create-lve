@@ -4,17 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-`create-lve` is a scaffolding CLI maintained with pnpm (`index.js` + `config.js`, plain ESM JS, no build step). `template-react/` and `template-react-rsbuild/` are copied verbatim into users' new projects, so every file there ships to end users. Each template has its own `AGENTS.md` describing its architecture — follow it when editing that template: @template-react/AGENTS.md @template-react-rsbuild/AGENTS.md
+`create-lve` is a scaffolding CLI maintained with pnpm (`index.js` + `config.js`, plain ESM JS, no build step). `template-react/` is copied verbatim into users' new projects, so every file there ships to end users. Follow its architecture guide when editing it: @template-react/AGENTS.md
 
 ## Gotchas
 
 - The list of template artifacts to exclude (`node_modules`, `dist`, `.tanstack`, `pnpm-lock.yaml`, `coverage`, `playwright-report`, `test-results`, `src/routeTree.gen.ts`) is duplicated in: the copy filter in `index.js`, `cleanupTemplate` in `config.js`, `files` in `package.json`, and `.gitignore`. Keep them in sync. The root `.npmignore` has no effect while `files` is set.
 - Templates use `_gitignore` (npm drops `.gitignore` from packages); the CLI renames it. Never add a `.gitignore` inside a template.
-- The CLI rewrites the generated `package.json` `name` / `packageManager` and replaces `<title>` and `__APP_NAME__` in `index.html` (the Rsbuild template title lives in `rsbuild.config.ts`).
+- The CLI rewrites the generated `package.json` `name` / `packageManager` and replaces `<title>` and `__APP_NAME__` in `index.html`.
 - `template-react/src/routeTree.gen.ts` is generated — never edit it.
 - All CLI user-facing text is Chinese, and `test/cli.test.js` asserts on those strings. Update tests when wording changes.
-- Style is oxfmt with no semicolons and single quotes; each template has its own formatter and linter configuration.
-- Shared dependency versions and shared React design-system files (`template-react-rsbuild` -> `template-react`) are governed by `scripts/catalog.json` and `scripts/sync.mjs`. Edit `scripts/catalog.json` (or the shared source file in `template-react-rsbuild`) and run `pnpm sync`.
+- Style is oxfmt with no semicolons and single quotes; `template-react` has its own formatter and linter configuration.
+- Shared dependency versions (`package.json` and `template-react/package.json`) are governed by `scripts/catalog.json` and `scripts/sync.mjs`. Edit `scripts/catalog.json` and run `pnpm sync`.
 
 ## Verification
 

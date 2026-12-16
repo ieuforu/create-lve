@@ -41,7 +41,7 @@ test('prints help and version without entering the creation flow', () => {
   const help = runCli(['--help'])
   assert.equal(help.status, 0, help.stderr)
   assert.match(help.stdout, /用法：create-lve/)
-  assert.match(help.stdout, /--template.*react-rsbuild\|react/)
+  assert.doesNotMatch(help.stdout, /--template/)
   assert.match(help.stdout, /--yes/)
   assert.match(help.stdout, /--no-git/)
 
@@ -50,68 +50,62 @@ test('prints help and version without entering the creation flow', () => {
   assert.equal(versionResult.stdout.trim(), version)
 })
 
-for (const framework of ['react', 'react-rsbuild']) {
-  test(`creates the ${framework} template without installing dependencies`, (t) => {
-    const parent = temporaryDirectory(t)
-    const target = path.join(parent, `${framework}-starter`)
-    const result = runCli([target, '--template', framework, '--no-install'])
+test('creates the React template without installing dependencies', (t) => {
+  const parent = temporaryDirectory(t)
+  const target = path.join(parent, 'react-starter')
+  const result = runCli([target, '--no-install'])
 
-    assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /lve v\d+\.\d+\.\d+/)
-    assert.match(result.stdout, /Ready in \d+\.\d+s/)
-    assert.doesNotMatch(result.stdout, /代码已格式化/)
-    assert.doesNotMatch(result.stdout, /你的起点/)
-    assert.equal(existsSync(path.join(target, '.gitignore')), true)
-    assert.equal(existsSync(path.join(target, '_gitignore')), false)
-    assert.equal(existsSync(path.join(target, 'node_modules')), false)
-    assert.equal(existsSync(path.join(target, '.tanstack')), false)
-    assert.equal(existsSync(path.join(target, 'playwright-report')), false)
-    assert.equal(existsSync(path.join(target, 'test-results')), false)
-    assert.equal(existsSync(path.join(target, 'src/routeTree.gen.ts')), false)
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /lve v\d+\.\d+\.\d+/)
+  assert.match(result.stdout, /Ready in \d+\.\d+s/)
+  assert.doesNotMatch(result.stdout, /代码已格式化/)
+  assert.doesNotMatch(result.stdout, /你的起点/)
+  assert.equal(existsSync(path.join(target, '.gitignore')), true)
+  assert.equal(existsSync(path.join(target, '_gitignore')), false)
+  assert.equal(existsSync(path.join(target, 'node_modules')), false)
+  assert.equal(existsSync(path.join(target, '.tanstack')), false)
+  assert.equal(existsSync(path.join(target, 'playwright-report')), false)
+  assert.equal(existsSync(path.join(target, 'test-results')), false)
+  assert.equal(existsSync(path.join(target, 'src/routeTree.gen.ts')), false)
 
-    const pkg = JSON.parse(readFileSync(path.join(target, 'package.json'), 'utf8'))
-    assert.equal(pkg.name, `${framework}-starter`)
-    assert.equal(pkg.packageManager, expectedPackageManager)
-    assert.equal(pkg.engines.node, '^22.18.0 || >=24.12.0')
-    const documentFile = framework === 'react-rsbuild' ? 'rsbuild.config.ts' : 'index.html'
-    const titlePattern =
-      framework === 'react-rsbuild'
-        ? new RegExp(`title: '${framework}-starter'`)
-        : new RegExp(`<title>${framework}-starter</title>`)
-    assert.match(readFileSync(path.join(target, documentFile), 'utf8'), titlePattern)
-  })
-}
+  const pkg = JSON.parse(readFileSync(path.join(target, 'package.json'), 'utf8'))
+  assert.equal(pkg.name, 'react-starter')
+  assert.equal(pkg.packageManager, expectedPackageManager)
+  assert.equal(pkg.engines.node, '^22.18.0 || >=24.12.0')
+  assert.match(
+    readFileSync(path.join(target, 'index.html'), 'utf8'),
+    /<title>react-starter<\/title>/,
+  )
+})
 
-test('--yes uses react-app and React (Rsbuild) defaults when no directory is provided', (t) => {
+test('--yes uses the react-app default when no directory is provided', (t) => {
   const cwd = temporaryDirectory(t)
   const result = runCli(['--yes', '--no-install', '--no-git'], { cwd })
 
   assert.equal(result.status, 0, output(result))
   assert.match(result.stdout, /项目目录  react-app/)
-  assert.match(result.stdout, /技术栈  React \(Rsbuild\)/)
   const target = path.join(cwd, 'react-app')
   const pkg = JSON.parse(readFileSync(path.join(target, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'react-app')
-  assert.equal(existsSync(path.join(target, 'rsbuild.config.ts')), true)
-  assert.equal(existsSync(path.join(target, 'src/features/home/HomePage.tsx')), true)
+  assert.equal(existsSync(path.join(target, 'vite.config.ts')), true)
+  assert.equal(existsSync(path.join(target, 'src/routes/index.tsx')), true)
 })
 
-test('--yes uses the React (Rsbuild) defaults without another selection', (t) => {
+test('--yes uses the provided directory when specified', (t) => {
   const parent = temporaryDirectory(t)
   const target = path.join(parent, 'yes-starter')
   const result = runCli([target, '--yes', '--no-install'])
 
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /项目目录/)
-  assert.match(result.stdout, /技术栈  React \(Rsbuild\)/)
-  assert.equal(existsSync(path.join(target, 'rsbuild.config.ts')), true)
-  assert.equal(existsSync(path.join(target, 'src/features/home/HomePage.tsx')), true)
+  assert.equal(existsSync(path.join(target, 'vite.config.ts')), true)
+  assert.equal(existsSync(path.join(target, 'src/routes/index.tsx')), true)
 })
 
 test('--no-git skips repository initialization', (t) => {
   const parent = temporaryDirectory(t)
   const target = path.join(parent, 'no-git-starter')
-  const result = runCli([target, '--template', 'react', '--no-install', '--no-git'])
+  const result = runCli([target, '--no-install', '--no-git'])
 
   assert.equal(result.status, 0, result.stderr)
   assert.equal(existsSync(path.join(target, '.git')), false)
@@ -121,7 +115,7 @@ test('does not create a nested repository below an existing Git root', (t) => {
   const parent = temporaryDirectory(t)
   mkdirSync(path.join(parent, '.git'))
   const target = path.join(parent, 'apps', 'web')
-  const result = runCli([target, '--template', 'react', '--no-install'])
+  const result = runCli([target, '--no-install'])
 
   assert.equal(result.status, 0, result.stderr)
   assert.equal(existsSync(path.join(target, '.git')), false)
@@ -134,7 +128,7 @@ test('refuses a non-empty directory without modifying it in a non-interactive te
   mkdirSync(target)
   writeFileSync(sentinel, 'untouched')
 
-  const result = runCli([target, '--template', 'react', '--no-install'])
+  const result = runCli([target, '--no-install'])
 
   assert.equal(result.status, 1)
   assert.match(output(result), /目录非空/)
@@ -150,7 +144,7 @@ test(
     const alias = path.join(parent, 'cli-alias')
     symlinkSync(repoDir, alias, 'dir')
 
-    const result = runCli([path.join(alias, 'node_modules'), '--template', 'react', '--no-install'])
+    const result = runCli([path.join(alias, 'node_modules'), '--no-install'])
 
     assert.equal(result.status, 1)
     assert.match(output(result), /不能覆盖 create-lve 自身的安装目录/)
@@ -158,9 +152,11 @@ test(
 )
 
 test('rejects unknown options', () => {
-  const result = runCli(['--unknown'])
-  assert.equal(result.status, 1)
-  assert.match(output(result), /未知选项/)
+  for (const args of [['--unknown'], ['--template', 'react']]) {
+    const result = runCli(args)
+    assert.equal(result.status, 1)
+    assert.match(output(result), /未知选项/)
+  }
 })
 
 test('the npm package contains required files without generated artifacts', () => {
@@ -182,23 +178,6 @@ test('the npm package contains required files without generated artifacts', () =
     'src/lib/theme.ts',
   ]) {
     assert.equal(paths.has(`template-react/${file}`), true, file)
-  }
-  for (const file of [
-    '_gitignore',
-    'oxlint-ds-plugin.mjs',
-    'rsbuild.config.ts',
-    'rstest.config.ts',
-    'index.html',
-    'src/app/router.ts',
-    'src/app/routes.ts',
-    'src/components/ui/toast.tsx',
-    'src/features/home/HomePage.tsx',
-    'src/lib/theme.ts',
-    '.agents/skills/rsbuild-best-practices/SKILL.md',
-    '.agents/skills/vercel-react-best-practices/SKILL.md',
-    'skills-lock.json',
-  ]) {
-    assert.equal(paths.has(`template-react-rsbuild/${file}`), true, file)
   }
   assert.equal(paths.has('template-react/components.json'), false)
   assert.equal(paths.has('template-react/src/styles/shadcn.css'), false)

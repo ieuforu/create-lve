@@ -13,15 +13,6 @@ import {
 } from './config.js'
 
 const { version } = fs.readJsonSync(new URL('./package.json', import.meta.url))
-const templates = [
-  {
-    value: 'react-rsbuild',
-    label: 'React (Rsbuild)',
-    hint: 'Rsbuild · React Router · React Query · Tailwind CSS · Rstest',
-  },
-  { value: 'react', label: 'React (Vite)', hint: 'TanStack Router · React Query · Tailwind CSS' },
-]
-const templateNames = templates.map(({ value }) => value)
 const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY)
 p.updateSettings({ withGuide: true })
 
@@ -41,16 +32,11 @@ function parseArgs(args) {
     else if (arg === '--no-install') flags.install = false
     else if (arg === '--help' || arg === '-h') flags.help = true
     else if (arg === '--version' || arg === '-v') flags.version = true
-    else if (arg === '--template' || arg === '-t') flags.template = args[++i] ?? ''
-    else if (arg.startsWith('--template=')) flags.template = arg.slice('--template='.length)
     else if (arg.startsWith('-'))
       throw new Error(`未知选项：${arg}。运行 create-lve --help 查看用法。`)
     else positional.push(arg)
   }
   if (positional.length > 1) throw new Error('一次只能创建一个项目，请只提供一个项目目录。')
-  if (flags.template !== undefined && !templateNames.includes(flags.template)) {
-    throw new Error(`--template 需要指定以下模板之一：${templateNames.join('、')}。`)
-  }
   return { flags, directory: positional[0] }
 }
 
@@ -59,19 +45,18 @@ function printHelp() {
 
 用法：create-lve [项目目录] [选项]
 
-  -y, --yes            使用默认目录和 React (Rsbuild)，已提供的目录或模板优先
-  --default            --yes 的兼容别名
-  -t, --template <名>  指定 ${templateNames.join('|')}，跳过模板选择
-  --no-install         只生成项目，稍后手动安装依赖
-  --no-git             不初始化 Git 仓库
-  -h, --help           查看帮助
-  -v, --version        查看版本
+  -y, --yes      使用默认目录（react-app），已提供的目录优先
+  --default      --yes 的兼容别名
+  --no-install   只生成项目，稍后手动安装依赖
+  --no-git       不初始化 Git 仓库
+  -h, --help     查看帮助
+  -v, --version  查看版本
 
 示例：
   pnpm create lve
   pnpm create lve my-app
-  pnpm create lve my-app --template react
-  pnpm create lve my-app --yes --no-install
+  pnpm create lve my-app --no-install
+  pnpm create lve --yes --no-install
 
 非空目录始终需要确认；选择保留或取消会直接结束。`)
 }
@@ -208,10 +193,8 @@ async function main() {
   const { flags, directory } = parseArgs(process.argv.slice(2))
   if (flags.help) return printHelp()
   if (flags.version) return console.log(version)
-  if (!interactive && ((!directory && !flags.default) || (!flags.template && !flags.default))) {
-    throw new Error(
-      `当前终端无法交互。请提供项目目录，并使用 --template ${templateNames.join('|')} 或 --yes。`,
-    )
+  if (!interactive && !directory && !flags.default) {
+    throw new Error('当前终端无法交互。请提供项目目录，或使用 --yes。')
   }
 
   printIntro()
@@ -234,31 +217,15 @@ async function main() {
   const targetDir = path.resolve(projectPath.trim())
   if (directory || flags.default) p.log.step(`项目目录  ${projectPath.trim()}`)
   const shouldOverwrite = await confirmOverwrite(targetDir)
-  const framework =
-    flags.template ??
-    (flags.default
-      ? 'react-rsbuild'
-      : answer(
-          await p.select({
-            message: '选择技术栈',
-            initialValue: 'react-rsbuild',
-            options: templates,
-          }),
-        ))
-  if (flags.template || flags.default) {
-    p.log.step(`技术栈  ${templates.find((template) => template.value === framework).label}`)
-  }
   const ctx = {
     name: packageName(targetDir),
-    framework,
     targetDir,
-    templateDir: path.join(__dirname, `template-${framework}`),
+    templateDir: path.join(__dirname, 'template-react'),
     pkgManager: 'pnpm',
     pkgManagerVersion: undefined,
     initGit: flags.git && !hasGitAncestor(targetDir),
   }
-  if (!fs.existsSync(ctx.templateDir))
-    throw new Error(`未找到 ${framework} 模板，请重新安装 create-lve。`)
+  if (!fs.existsSync(ctx.templateDir)) throw new Error('未找到 React 模板，请重新安装 create-lve。')
   // Check the installer before making any changes to the target directory.
   if (flags.install) ctx.pkgManagerVersion = getPackageManagerVersion(ctx.pkgManager)
 

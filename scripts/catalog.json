@@ -1,5 +1,5 @@
 {
-  "manifests": [".", "template-react", "template-react-rsbuild"],
+  "manifests": [".", "template-react"],
   "engines": {
     "node": "^22.18.0 || >=24.12.0"
   },
@@ -27,16 +27,5 @@
     "typescript": "7.1.0-beta",
     "vite": "^8.4.0",
     "vitest": "^4.1.10"
-  },
-  "overrides": {
-    "template-react-rsbuild": {
-      "typescript": "^7.0.2"
-    }
-  },
-  "reactShared": {
-    "source": "template-react-rsbuild",
-    "targets": ["template-react"],
-    "files": ["oxlint-ds-plugin.mjs", "src/styles.css", "src/lib/utils.ts"],
-    "directories": ["src/components/ui"]
   }
 }
