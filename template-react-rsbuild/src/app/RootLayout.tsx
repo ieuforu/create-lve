@@ -10,8 +10,6 @@ import {
 
 import { Button, buttonVariants } from '#/components/ui/button'
 
-import styles from './RootLayout.module.css'
-
 export function RootLayout() {
   return (
     <>
@@ -23,7 +21,7 @@ export function RootLayout() {
 
 /** Rendered while lazy routes resolve on first load, instead of a blank document. */
 export function AppShellFallback() {
-  return <div aria-busy="true" className={styles.shell} />
+  return <div aria-busy="true" className="min-h-svh bg-background" />
 }
 
 function describeError(error: unknown) {
@@ -52,11 +50,15 @@ export function RouteErrorFallback() {
 
   return (
     <main className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-4 px-6">
-      <h1 className={styles.title}>{title}</h1>
-      <p className={styles.message}>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <p className="text-sm text-muted-foreground">
         This page could not finish loading. Try again, or head back home.
       </p>
-      {import.meta.env.DEV && detail ? <pre className={styles.detail}>{detail}</pre> : null}
+      {import.meta.env.DEV && detail ? (
+        <pre className="max-w-full overflow-x-auto rounded-md border border-border bg-muted p-3 font-mono text-xs leading-normal whitespace-pre-wrap">
+          {detail}
+        </pre>
+      ) : null}
       <div className="flex flex-wrap gap-3">
         <Button type="button" onClick={handleRetry} disabled={revalidator.state === 'loading'}>
           Try again
@@ -72,8 +74,8 @@ export function RouteErrorFallback() {
 export function NotFoundPage() {
   return (
     <main className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-4 px-6">
-      <h1 className={styles.title}>404 Not Found</h1>
-      <p className={styles.message}>The page you are looking for does not exist.</p>
+      <h1 className="text-2xl font-semibold tracking-tight">404 Not Found</h1>
+      <p className="text-sm text-muted-foreground">The page you are looking for does not exist.</p>
       <Link to="/" className={buttonVariants()}>
         Back to Home
       </Link>

@@ -8,7 +8,7 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": ["dist", ".agents", "**/*.module.css.d.ts"],
+  "ignorePatterns": ["dist", ".agents"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["error", { "allowConstantExport": true }],
@@ -324,12 +324,6 @@
             ]
           }
         ]
-      }
-    },
-    {
-      "files": ["src/features/**/*.{ts,tsx}", "src/app/**/*.{ts,tsx}"],
-      "rules": {
-        "ds/tailwind-layout-only": "error"
       }
     },
     {

@@ -10,7 +10,7 @@
 - React 19 (React Compiler enabled natively via `@rsbuild/plugin-react`, `<ViewTransition>` available)
 - Rsbuild 2 (Rspack 2.3 + SWC Next) and TypeScript 7
 - React Router (Data Mode, SPA only) and TanStack Query
-- Base UI (`@base-ui/react`), CSS Modules (with `@rsbuild/plugin-typed-css-modules` in `@layer components`), and Tailwind CSS v4 (layout utilities)
+- Base UI (`@base-ui/react`), Tailwind CSS v4, and semantic CSS custom properties (`light-dark()`)
 - Rstest (`@rstest/core` + `@rstest/adapter-rsbuild` + `happy-dom` + `@testing-library/react`), Oxlint (with `oxlint-ds-plugin.mjs`), and Oxfmt
 
 ## Core Philosophy
@@ -38,26 +38,18 @@ app (providers + router) -> features -> domain + components/ui + lib
 ```
 
 - `src/app`: Application providers (`QueryClientProvider`, `<Toaster />`), root layout (`RootLayout.tsx`), the data-only route map (`routes.ts`), and the browser router (`router.ts`). Do not place feature business logic here.
-- `src/features/<name>`: Self-contained product features (thin view components, `route.tsx` entry with `loader` + page component, `queries.ts` with `queryOptions`, `api.ts`, co-located `*.module.css` for appearance). Start a feature as one file and split only when it grows. Features must not import `app` or another feature.
+- `src/features/<name>`: Self-contained product features (thin view components, `route.tsx` entry with `loader` + page component, `queries.ts` with `queryOptions`, `api.ts`). Start a feature as one file and split only when it grows. Features must not import `app` or another feature.
 - `src/domain/<name>`: Pure TypeScript domain models, filter parsers/serializers, invariants, and discriminated-union finite state machines. Must stay 100% framework-neutral (zero `react`, `react-dom`, `app`, `features`, or `components` imports — enforced by Oxlint).
-- `src/components/ui`: Owned UI primitives built on `@base-ui/react` and co-located `*.module.css` wrapped in `@layer components` (14 primitives + `ErrorBoundary`). Must not import `app` or `features`.
+- `src/components/ui`: Owned UI primitives built on `@base-ui/react`, Tailwind CSS v4, `cva`, and `cn` (14 primitives + `ErrorBoundary`, with small `*.module.css` helpers only for complex overlay/tab/toast motion). Must not import `app` or `features`.
 - `src/lib`: Infrastructure (`http.ts`, `queryClient.ts`, `theme.ts`, `utils.ts`). Must not import `app`, `features`, or `components`.
 
 ## Design System & Styling
 
-**One rule: Tailwind is for layout, CSS Modules are for appearance.**
-
-| Where                     | Tailwind                                                                                               | CSS Modules (`*.module.css`, `@layer components`)  |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| `src/components/ui`       | Not used                                                                                               | All appearance, variants via `data-*` attributes   |
-| `src/features`, `src/app` | Layout only: display, position, flex/grid, gap, margin, padding, sizing, overflow, responsive variants | Color, typography, borders, radius, shadow, motion |
-
 - Global stylesheet: `src/styles.css` (`@import 'tailwindcss'`, `@theme inline`, Mint `light-dark()` semantic tokens, `scrollbar-gutter: stable`, `#root { isolation: isolate; }`, and scoped View Transitions + `prefers-reduced-motion`).
-- Customize visual appearance (colors, brand accent, radius, shadows, fonts) by editing CSS variables in `src/styles.css`; primitives and feature modules consume semantic tokens (`var(--color-*)`, `var(--radius-*)`, `var(--shadow-*)`, `var(--font-*)`) only.
-- `ds/tailwind-layout-only` (`oxlint-ds-plugin.mjs`) fails lint on visual Tailwind utilities (`bg-*`, `text-*` color/size, `font-*`, `leading-*`, `tracking-*`, `border*`, `rounded*`, `shadow*`, `ring*`, `outline*`, `transition*`, `uppercase`, `italic`, arbitrary properties, …) in `src/features/**` and `src/app/**`. Add a class to the co-located `*.module.css` instead and combine with `cx()` from `#/lib/utils`.
-- `ds/no-restyle` forbids visual restyle classes, CSS Module classes, and inline `style` on `#/components/ui` primitives outside `src/components/ui/`. Keep external `className` for layout only, or add a formal variant inside `src/components/ui/`.
+- Use Tailwind CSS v4 utility classes backed by semantic tokens (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-brand`, etc.) across both UI primitives and features. Customize appearance (colors, brand accent, radius, shadows, fonts) by editing CSS variables in `src/styles.css`.
+- `ds/no-restyle` (`oxlint-ds-plugin.mjs`) forbids visual restyle classes (`bg-*`, `border*`, `rounded*`, `shadow*`, `text-*` color/size, `p-*`, …) on `#/components/ui` primitives outside `src/components/ui/`. Keep external `className` on UI primitives for layout only, or add a formal variant inside `src/components/ui/`.
 - Prefer direct subpath imports (`#/components/ui/button`, `#/components/ui/toast`) in `src/app` and entry routes so unused primitives stay tree-shaken.
-- Wrap every `*.module.css` in `@layer components` so Tailwind layout utilities still apply on top; never use `@apply`. Production builds emit hash-only class names.
+- Reserve small `*.module.css` files strictly for complex motion or CSS variable calculations (such as `overlay.module.css`, `tabs.module.css`, and `toast.module.css`); never use `@apply`.
 
 ## Routing & Data Loading
 

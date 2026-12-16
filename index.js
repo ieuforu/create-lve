@@ -14,12 +14,12 @@ import {
 
 const { version } = fs.readJsonSync(new URL('./package.json', import.meta.url))
 const templates = [
-  { value: 'react', label: 'React', hint: 'TanStack Router · React Query · Tailwind CSS' },
   {
     value: 'react-rsbuild',
     label: 'React (Rsbuild)',
-    hint: 'Rsbuild · React Router · React Query · Rstest',
+    hint: 'Rsbuild · React Router · React Query · Tailwind CSS · Rstest',
   },
+  { value: 'react', label: 'React (Vite)', hint: 'TanStack Router · React Query · Tailwind CSS' },
   { value: 'vue', label: 'Vue', hint: 'Vue Router · Pinia · Reka UI · Tailwind CSS' },
   { value: 'solid', label: 'Solid 2', hint: 'Solid Router · ui-sdk · Tailwind CSS' },
 ]
@@ -61,7 +61,7 @@ function printHelp() {
 
 用法：create-lve [项目目录] [选项]
 
-  -y, --yes            使用默认目录和 React，已提供的目录或模板优先
+  -y, --yes            使用默认目录和 React (Rsbuild)，已提供的目录或模板优先
   --default            --yes 的兼容别名
   -t, --template <名>  指定 ${templateNames.join('|')}，跳过模板选择
   --no-install         只生成项目，稍后手动安装依赖
@@ -72,7 +72,7 @@ function printHelp() {
 示例：
   pnpm create lve
   pnpm create lve my-app
-  pnpm create lve my-app --template react-rsbuild
+  pnpm create lve my-app --template react
   pnpm create lve my-app --template vue
   pnpm create lve my-app --template solid
   bun create lve my-app --template solid
@@ -242,11 +242,11 @@ async function main() {
   const framework =
     flags.template ??
     (flags.default
-      ? 'react'
+      ? 'react-rsbuild'
       : answer(
           await p.select({
             message: '选择技术栈',
-            initialValue: 'react',
+            initialValue: 'react-rsbuild',
             options: templates,
           }),
         ))

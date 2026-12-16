@@ -41,7 +41,7 @@ test('prints help and version without entering the creation flow', () => {
   const help = runCli(['--help'])
   assert.equal(help.status, 0, help.stderr)
   assert.match(help.stdout, /用法：create-lve/)
-  assert.match(help.stdout, /--template.*react\|react-rsbuild\|vue\|solid/)
+  assert.match(help.stdout, /--template.*react-rsbuild\|react\|vue\|solid/)
   assert.match(help.stdout, /--yes/)
   assert.match(help.stdout, /--no-git/)
 
@@ -105,28 +105,30 @@ test('a Solid project created with Bun keeps Bun when installation is deferred',
   }
 })
 
-test('--yes uses react-app and React defaults when no directory is provided', (t) => {
+test('--yes uses react-app and React (Rsbuild) defaults when no directory is provided', (t) => {
   const cwd = temporaryDirectory(t)
   const result = runCli(['--yes', '--no-install', '--no-git'], { cwd })
 
   assert.equal(result.status, 0, output(result))
   assert.match(result.stdout, /项目目录  react-app/)
-  assert.match(result.stdout, /技术栈  React/)
+  assert.match(result.stdout, /技术栈  React \(Rsbuild\)/)
   const target = path.join(cwd, 'react-app')
   const pkg = JSON.parse(readFileSync(path.join(target, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'react-app')
-  assert.equal(existsSync(path.join(target, 'src/features/landing/LandingPage.tsx')), true)
+  assert.equal(existsSync(path.join(target, 'rsbuild.config.ts')), true)
+  assert.equal(existsSync(path.join(target, 'src/features/home/HomePage.tsx')), true)
 })
 
-test('--yes uses the React defaults without another selection', (t) => {
+test('--yes uses the React (Rsbuild) defaults without another selection', (t) => {
   const parent = temporaryDirectory(t)
   const target = path.join(parent, 'yes-starter')
   const result = runCli([target, '--yes', '--no-install'])
 
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /项目目录/)
-  assert.match(result.stdout, /技术栈  React/)
-  assert.equal(existsSync(path.join(target, 'src/features/landing/LandingPage.tsx')), true)
+  assert.match(result.stdout, /技术栈  React \(Rsbuild\)/)
+  assert.equal(existsSync(path.join(target, 'rsbuild.config.ts')), true)
+  assert.equal(existsSync(path.join(target, 'src/features/home/HomePage.tsx')), true)
 })
 
 test('--no-git skips repository initialization', (t) => {

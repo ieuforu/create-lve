@@ -31,8 +31,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build production bundle
-        run: pnpm build
-
       - name: Run checks
         run: pnpm check
+
+      - name: Build production bundle
+        run: pnpm build

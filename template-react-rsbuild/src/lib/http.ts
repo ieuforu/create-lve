@@ -50,15 +50,9 @@ function buildUrl(path: string, baseUrl: string, query?: QueryParams): string {
   return `${rawUrl}${rawUrl.includes('?') ? '&' : '?'}${search}`
 }
 
-async function parseResponseBody(response: Response): Promise<unknown> {
-  if (response.status === 204 || response.status === 205) {
-    return undefined
-  }
-
-  const text = await response.text()
+function parseTextBody(text: string, contentType: string): unknown {
   if (text === '') return undefined
 
-  const contentType = response.headers.get('content-type') ?? ''
   if (contentType.includes('application/json') || contentType.includes('+json')) {
     return JSON.parse(text) as unknown
   }
@@ -68,6 +62,15 @@ async function parseResponseBody(response: Response): Promise<unknown> {
   } catch {
     return text
   }
+}
+
+async function parseResponseBody(response: Response): Promise<unknown> {
+  if (response.status === 204 || response.status === 205) {
+    return undefined
+  }
+
+  const text = await response.text()
+  return parseTextBody(text, response.headers.get('content-type') ?? '')
 }
 
 function extractErrorMessage(body: unknown, response: Response): string {
@@ -87,7 +90,7 @@ export async function httpRequest<T = unknown>(
   method: string,
   path: string,
   options: RequestOptions = {},
-): Promise<T | undefined> {
+): Promise<T> {
   const {
     baseUrl = DEFAULT_API_PREFIX,
     query,
@@ -140,7 +143,7 @@ export async function httpRequest<T = unknown>(
   }
 
   if (response.status === 204 || response.status === 205) {
-    return undefined
+    return undefined as T
   }
 
   let text: string
@@ -152,42 +155,26 @@ export async function httpRequest<T = unknown>(
     }
     throw error
   }
-  if (text === '') return undefined
 
-  return JSON.parse(text) as T
+  return parseTextBody(text, response.headers.get('content-type') ?? '') as T
 }
 
-export function apiGet<T = unknown>(
-  path: string,
-  options?: RequestOptions,
-): Promise<T | undefined> {
+export function apiGet<T = unknown>(path: string, options?: RequestOptions): Promise<T> {
   return httpRequest<T>('GET', path, options)
 }
 
-export function apiPost<T = unknown>(
-  path: string,
-  options?: RequestOptions,
-): Promise<T | undefined> {
+export function apiPost<T = void>(path: string, options?: RequestOptions): Promise<T> {
   return httpRequest<T>('POST', path, options)
 }
 
-export function apiPut<T = unknown>(
-  path: string,
-  options?: RequestOptions,
-): Promise<T | undefined> {
+export function apiPut<T = void>(path: string, options?: RequestOptions): Promise<T> {
   return httpRequest<T>('PUT', path, options)
 }
 
-export function apiPatch<T = unknown>(
-  path: string,
-  options?: RequestOptions,
-): Promise<T | undefined> {
+export function apiPatch<T = void>(path: string, options?: RequestOptions): Promise<T> {
   return httpRequest<T>('PATCH', path, options)
 }
 
-export function apiDelete<T = unknown>(
-  path: string,
-  options?: RequestOptions,
-): Promise<T | undefined> {
+export function apiDelete<T = void>(path: string, options?: RequestOptions): Promise<T> {
   return httpRequest<T>('DELETE', path, options)
 }

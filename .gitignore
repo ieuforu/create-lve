@@ -16,4 +16,3 @@ template-*/coverage/
 template-*/playwright-report/
 template-*/test-results/
 template-react/src/routeTree.gen.ts
-template-*/**/*.module.css.d.ts

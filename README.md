@@ -10,12 +10,12 @@ pnpm create lve
 
 ## Options
 
-| Template        | Description                                           |
-| --------------- | ----------------------------------------------------- |
-| React 19        | Vite 8 + TanStack Router + React Query + Vitest       |
-| React (Rsbuild) | Rsbuild 2 + React Router (Data Mode) + Query + Rstest |
-| Vue 3           | Vite 8 + Vue Router + Pinia + Reka UI                 |
-| Solid 2         | Vite 8 + Solid Router + ui-sdk                        |
+| Template                  | Description                                           |
+| ------------------------- | ----------------------------------------------------- |
+| React (Rsbuild) (default) | Rsbuild 2 + React Router (Data Mode) + Query + Rstest |
+| React (Vite)              | Vite 8 + TanStack Router + React Query + Vitest       |
+| Vue 3                     | Vite 8 + Vue Router + Pinia + Reka UI                 |
+| Solid 2                   | Vite 8 + Solid Router + ui-sdk                        |
 
 All templates use **Tailwind CSS v4**, **TypeScript**, and **Oxfmt + Oxlint**.
 
@@ -33,11 +33,11 @@ pnpm create lve
 # Use this directory, then choose a template
 pnpm create lve my-app
 
-# React defaults (non-empty directories still require confirmation)
+# React (Rsbuild) defaults (non-empty directories still require confirmation)
 pnpm create lve my-app --yes
 
 # Choose a template directly
-pnpm create lve my-app --template react-rsbuild
+pnpm create lve my-app --template react
 pnpm create lve my-app --template vue
 
 # Start with the Forma Studio Solid component gallery
@@ -82,6 +82,8 @@ output and a copyable command to continue manually.
 - pnpm, with Bun also supported for Solid
 
 ## Current project summary
+
+On 2026-12-16, `react-rsbuild` became the default CLI template and unified its styling layer back on Tailwind CSS v4 with Mint `light-dark()` semantic tokens, `cva`, `cn`, and `ds/no-restyle` (removing `@rsbuild/plugin-typed-css-modules`, hash-only CSS Modules, and `ds/tailwind-layout-only`, while keeping the three motion-only `*.module.css` files shared with `template-react` via [scripts/catalog.json](scripts/catalog.json)). [rsbuild.config.ts](template-react-rsbuild/rsbuild.config.ts) now wires `public/favicon.png`, `pnpm build` runs `pnpm typecheck && rsbuild build` again, and [http.ts](template-react-rsbuild/src/lib/http.ts) returns `Promise<T>` (`T = void` default for write helpers) with unified 2xx text/JSON parsing.
 
 On 2026-12-16 (later the same day), the `react-rsbuild` template fixed several React Router v8 and Rsbuild issues found in a pitfalls review: a root `HydrateFallback` removes the "No `HydrateFallback` element provided" console warning and the blank first paint, `RouterProvider` now comes from `react-router/dom`, routes live in a data-only [routes.ts](template-react-rsbuild/src/app/routes.ts) with router tests (home, 404, and error retry), the error page can retry and hides error details in production, `import.meta.env` is strictly typed, `/api` is proxied in development, `<html lang>` is set, and the README documents SPA deployment and sub-path `basename`. [AGENTS.md](template-react-rsbuild/AGENTS.md) now shows the lazy-route loader pattern with TanStack Query.
 

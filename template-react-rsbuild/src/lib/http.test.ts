@@ -18,13 +18,25 @@ describe('http', () => {
     )
     globalThis.fetch = mockFetch
 
-    const data = await apiGet<{ ok: boolean }>('/users', {
+    const data: { ok: boolean } = await apiGet<{ ok: boolean }>('/users', {
       query: { page: 2, active: true, skipped: undefined, empty: null },
     })
 
     expect(data).toEqual({ ok: true })
     expect(mockFetch).toHaveBeenCalledTimes(1)
     expect(mockFetch.mock.calls[0]?.[0]).toBe('/api/users?page=2&active=true')
+  })
+
+  it('returns plain text for non-JSON 2xx responses', async () => {
+    globalThis.fetch = rs.fn<typeof fetch>().mockResolvedValue(
+      new Response('ok', {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain' },
+      }),
+    )
+
+    const text = await apiGet<string>('/health')
+    expect(text).toBe('ok')
   })
 
   it('sends JSON body and returns undefined for 204 responses', async () => {

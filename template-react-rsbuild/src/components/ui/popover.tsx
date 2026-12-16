@@ -1,10 +1,9 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import type { ComponentProps } from 'react'
 
-import { composeClassName, cx } from '#/lib/utils'
+import { cn } from '#/lib/utils'
 
 import overlayStyles from './overlay.module.css'
-import styles from './popover.module.css'
 
 export const Popover = PopoverPrimitive.Root
 export const PopoverTrigger = PopoverPrimitive.Trigger
@@ -24,17 +23,24 @@ export function PopoverContent({
   children,
   ...props
 }: PopoverContentProps) {
+  const baseClass =
+    'w-80 rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay outline-none'
+
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
         side={side}
         align={align}
         sideOffset={sideOffset}
-        className={overlayStyles.positioner}
+        className="z-50 outline-none"
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
-          className={composeClassName([styles.popup, overlayStyles.popup], className)}
+          className={
+            typeof className === 'function'
+              ? (state) => cn(baseClass, overlayStyles.popup, className(state))
+              : cn(baseClass, overlayStyles.popup, className)
+          }
           {...props}
         >
           {children}
@@ -45,24 +51,40 @@ export function PopoverContent({
 }
 
 export function PopoverHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="popover-header" className={cx(styles.header, className)} {...props} />
+  return (
+    <div
+      data-slot="popover-header"
+      className={cn('mb-3 flex flex-col gap-0.5', className)}
+      {...props}
+    />
+  )
 }
 
 export function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+  const baseClass = 'text-sm leading-snug font-semibold tracking-[-0.015em]'
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={composeClassName(styles.title, className)}
+      className={
+        typeof className === 'function'
+          ? (state) => cn(baseClass, className(state))
+          : cn(baseClass, className)
+      }
       {...props}
     />
   )
 }
 
 export function PopoverDescription({ className, ...props }: PopoverPrimitive.Description.Props) {
+  const baseClass = 'text-xs leading-relaxed text-pretty text-muted-foreground'
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={composeClassName(styles.description, className)}
+      className={
+        typeof className === 'function'
+          ? (state) => cn(baseClass, className(state))
+          : cn(baseClass, className)
+      }
       {...props}
     />
   )

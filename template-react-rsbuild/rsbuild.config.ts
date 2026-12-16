@@ -1,7 +1,6 @@
 import { defineConfig } from '@rsbuild/core'
 import { pluginReact } from '@rsbuild/plugin-react'
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss'
-import { pluginTypedCSSModules } from '@rsbuild/plugin-typed-css-modules'
 
 // Docs: https://rsbuild.rs/config/
 export default defineConfig({
@@ -10,17 +9,10 @@ export default defineConfig({
       reactCompiler: true,
     }),
     pluginTailwindcss(),
-    pluginTypedCSSModules({ clean: true }),
   ],
-  output: {
-    cssModules: {
-      exportLocalsConvention: 'camelCaseOnly',
-      // Production: hash-only class names. Dev keeps Rsbuild's readable default.
-      localIdentName: process.env.NODE_ENV === 'production' ? '[hash:base64:6]' : undefined,
-    },
-  },
   html: {
     title: '__APP_NAME__',
+    favicon: './public/favicon.png',
     template: './index.html',
   },
   server: {
