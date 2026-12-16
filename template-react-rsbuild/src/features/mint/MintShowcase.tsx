@@ -291,7 +291,8 @@ const AGENT_SPEC_MARKDOWN = `# Mint Design System — Agent Specification
 - 14 Owned Primitives (\`#/components/ui/<name>\`):
   \`badge\`, \`button\`, \`card\`, \`checkbox\`, \`dialog\`, \`input\`, \`menu\`, \`popover\`, \`radio-group\`, \`select\`, \`switch\`, \`tabs\`, \`toast\`, \`tooltip\` (+ \`ErrorBoundary\`).
 - Guardrail (\`ds/no-restyle\` in \`oxlint-ds-plugin.mjs\`):
-  Never pass \`bg-*\`, \`border*\`, \`rounded*\`, \`shadow*\`, \`ring*\`, \`outline*\`, \`text-*\` (color/size), \`font-*\`, \`p-*\`, CSS Module classes, or inline \`style\` to UI primitives outside \`src/components/ui/\`. Keep caller \`className\` strictly for layout, or add a formal variant inside \`src/components/ui/\`.`
+  Never pass \`bg-*\`, \`border*\`, \`rounded*\`, \`shadow*\`, \`ring*\`, \`outline*\`, \`text-*\` (color/size), \`font-*\`, \`p-*\`, CSS Module classes, or inline \`style\` to UI primitives outside \`src/components/ui/\`. Keep caller \`className\` strictly for layout, or add a formal variant inside \`src/components/ui/\`.
+- Pages (\`ds/tailwind-layout-only\`): in \`src/features\` and \`src/app\`, Tailwind is layout-only; put color, typography, borders, and motion in a co-located \`*.module.css\`.`
 
 function FaultyPreview({ shouldThrow }: { shouldThrow: boolean }) {
   if (shouldThrow) {

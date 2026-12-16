@@ -5,9 +5,9 @@ A minimal, long-term maintainable React SPA starter built on the Rstack + Oxc to
 ## Stack
 
 - **Build & Compiler**: Rsbuild 2 (Rspack 2.3 + SWC Next + native React Compiler), TypeScript 7
-- **UI & Design System**: React 19, 14 owned Base UI (`@base-ui/react`) primitives styled with Typed CSS Modules (`@layer components`), Mint `light-dark()` semantic tokens, and Tailwind CSS v4 for layout utilities
+- **UI & Design System**: React 19, 14 owned Base UI (`@base-ui/react`) primitives styled with Typed CSS Modules (`@layer components`, hash-only class names in production), Mint `light-dark()` semantic tokens, and Tailwind CSS v4 for layout only
 - **Routing & Data**: React Router (Data Mode, SPA only), TanStack Query, native `fetch` wrapper
-- **Quality & Guardrails**: Oxfmt (import + Tailwind class sorting), Oxlint (layer boundaries + `ds/no-restyle` plugin), Rstest (happy-dom + Testing Library)
+- **Quality & Guardrails**: Oxfmt, Oxlint (layer boundaries + `ds/no-restyle` + `ds/tailwind-layout-only` plugin rules), Rstest (happy-dom + Testing Library)
 
 ## Project Structure
 
@@ -29,6 +29,8 @@ Use `#/*` for cross-module imports and relative paths within the same feature.
 ## Customizing the Design System
 
 All 14 UI primitives consume semantic tokens from `src/styles.css` (`--background`, `--card`, `--primary`, `--brand`, `--radius`, `--shadow-*`, `--font-*`). Re-theme colors, radius, elevation, or typography in `src/styles.css` without editing component code, or customize component variants directly in `src/components/ui/`.
+
+Styling rule: **Tailwind for layout, CSS Modules for appearance.** Pages use Tailwind only for layout (flex/grid, gap, margin, padding, sizing, responsive) and put color, typography, borders, and motion in a co-located `*.module.css`. `pnpm lint` enforces this with `ds/tailwind-layout-only`.
 
 Visit `/mint` during development to inspect the live Mint Design System showcase (surface hierarchy, live `createTheme` brand seeds, interactive playground, all 14 Base UI primitives, and the `ds/no-restyle` agent contract). When starting your product, delete `src/features/mint/` and the `/mint` route entry in `src/app/router.ts`.
 

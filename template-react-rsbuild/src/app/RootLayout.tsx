@@ -2,6 +2,8 @@ import { isRouteErrorResponse, Link, Outlet, ScrollRestoration, useRouteError } 
 
 import { buttonVariants } from '#/components/ui/button'
 
+import styles from './RootLayout.module.css'
+
 export function RootLayout() {
   return (
     <>
@@ -26,8 +28,8 @@ export function RouteErrorFallback() {
 
   return (
     <main className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-4 px-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-sm text-muted-foreground">{message}</p>
+      <h1 className={styles.title}>{title}</h1>
+      <p className={styles.message}>{message}</p>
       <Link to="/" className={buttonVariants()}>
         Back to Home
       </Link>
@@ -38,8 +40,8 @@ export function RouteErrorFallback() {
 export function NotFoundPage() {
   return (
     <main className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-4 px-6">
-      <h1 className="text-2xl font-semibold tracking-tight">404 Not Found</h1>
-      <p className="text-sm text-muted-foreground">The page you are looking for does not exist.</p>
+      <h1 className={styles.title}>404 Not Found</h1>
+      <p className={styles.message}>The page you are looking for does not exist.</p>
       <Link to="/" className={buttonVariants()}>
         Back to Home
       </Link>

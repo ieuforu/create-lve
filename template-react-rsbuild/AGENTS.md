@@ -38,18 +38,26 @@ app (providers + router) -> features -> domain + components/ui + lib
 ```
 
 - `src/app`: Application providers (`QueryClientProvider`, `<Toaster />`), root layout (`RootLayout.tsx`), and Data Mode router (`router.ts`). Do not place feature business logic here.
-- `src/features/<name>`: Self-contained product features (thin view components, `api.ts`, `queries.ts`, optional `*.module.css` / transition CSS). Features must not import `app` or another feature.
+- `src/features/<name>`: Self-contained product features (thin view components, `api.ts`, `queries.ts`, co-located `*.module.css` for appearance). Features must not import `app` or another feature.
 - `src/domain/<name>`: Pure TypeScript domain models, filter parsers/serializers, invariants, and discriminated-union finite state machines. Must stay 100% framework-neutral (zero `react`, `react-dom`, `app`, `features`, or `components` imports — enforced by Oxlint).
 - `src/components/ui`: Owned UI primitives built on `@base-ui/react` and co-located `*.module.css` wrapped in `@layer components` (14 primitives + `ErrorBoundary`). Must not import `app` or `features`.
 - `src/lib`: Infrastructure (`http.ts`, `queryClient.ts`, `theme.ts`, `utils.ts`, `store.ts`, `useStore.ts`). Must not import `app`, `features`, or `components`.
 
 ## Design System & Styling
 
+**One rule: Tailwind is for layout, CSS Modules are for appearance.**
+
+| Where                     | Tailwind                                                                                               | CSS Modules (`*.module.css`, `@layer components`)  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| `src/components/ui`       | Not used                                                                                               | All appearance, variants via `data-*` attributes   |
+| `src/features`, `src/app` | Layout only: display, position, flex/grid, gap, margin, padding, sizing, overflow, responsive variants | Color, typography, borders, radius, shadow, motion |
+
 - Global stylesheet: `src/styles.css` (`@import 'tailwindcss'`, `@theme inline`, Mint `light-dark()` semantic tokens, `scrollbar-gutter: stable`, `#root { isolation: isolate; }`, and scoped View Transitions + `prefers-reduced-motion`).
-- Customize visual appearance (colors, brand accent, radius, shadows, fonts) by editing CSS variables in `src/styles.css`; all primitives consume semantic tokens only.
-- `ds/no-restyle` (`oxlint-ds-plugin.mjs`) forbids visual restyle classes (`bg-*`, `border*`, `rounded*`, `shadow*`, `text-*`, `p-*`, arbitrary properties), CSS Module classes, and inline `style` on `#/components/ui` primitives outside `src/components/ui/`. Keep external `className` for layout only, or add a formal variant inside `src/components/ui/`.
+- Customize visual appearance (colors, brand accent, radius, shadows, fonts) by editing CSS variables in `src/styles.css`; primitives and feature modules consume semantic tokens (`var(--color-*)`, `var(--radius-*)`, `var(--shadow-*)`, `var(--font-*)`) only.
+- `ds/tailwind-layout-only` (`oxlint-ds-plugin.mjs`) fails lint on visual Tailwind utilities (`bg-*`, `text-*` color/size, `font-*`, `leading-*`, `tracking-*`, `border*`, `rounded*`, `shadow*`, `ring*`, `outline*`, `transition*`, `uppercase`, `italic`, arbitrary properties, …) in `src/features/**` and `src/app/**`. Add a class to the co-located `*.module.css` instead and combine with `cx()` from `#/lib/utils`. The disposable `src/features/mint` showcase is exempt.
+- `ds/no-restyle` forbids visual restyle classes, CSS Module classes, and inline `style` on `#/components/ui` primitives outside `src/components/ui/`. Keep external `className` for layout only, or add a formal variant inside `src/components/ui/`.
 - Prefer direct subpath imports (`#/components/ui/button`, `#/components/ui/toast`) in `src/app` and entry routes so unused primitives stay tree-shaken.
-- Author all UI primitive appearances inside co-located `*.module.css` wrapped in `@layer components` using semantic CSS variables (never `@apply`); keep Tailwind for page/feature layout utilities.
+- Wrap every `*.module.css` in `@layer components` so Tailwind layout utilities still apply on top; never use `@apply`. Production builds emit hash-only class names.
 
 ## State, Async & Transitions
 

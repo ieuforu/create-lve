@@ -327,6 +327,18 @@
       }
     },
     {
+      "files": ["src/features/**/*.{ts,tsx}", "src/app/**/*.{ts,tsx}"],
+      "rules": {
+        "ds/tailwind-layout-only": "error"
+      }
+    },
+    {
+      "files": ["src/features/mint/**/*.{ts,tsx}"],
+      "rules": {
+        "ds/tailwind-layout-only": "off"
+      }
+    },
+    {
       "files": ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
       "rules": {
         "react/only-export-components": "off"

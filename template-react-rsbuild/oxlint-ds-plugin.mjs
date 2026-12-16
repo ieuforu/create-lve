@@ -31,6 +31,56 @@ const ALLOWED_LAYOUT_CLASSES = new Set([
   'text-nowrap',
   'text-balance',
   'text-pretty',
+  'text-ellipsis',
+  'text-clip',
+])
+
+// Page-level (src/features, src/app) Tailwind is for layout only: display, position, flex/grid,
+// gap, margin, padding, sizing, overflow, and responsive variants. Visual styling (color, type,
+// borders, radius, shadow, motion) belongs in co-located *.module.css or UI primitive props.
+const PAGE_VISUAL_PREFIXES = [
+  'bg-',
+  'text-',
+  'font-',
+  'leading-',
+  'tracking-',
+  'border',
+  'divide',
+  'rounded',
+  'shadow',
+  'ring',
+  'outline',
+  'fill-',
+  'stroke-',
+  'decoration-',
+  'underline-offset-',
+  'opacity-',
+  'transition',
+  'duration-',
+  'ease-',
+  'delay-',
+  'animate-',
+  'blur',
+  'backdrop-',
+  'drop-shadow',
+  'from-',
+  'via-',
+  'to-',
+]
+
+const PAGE_VISUAL_EXACT = new Set([
+  'uppercase',
+  'lowercase',
+  'capitalize',
+  'normal-case',
+  'italic',
+  'not-italic',
+  'underline',
+  'overline',
+  'line-through',
+  'no-underline',
+  'antialiased',
+  'subpixel-antialiased',
 ])
 
 const EXEMPT_LAYOUT_CONTAINERS = new Set([
@@ -74,6 +124,18 @@ function isRestyleClass(token) {
   if (!base || ALLOWED_LAYOUT_CLASSES.has(base)) return false
   if (ARBITRARY_RESTYLE_PROPERTY_RE.test(base)) return true
   return RESTYLE_PREFIXES.some((prefix) =>
+    prefix.endsWith('-')
+      ? base.startsWith(prefix)
+      : base === prefix || base.startsWith(`${prefix}-`),
+  )
+}
+
+function isPageVisualClass(token) {
+  const base = stripVariants(token)
+  if (!base || ALLOWED_LAYOUT_CLASSES.has(base)) return false
+  if (PAGE_VISUAL_EXACT.has(base)) return true
+  if (ARBITRARY_RESTYLE_PROPERTY_RE.test(base)) return true
+  return PAGE_VISUAL_PREFIXES.some((prefix) =>
     prefix.endsWith('-')
       ? base.startsWith(prefix)
       : base === prefix || base.startsWith(`${prefix}-`),
@@ -205,11 +267,59 @@ function extractStaticStrings(node) {
   return []
 }
 
+function findPageVisualClass(node) {
+  for (const str of extractStaticStrings(node)) {
+    for (const token of str.split(/\s+/)) {
+      if (isPageVisualClass(token)) return token
+    }
+  }
+  return null
+}
+
 const plugin = {
   meta: {
     name: 'ds',
   },
   rules: {
+    'tailwind-layout-only': {
+      meta: {
+        type: 'problem',
+        docs: {
+          description:
+            'Page-level Tailwind is for layout only; move color, typography, borders, radius, shadow, and motion into a co-located *.module.css.',
+        },
+        messages: {
+          visualUtility:
+            "Tailwind '{{className}}' is a visual utility. Keep page Tailwind for layout (flex/grid/gap/margin/padding/sizing) and move visual styling into a co-located *.module.css or a UI primitive variant.",
+        },
+      },
+      create(context) {
+        function check(node, valueNode) {
+          const token = findPageVisualClass(valueNode)
+          if (token) {
+            context.report({ node, messageId: 'visualUtility', data: { className: token } })
+          }
+        }
+
+        return {
+          JSXAttribute(node) {
+            if (node.name?.name !== 'className') return
+            check(node, node.value)
+          },
+          Property(node) {
+            if (node.computed) return
+            const keyName =
+              node.key?.type === 'Identifier'
+                ? node.key.name
+                : node.key?.type === 'Literal' && typeof node.key.value === 'string'
+                  ? node.key.value
+                  : null
+            if (keyName !== 'className') return
+            check(node, node.value)
+          },
+        }
+      },
+    },
     'no-restyle': {
       meta: {
         type: 'problem',

@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 
 import { Button, buttonVariants } from '#/components/ui/button'
 import { toggleColorScheme } from '#/lib/theme'
+import { cx } from '#/lib/utils'
 
 import styles from './HomePage.module.css'
 
@@ -27,7 +28,7 @@ const LAYERS = [
     meta: 'BASE UI / MINT DS',
     title: 'UI',
     description:
-      '14 owned Base UI primitives driven by semantic Tailwind v4 tokens, guarded by oxlint ds/no-restyle.',
+      '14 owned Base UI primitives styled with CSS Modules and semantic tokens, guarded by oxlint ds/no-restyle.',
     mark: <UiMark />,
   },
   {
@@ -69,46 +70,42 @@ export function HomePage({ renderMintLink }: HomePageProps) {
     }
   }
 
-  const navMintClass =
-    'inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring'
+  const navMintClass = cx('inline-flex items-center gap-1', styles.navLink, styles.focusRing)
   const heroMintClass = buttonVariants({ variant: 'outline', size: 'lg' })
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
+    <div className={cx('min-h-svh', styles.page)}>
       <a href="#content" className={styles.skipLink}>
         Skip to content
       </a>
 
       <div className="mx-auto w-[min(78rem,calc(100%-2.5rem))] sm:w-[min(78rem,calc(100%-4rem))]">
-        <header className="flex min-h-20 items-center justify-between gap-6 border-b border-border py-4">
-          <a
-            href="#top"
-            className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-          >
+        <header
+          className={cx('flex min-h-20 items-center justify-between gap-6 py-4', styles.header)}
+        >
+          <a href="#top" className={cx('inline-flex items-center gap-3', styles.focusRing)}>
             <span
               aria-hidden="true"
-              className="grid size-9 place-items-center rounded-full border border-foreground font-serif text-base italic"
+              className={cx('grid size-9 place-items-center', styles.brandMark)}
             >
               rs
             </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-xs font-semibold tracking-[0.14em] uppercase">Rsbuild</span>
-              <span className="font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground">
-                React 19 Starter
-              </span>
+            <span className={cx('flex flex-col', styles.brandText)}>
+              <span className={styles.brandName}>Rsbuild</span>
+              <span className={styles.brandTagline}>React 19 Starter</span>
             </span>
           </a>
 
           <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-7">
             <a
               href="#architecture"
-              className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:inline-flex"
+              className={cx('hidden sm:inline-flex', styles.navLink, styles.focusRing)}
             >
               Architecture
             </a>
             <a
               href="#commands"
-              className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:inline-flex"
+              className={cx('hidden sm:inline-flex', styles.navLink, styles.focusRing)}
             >
               Workflow
             </a>
@@ -123,7 +120,11 @@ export function HomePage({ renderMintLink }: HomePageProps) {
               href="https://rsbuild.rs"
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:inline-flex"
+              className={cx(
+                'hidden items-center gap-1 sm:inline-flex',
+                styles.navLink,
+                styles.focusRing,
+              )}
             >
               Docs
               <ArrowUpRightIcon />
@@ -147,11 +148,11 @@ export function HomePage({ renderMintLink }: HomePageProps) {
           <section
             id="top"
             aria-labelledby="hero-heading"
-            className="relative overflow-hidden border-b border-border py-20 sm:py-28 lg:py-32"
+            className={cx('relative overflow-hidden py-20 sm:py-28 lg:py-32', styles.hero)}
           >
             <div className={styles.enter}>
-              <p className="inline-flex items-center gap-2.5 font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-foreground" />
+              <p className={cx('inline-flex items-center gap-2.5', styles.eyebrow)}>
+                <span aria-hidden="true" className={cx('size-1.5', styles.dot)} />
                 Rspack 2.3 · SWC Next · React Compiler
               </p>
 
@@ -160,9 +161,9 @@ export function HomePage({ renderMintLink }: HomePageProps) {
                 <em className={styles.displayAccent}>Keep it quiet.</em>
               </h1>
 
-              <p className="mt-8 max-w-[54ch] text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
-                A minimal React foundation built on a single Rspack pipeline—Tailwind v4 tokens,
-                Base UI primitives, Data Mode routing, and strict lint boundaries out of the box.
+              <p className={cx('mt-8 max-w-[54ch] text-pretty', styles.lead)}>
+                A minimal React foundation built on a single Rspack pipeline—Base UI primitives, CSS
+                Modules, Data Mode routing, and strict lint boundaries out of the box.
               </p>
 
               <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -179,7 +180,11 @@ export function HomePage({ renderMintLink }: HomePageProps) {
                 )}
                 <a
                   href="#commands"
-                  className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  className={cx(
+                    'inline-flex min-h-11 items-center gap-1.5',
+                    styles.monoLink,
+                    styles.focusRing,
+                  )}
                 >
                   Run checks
                   <ArrowUpRightIcon />
@@ -197,38 +202,40 @@ export function HomePage({ renderMintLink }: HomePageProps) {
           >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">
-                  One-way dependency flow
-                </p>
+                <p className={styles.eyebrow}>One-way dependency flow</p>
                 <h2 id="architecture-heading" className={`${styles.sectionTitle} mt-3`}>
                   A structure you can trust.
                 </h2>
               </div>
-              <p className="font-mono text-xs tracking-[0.12em] text-muted-foreground">
-                01 / ARCHITECTURE
-              </p>
+              <p className={styles.sectionIndex}>01 / ARCHITECTURE</p>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              className={cx(
+                'mt-12 grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4',
+                styles.layerGrid,
+              )}
+            >
               {LAYERS.map((layer) => (
                 <article
                   key={layer.title}
-                  className="flex min-h-72 flex-col justify-between bg-card p-6 text-card-foreground sm:p-7"
+                  className={cx(
+                    'flex min-h-72 flex-col justify-between p-6 sm:p-7',
+                    styles.layerCard,
+                  )}
                 >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground">
+                  <div className={cx('flex items-center justify-between gap-2', styles.layerMeta)}>
                     <span>{layer.meta}</span>
                     <span>{layer.index}</span>
                   </div>
 
-                  <div className={`${styles.cardEmblem} my-8 text-foreground`} aria-hidden="true">
+                  <div className={`${styles.cardEmblem} my-8`} aria-hidden="true">
                     {layer.mark}
                   </div>
 
                   <div>
-                    <h3 className="text-xl font-medium tracking-tight">{layer.title}</h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-pretty text-muted-foreground">
-                      {layer.description}
-                    </p>
+                    <h3 className={styles.layerTitle}>{layer.title}</h3>
+                    <p className={cx('mt-2.5 text-pretty', styles.body)}>{layer.description}</p>
                   </div>
                 </article>
               ))}
@@ -236,56 +243,56 @@ export function HomePage({ renderMintLink }: HomePageProps) {
 
             <div
               aria-label="Dependency direction"
-              className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-x border-b border-border bg-card px-6 py-5 font-mono text-xs tracking-[0.08em] uppercase sm:text-sm"
+              className={cx(
+                'flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-6 py-5',
+                styles.flowBar,
+              )}
             >
-              <strong className="font-semibold text-foreground">app</strong>
-              <span aria-hidden="true" className="text-muted-foreground">
+              <strong className={styles.strong}>app</strong>
+              <span aria-hidden="true" className={styles.muted}>
                 &rarr;
               </span>
-              <strong className="font-semibold text-foreground">features</strong>
-              <span aria-hidden="true" className="text-muted-foreground">
+              <strong className={styles.strong}>features</strong>
+              <span aria-hidden="true" className={styles.muted}>
                 &rarr;
               </span>
-              <span className="text-muted-foreground">domain + components/ui + lib</span>
+              <span className={styles.muted}>domain + components/ui + lib</span>
             </div>
           </section>
 
           <section
             id="commands"
             aria-labelledby="workflow-heading"
-            className={`${styles.enterDelayed} border-t border-border py-20 sm:py-24`}
+            className={cx(styles.enterDelayed, styles.commands, 'py-20 sm:py-24')}
           >
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
               <div className="flex flex-col justify-between lg:col-span-5">
                 <div>
-                  <p className="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">
-                    02 / Workflow
-                  </p>
+                  <p className={styles.eyebrow}>02 / Workflow</p>
                   <h2 id="workflow-heading" className={`${styles.statementTitle} mt-4`}>
                     One toolchain from dev to test. Nothing duplicated.
                   </h2>
                 </div>
-                <p className="mt-6 max-w-[44ch] text-sm leading-relaxed text-pretty text-muted-foreground">
-                  Oxfmt formats and sorts Tailwind classes, Oxlint enforces module boundaries,
-                  TypeScript 7 checks types, and Rstest reuses your Rsbuild config.
+                <p className={cx('mt-6 max-w-[44ch] text-pretty', styles.body)}>
+                  Oxfmt formats code, Oxlint enforces module and styling boundaries, TypeScript 7
+                  checks types, and Rstest reuses your Rsbuild config.
                 </p>
               </div>
 
-              <div className="border border-border bg-card lg:col-span-7">
-                {COMMANDS.map((item, idx) => {
+              <div className={cx('lg:col-span-7', styles.commandList)}>
+                {COMMANDS.map((item) => {
                   const isCopied = copiedCmd === item.cmd
                   return (
                     <div
                       key={item.cmd}
-                      className={`flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6 ${
-                        idx > 0 ? 'border-t border-border' : ''
-                      }`}
+                      className={cx(
+                        'flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6',
+                        styles.commandRow,
+                      )}
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <code className="block font-mono text-sm font-medium text-foreground">
-                          {item.cmd}
-                        </code>
-                        <p className="text-xs text-muted-foreground">{item.detail}</p>
+                        <code className={cx('block', styles.commandName)}>{item.cmd}</code>
+                        <p className={styles.caption}>{item.detail}</p>
                       </div>
                       <Button
                         type="button"
@@ -303,9 +310,11 @@ export function HomePage({ renderMintLink }: HomePageProps) {
           </section>
         </main>
 
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 font-mono text-xs tracking-[0.06em] text-muted-foreground">
+        <footer
+          className={cx('flex flex-wrap items-center justify-between gap-4 py-8', styles.footer)}
+        >
           <p>
-            <strong className="font-medium text-foreground">lve</strong> / React + Rsbuild starter
+            <strong className={styles.footerStrong}>lve</strong> / React + Rsbuild starter
           </p>
           <p>Rsbuild 2 · React 19 · TypeScript 7 · Oxc</p>
         </footer>
