@@ -1,6 +1,6 @@
 # React + Rsbuild Starter
 
-A minimal, long-term maintainable React SPA starter built on the Rstack + Oxc toolchain with an owned Mint Design System.
+A minimal, long-term maintainable React SPA starter built on the Rstack + Oxc toolchain with an owned Base UI component layer and Mint design tokens.
 
 ## Stack
 
@@ -19,7 +19,7 @@ src/
 ├── features/         # Self-contained product features (no cross-feature imports)
 ├── domain/           # Pure framework-neutral TS models, parsers, and state machines (optional)
 ├── components/ui/    # 14 owned Base UI primitives + ErrorBoundary (guarded by ds/no-restyle)
-├── lib/              # Infrastructure (http, queryClient, theme, store, useStore, utils)
+├── lib/              # Infrastructure (http, queryClient, theme, utils)
 ├── styles.css        # Tailwind v4, Mint light-dark() tokens, View Transitions baseline
 └── index.tsx         # Application entry point
 ```
@@ -32,7 +32,7 @@ All 14 UI primitives consume semantic tokens from `src/styles.css` (`--backgroun
 
 Styling rule: **Tailwind for layout, CSS Modules for appearance.** Pages use Tailwind only for layout (flex/grid, gap, margin, padding, sizing, responsive) and put color, typography, borders, and motion in a co-located `*.module.css`. `pnpm lint` enforces this with `ds/tailwind-layout-only`.
 
-Visit `/mint` during development to inspect the live Mint Design System showcase (surface hierarchy, live `createTheme` brand seeds, interactive playground, all 14 Base UI primitives, and the `ds/no-restyle` agent contract). When starting your product, delete `src/features/mint/` and the `/mint` route entry in `src/app/router.ts`.
+Start in `src/features/home/HomePage.tsx`: it is a small example of the conventions (Tailwind layout, a co-located `HomePage.module.css`, a `Button`, a toast, and the color-scheme toggle). Replace it with your first feature.
 
 ## Getting Started
 
