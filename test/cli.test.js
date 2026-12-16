@@ -216,6 +216,7 @@ test('the npm package contains required files without generated artifacts', () =
     'src/features/home/HomePage.tsx',
     'src/lib/theme.ts',
     '.agents/skills/rsbuild-best-practices/SKILL.md',
+    '.agents/skills/vercel-react-best-practices/SKILL.md',
     'skills-lock.json',
   ]) {
     assert.equal(paths.has(`template-react-rsbuild/${file}`), true, file)

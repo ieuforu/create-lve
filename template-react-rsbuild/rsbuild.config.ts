@@ -10,7 +10,7 @@ export default defineConfig({
       reactCompiler: true,
     }),
     pluginTailwindcss(),
-    pluginTypedCSSModules(),
+    pluginTypedCSSModules({ clean: true }),
   ],
   output: {
     cssModules: {
@@ -22,18 +22,6 @@ export default defineConfig({
   html: {
     title: '__APP_NAME__',
     template: './index.html',
-    meta: {
-      'color-scheme': 'light dark',
-    },
-    tags: [
-      {
-        tag: 'script',
-        head: true,
-        append: true,
-        children:
-          'try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){document.querySelector(\'meta[name="color-scheme"]\')?.setAttribute("content",s)}}catch{}',
-      },
-    ],
   },
   server: {
     // Forward API calls to your local backend; change the target to match it.

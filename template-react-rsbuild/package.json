@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "rsbuild",
-    "build": "pnpm typecheck && rsbuild build",
+    "build": "rsbuild build && pnpm typecheck",
     "preview": "rsbuild preview",
     "typecheck": "tsc --noEmit",
     "fmt": "oxfmt",

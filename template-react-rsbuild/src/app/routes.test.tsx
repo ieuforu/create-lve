@@ -28,6 +28,7 @@ describe('routes', () => {
     const router = createMemoryRouter([
       {
         path: '/',
+        HydrateFallback: () => null,
         ErrorBoundary: RouteErrorFallback,
         loader: () => {
           attempts += 1
