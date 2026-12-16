@@ -48,9 +48,9 @@ pnpm test:e2e
 Route generation runs as part of the typecheck, test and build commands. Do not
 edit or commit `src/routeTree.gen.ts`.
 
-The default landing page lives entirely in `src/features/landing`. The `/` route
-only maps the URL to that feature, making it a compact reference for the intended
-project structure.
+The minimal starter home page lives in `src/features/home/HomePage.tsx`. The `/`
+route only maps the URL to that feature, making it a compact reference for the
+intended project structure.
 
 `src/lib/http.ts` provides a typed Ky client for future APIs. TanStack Query owns
 retry policy; Ky retries are disabled by default to prevent multiplied attempts.
@@ -63,6 +63,4 @@ Set the public API base URL in `.env.example`.
 `light-dark()` semantic tokens in `src/styles.css` and guarded by
 `ds/no-restyle` (`oxlint-ds-plugin.mjs`), so visual customization happens via
 CSS variables in `src/styles.css` or formal `cva` variants in
-`src/components/ui` without external CLI wrappers. Visit `/mint` to explore the
-interactive Mint showcase (`src/features/mint` + `src/routes/mint.tsx`), and
-delete both when you are ready to ship your own product features.
+`src/components/ui` without external CLI wrappers.

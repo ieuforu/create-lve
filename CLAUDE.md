@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Gotchas
 
-- The list of template artifacts to exclude (`node_modules`, `dist`, `.tanstack`, `pnpm-lock.yaml`, `coverage`, `playwright-report`, `test-results`, `src/routeTree.gen.ts`) is duplicated in: the copy filter in `index.js`, `cleanupTemplate` in `config.js`, `files` in `package.json`, and `.gitignore`. Keep them in sync. The root `.npmignore` has no effect while `files` is set.
+- The list of template artifacts to exclude (`node_modules`, `dist`, `.tanstack`, `pnpm-lock.yaml`, `coverage`, `playwright-report`, `test-results`, `src/routeTree.gen.ts`) is duplicated in: the copy filter in `index.js`, `cleanupTemplate` in `config.js`, `files` in `package.json`, and `.gitignore`. Keep them in sync.
 - Templates use `_gitignore` (npm drops `.gitignore` from packages); the CLI renames it. Never add a `.gitignore` inside a template.
 - The CLI rewrites the generated `package.json` `name` / `packageManager` and replaces `<title>` and `__APP_NAME__` in `index.html`.
 - `template-react/src/routeTree.gen.ts` is generated — never edit it.

@@ -147,8 +147,7 @@ Selectors must return primitives or existing references. Update state immutably;
   `src/components/ui/` (keep external `className` for layout only, or add a
   formal `cva` variant inside `src/components/ui/`).
 - Reserve standalone feature `.css` files for bespoke art direction or complex
-  CSS rules that do not fit utilities cleanly (`landing.css` is only for the
-  disposable starter page).
+  CSS rules that do not fit utilities cleanly.
 
 ## Imports
 

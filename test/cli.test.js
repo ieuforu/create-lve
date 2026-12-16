@@ -174,11 +174,13 @@ test('the npm package contains required files without generated artifacts', () =
     '_gitignore',
     'oxlint-ds-plugin.mjs',
     'src/components/ui/toast.tsx',
-    'src/features/mint/MintShowcase.tsx',
+    'src/features/home/HomePage.tsx',
     'src/lib/theme.ts',
   ]) {
     assert.equal(paths.has(`template-react/${file}`), true, file)
   }
+  assert.equal(paths.has('template-react/src/features/landing/LandingPage.tsx'), false)
+  assert.equal(paths.has('template-react/src/features/mint/MintShowcase.tsx'), false)
   assert.equal(paths.has('template-react/components.json'), false)
   assert.equal(paths.has('template-react/src/styles/shadcn.css'), false)
   assert.equal(paths.has('template-react/src/routeTree.gen.ts'), false)

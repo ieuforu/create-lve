@@ -60,6 +60,8 @@ output and a copyable command to continue manually.
 
 ## Current project summary
 
+On 2026-12-16, `template-react` was slimmed down to a minimal starter home page ([HomePage.tsx](template-react/src/features/home/HomePage.tsx)), removing the demo `landing` feature, the `/mint` showcase, and the unused Mint-only helpers in [theme.ts](template-react/src/lib/theme.ts). The root repository also removed `.npmignore` and trimmed [scripts/catalog.json](scripts/catalog.json) to shared tooling versions only.
+
 On 2026-12-16, `create-lve` removed `template-react-rsbuild` and the `--template` flag to converge on a single React template (`template-react`: Vite 8 + TanStack Router + TanStack Query + Vitest). The previous `template-react-rsbuild` template remains available in Git history up to `v0.17.0`.
 
 On 2026-12-16, `create-lve` removed `template-vue` and `template-solid` (along with the Solid-specific Bun detection and `src/Document.tsx` handling) to focus on the two React templates (`react-rsbuild` and `react`). The previous Vue and Solid templates remain available in Git history up to `v0.16.0`.
