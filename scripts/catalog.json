@@ -1,5 +1,5 @@
 {
-  "manifests": [".", "template-react", "template-react-rsbuild", "template-vue", "template-solid"],
+  "manifests": [".", "template-react", "template-react-rsbuild"],
   "engines": {
     "node": "^22.18.0 || >=24.12.0"
   },
@@ -31,12 +31,6 @@
   "overrides": {
     "template-react-rsbuild": {
       "typescript": "^7.0.2"
-    },
-    "template-vue": {
-      "typescript": "~6.0.0"
-    },
-    "template-solid": {
-      "vitest": "^5.0.0"
     }
   },
   "reactShared": {

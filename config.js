@@ -57,11 +57,7 @@ async function applyProjectTransform(ctx) {
 
   const documentPath = path.join(
     targetDir,
-    ctx.framework === 'solid'
-      ? 'src/Document.tsx'
-      : ctx.framework === 'react-rsbuild'
-        ? 'rsbuild.config.ts'
-        : 'index.html',
+    ctx.framework === 'react-rsbuild' ? 'rsbuild.config.ts' : 'index.html',
   )
   if (fs.existsSync(documentPath)) {
     let content = await fs.readFile(documentPath, 'utf-8')
@@ -74,8 +70,6 @@ async function applyProjectTransform(ctx) {
 async function cleanupTemplate(ctx) {
   const toRemove = [
     'pnpm-lock.yaml',
-    'bun.lock',
-    'bun.lockb',
     'node_modules',
     'dist',
     '.tanstack',

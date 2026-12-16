@@ -33,9 +33,6 @@
   "[html]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
-  "[vue]": {
-    "editor.defaultFormatter": "oxc.oxc-vscode"
-  },
 
   // ==================== Tailwind + shadcn/ui（强烈推荐）===================
   "tailwindCSS.experimental.classRegex": [["cn\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]],

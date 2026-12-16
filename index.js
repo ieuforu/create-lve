@@ -20,8 +20,6 @@ const templates = [
     hint: 'Rsbuild · React Router · React Query · Tailwind CSS · Rstest',
   },
   { value: 'react', label: 'React (Vite)', hint: 'TanStack Router · React Query · Tailwind CSS' },
-  { value: 'vue', label: 'Vue', hint: 'Vue Router · Pinia · Reka UI · Tailwind CSS' },
-  { value: 'solid', label: 'Solid 2', hint: 'Solid Router · ui-sdk · Tailwind CSS' },
 ]
 const templateNames = templates.map(({ value }) => value)
 const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY)
@@ -73,9 +71,6 @@ function printHelp() {
   pnpm create lve
   pnpm create lve my-app
   pnpm create lve my-app --template react
-  pnpm create lve my-app --template vue
-  pnpm create lve my-app --template solid
-  bun create lve my-app --template solid
   pnpm create lve my-app --yes --no-install
 
 非空目录始终需要确认；选择保留或取消会直接结束。`)
@@ -253,19 +248,13 @@ async function main() {
   if (flags.template || flags.default) {
     p.log.step(`技术栈  ${templates.find((template) => template.value === framework).label}`)
   }
-  // bun create can launch this Node-shebang CLI under Node and identifies itself in the user agent.
-  const bunVersion =
-    framework === 'solid'
-      ? (process.versions.bun ??
-        process.env.npm_config_user_agent?.match(/^bun\/(\d+\.\d+\.\d+(?:-[\w.-]+)?)(?:\s|$)/)?.[1])
-      : undefined
   const ctx = {
     name: packageName(targetDir),
     framework,
     targetDir,
     templateDir: path.join(__dirname, `template-${framework}`),
-    pkgManager: bunVersion ? 'bun' : 'pnpm',
-    pkgManagerVersion: bunVersion,
+    pkgManager: 'pnpm',
+    pkgManagerVersion: undefined,
     initGit: flags.git && !hasGitAncestor(targetDir),
   }
   if (!fs.existsSync(ctx.templateDir))
@@ -297,12 +286,9 @@ async function main() {
               '.git',
               '.tanstack',
               'pnpm-lock.yaml',
-              'bun.lock',
-              'bun.lockb',
               'coverage',
               'playwright-report',
               'test-results',
-              'TODO.md',
             ].includes(relative.split(path.sep)[0])
           )
         },

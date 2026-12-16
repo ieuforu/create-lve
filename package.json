@@ -1,17 +1,15 @@
 {
   "name": "create-lve",
   "version": "0.16.0",
-  "description": "A fast, opinionated frontend project scaffolder for React, Vue and Solid.",
+  "description": "A fast, opinionated React project scaffolder.",
   "keywords": [
     "create",
     "react",
     "rsbuild",
     "scaffolding",
-    "solidjs",
     "tailwindcss",
     "typescript",
-    "vite",
-    "vue"
+    "vite"
   ],
   "homepage": "https://github.com/ieuforu/create-lve#readme",
   "bugs": {
@@ -30,17 +28,12 @@
     "config.js",
     "template-react",
     "template-react-rsbuild",
-    "template-vue",
-    "template-solid",
     "!template-*/.tanstack",
     "!template-*/coverage",
     "!template-*/dist",
     "!template-*/pnpm-lock.yaml",
-    "!template-*/bun.lock",
-    "!template-*/bun.lockb",
     "!template-*/playwright-report",
     "!template-*/test-results",
-    "!template-*/TODO.md",
     "!template-react/src/routeTree.gen.ts",
     "!**/node_modules"
   ],
@@ -79,7 +72,7 @@
     "template-react-rsbuild/**/*.{js,jsx,ts,tsx,mjs,cjs}": [
       "oxlint --fix"
     ],
-    "{index.js,config.js,scripts/**/*.mjs,test/**/*.{js,mjs},template-react/**/*.{js,mjs,ts,tsx},template-vue/**/*.{js,mjs,ts,tsx,vue},template-solid/**/*.{js,mjs,ts,tsx}}": [
+    "{index.js,config.js,scripts/**/*.mjs,test/**/*.{js,mjs},template-react/**/*.{js,mjs,ts,tsx}}": [
       "oxlint --fix"
     ],
     "*.json": "oxfmt --write"
