@@ -15,6 +15,8 @@ export default defineConfig({
   output: {
     cssModules: {
       exportLocalsConvention: 'camelCaseOnly',
+      // Production: hash-only class names. Dev keeps Rsbuild's readable default.
+      localIdentName: process.env.NODE_ENV === 'production' ? '[hash:base64:6]' : undefined,
     },
   },
   html: {
