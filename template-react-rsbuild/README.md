@@ -15,7 +15,7 @@ Dependency flow is strictly one-way (`app -> features -> domain + components/ui 
 
 ```text
 src/
-├── app/              # Providers (QueryClient, Toaster), RootLayout, and Data Mode router
+├── app/              # Providers (QueryClient, Toaster), RootLayout, data-only routes.ts, and router.ts
 ├── features/         # Self-contained product features (no cross-feature imports)
 ├── domain/           # Pure framework-neutral TS models, parsers, and state machines (optional)
 ├── components/ui/    # 14 owned Base UI primitives + ErrorBoundary (guarded by ds/no-restyle)
@@ -42,7 +42,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-The dev server runs at [http://localhost:3000](http://localhost:3000).
+The dev server runs at [http://localhost:3000](http://localhost:3000) and proxies `/api` to `http://localhost:8080` (change `server.proxy` in `rsbuild.config.ts` to match your backend).
 
 ## Scripts
 
@@ -61,4 +61,15 @@ The dev server runs at [http://localhost:3000](http://localhost:3000).
 
 ## Environment Variables
 
-Only variables prefixed with `PUBLIC_` are exposed to browser code by Rsbuild. See `.env.example` for available variables.
+Only variables prefixed with `PUBLIC_` are exposed to browser code by Rsbuild. See `.env.example` for available variables, and declare each one in `src/env.d.ts`: `import.meta.env` is strictly typed, so a misspelled variable fails `pnpm typecheck`.
+
+## Deployment
+
+`pnpm build` writes a static site to `dist/`. Because this is a client-side routed SPA, configure your host to serve `index.html` for unknown paths (the dev and preview servers already do this):
+
+- **Nginx**: `try_files $uri $uri/ /index.html;`
+- **Netlify**: add `public/_redirects` with `/* /index.html 200`
+- **Vercel**: add a rewrite from `/(.*)` to `/index.html` in `vercel.json`
+- **GitHub Pages**: copy `dist/index.html` to `dist/404.html` after the build
+
+To serve the app from a sub-path such as `/app/`, set `server.base: '/app'` in `rsbuild.config.ts`. Asset URLs and the router `basename` (via `import.meta.env.BASE_URL`) follow automatically. Keep previously deployed hashed assets available for a while so open tabs can still load lazy route chunks after a redeploy.

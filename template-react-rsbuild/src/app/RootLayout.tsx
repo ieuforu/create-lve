@@ -1,6 +1,14 @@
-import { isRouteErrorResponse, Link, Outlet, ScrollRestoration, useRouteError } from 'react-router'
+import { useQueryErrorResetBoundary } from '@tanstack/react-query'
+import {
+  isRouteErrorResponse,
+  Link,
+  Outlet,
+  ScrollRestoration,
+  useRevalidator,
+  useRouteError,
+} from 'react-router'
 
-import { buttonVariants } from '#/components/ui/button'
+import { Button, buttonVariants } from '#/components/ui/button'
 
 import styles from './RootLayout.module.css'
 
@@ -13,26 +21,50 @@ export function RootLayout() {
   )
 }
 
+/** Rendered while lazy routes resolve on first load, instead of a blank document. */
+export function AppShellFallback() {
+  return <div aria-busy="true" className={styles.shell} />
+}
+
+function describeError(error: unknown) {
+  if (isRouteErrorResponse(error)) {
+    return {
+      title: `${error.status} ${error.statusText}`,
+      detail: typeof error.data === 'string' ? error.data : undefined,
+    }
+  }
+  return {
+    title: 'Something went wrong',
+    detail: error instanceof Error ? error.message : undefined,
+  }
+}
+
 export function RouteErrorFallback() {
   const error = useRouteError()
-  const title = isRouteErrorResponse(error)
-    ? `${error.status} ${error.statusText}`
-    : 'Something went wrong'
-  const message = isRouteErrorResponse(error)
-    ? typeof error.data === 'string'
-      ? error.data
-      : 'The requested page could not be loaded.'
-    : error instanceof Error
-      ? error.message
-      : 'An unexpected error occurred.'
+  const revalidator = useRevalidator()
+  const { reset: resetQueries } = useQueryErrorResetBoundary()
+  const { title, detail } = describeError(error)
+
+  function handleRetry() {
+    resetQueries()
+    void revalidator.revalidate()
+  }
 
   return (
     <main className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-4 px-6">
       <h1 className={styles.title}>{title}</h1>
-      <p className={styles.message}>{message}</p>
-      <Link to="/" className={buttonVariants()}>
-        Back to Home
-      </Link>
+      <p className={styles.message}>
+        This page could not finish loading. Try again, or head back home.
+      </p>
+      {import.meta.env.DEV && detail ? <pre className={styles.detail}>{detail}</pre> : null}
+      <div className="flex flex-wrap gap-3">
+        <Button type="button" onClick={handleRetry} disabled={revalidator.state === 'loading'}>
+          Try again
+        </Button>
+        <Link to="/" className={buttonVariants({ variant: 'outline' })}>
+          Back to Home
+        </Link>
+      </div>
     </main>
   )
 }

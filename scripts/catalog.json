@@ -42,14 +42,7 @@
   "reactShared": {
     "source": "template-react-rsbuild",
     "targets": [],
-    "files": [
-      "oxlint-ds-plugin.mjs",
-      "src/styles.css",
-      "src/lib/store.ts",
-      "src/lib/theme.ts",
-      "src/lib/useStore.ts",
-      "src/lib/utils.ts"
-    ],
-    "directories": ["src/components/ui", "src/features/mint"]
+    "files": ["oxlint-ds-plugin.mjs", "src/styles.css", "src/lib/theme.ts", "src/lib/utils.ts"],
+    "directories": ["src/components/ui"]
   }
 }

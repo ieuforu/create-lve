@@ -4,7 +4,7 @@
   "editor.formatOnSave": true,
   "editor.formatOnSaveMode": "file",
   "oxc.enable.oxfmt": true,
-  "tailwindCSS.classFunctions": ["cn", "cva"],
+  "tailwindCSS.classFunctions": ["cx"],
   "tailwindCSS.includeLanguages": {
     "typescript": "html",
     "typescriptreact": "html"
