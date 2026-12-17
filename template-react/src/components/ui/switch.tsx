@@ -1,10 +1,10 @@
 import { Switch as SwitchPrimitive } from '@base-ui/react/switch'
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { cn } from '#/lib/utils'
+import { mergeClassName } from './mergeClassName'
 
 const switchTrackVariants = cva(
-  'group/switch inline-flex shrink-0 cursor-pointer items-center rounded-full border border-input bg-muted p-0.5 shadow-input transition-[background-color,border-color] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-checked:border-brand data-checked:bg-brand data-disabled:cursor-not-allowed data-disabled:opacity-45',
+  'group/switch inline-flex shrink-0 cursor-pointer items-center rounded-full border border-input bg-muted p-0.5 shadow-input transition-[background-color,border-color] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive data-checked:border-brand data-checked:bg-brand data-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-45',
   {
     variants: {
       size: {
@@ -40,11 +40,7 @@ export function Switch({ className, size = 'default', ...props }: SwitchProps) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(switchTrackVariants({ size }), className(state))
-          : cn(switchTrackVariants({ size }), className)
-      }
+      className={mergeClassName(className, switchTrackVariants({ size }))}
       {...props}
     >
       <SwitchPrimitive.Thumb data-slot="switch-thumb" className={switchThumbVariants({ size })} />

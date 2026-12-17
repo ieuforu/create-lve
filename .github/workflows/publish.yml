@@ -70,10 +70,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run checks
-        run: |
-          pnpm fmt:check
-          pnpm lint
-          node --test test/cli.test.js
+        run: pnpm check
 
       - name: Test generated projects
         run: pnpm test:smoke

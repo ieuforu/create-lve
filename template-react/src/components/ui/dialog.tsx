@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
+import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 
 export const Dialog = DialogPrimitive.Root
@@ -46,11 +47,7 @@ export function DialogContent({
       />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
-        className={
-          typeof className === 'function'
-            ? (state) => cn(dialogPopupVariants({ size }), overlayStyles.dialog, className(state))
-            : cn(dialogPopupVariants({ size }), overlayStyles.dialog, className)
-        }
+        className={mergeClassName(className, dialogPopupVariants({ size }), overlayStyles.dialog)}
         {...props}
       >
         {children}
@@ -90,11 +87,7 @@ export function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     />
   )
@@ -105,11 +98,7 @@ export function DialogDescription({ className, ...props }: DialogPrimitive.Descr
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     />
   )

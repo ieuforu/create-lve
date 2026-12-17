@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
-const badgeVariants = cva(
+const baseBadgeVariants = cva(
   'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] leading-4 font-medium tracking-[-0.005em] transition-colors',
   {
     variants: {
@@ -22,6 +22,15 @@ const badgeVariants = cva(
   },
 )
 
+export type BadgeVariantProps = VariantProps<typeof baseBadgeVariants>
+
+export function badgeVariants({
+  variant,
+  className,
+}: BadgeVariantProps & { className?: string } = {}) {
+  return cn(baseBadgeVariants({ variant }), className)
+}
+
 const dotVariants = cva('size-1.5 rounded-full', {
   variants: {
     variant: {
@@ -38,7 +47,7 @@ const dotVariants = cva('size-1.5 rounded-full', {
   },
 })
 
-export interface BadgeProps extends ComponentProps<'span'>, VariantProps<typeof badgeVariants> {
+export interface BadgeProps extends ComponentProps<'span'>, BadgeVariantProps {
   dot?: boolean
 }
 
@@ -53,7 +62,7 @@ export function Badge({
     <span
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      className={badgeVariants({ variant, className })}
       {...props}
     >
       {dot && <span aria-hidden="true" className={dotVariants({ variant })} />}
@@ -61,5 +70,3 @@ export function Badge({
     </span>
   )
 }
-
-export { badgeVariants }

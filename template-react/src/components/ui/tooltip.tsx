@@ -1,7 +1,6 @@
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 
-import { cn } from '#/lib/utils'
-
+import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 
 export function TooltipProvider({ delay = 240, ...props }: TooltipPrimitive.Provider.Props) {
@@ -38,11 +37,7 @@ export function TooltipContent({
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
-          className={
-            typeof className === 'function'
-              ? (state) => cn(baseClass, overlayStyles.popup, className(state))
-              : cn(baseClass, overlayStyles.popup, className)
-          }
+          className={mergeClassName(className, baseClass, overlayStyles.popup)}
           {...props}
         >
           {children}

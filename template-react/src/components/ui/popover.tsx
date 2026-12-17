@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
+import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 
 export const Popover = PopoverPrimitive.Root
@@ -36,11 +37,7 @@ export function PopoverContent({
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
-          className={
-            typeof className === 'function'
-              ? (state) => cn(baseClass, overlayStyles.popup, className(state))
-              : cn(baseClass, overlayStyles.popup, className)
-          }
+          className={mergeClassName(className, baseClass, overlayStyles.popup)}
           {...props}
         >
           {children}
@@ -65,11 +62,7 @@ export function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Pro
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     />
   )
@@ -80,11 +73,7 @@ export function PopoverDescription({ className, ...props }: PopoverPrimitive.Des
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     />
   )

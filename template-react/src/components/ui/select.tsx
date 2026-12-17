@@ -1,8 +1,7 @@
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { cn } from '#/lib/utils'
-
+import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 
 export const Select = SelectPrimitive.Root
@@ -10,7 +9,7 @@ export const SelectValue = SelectPrimitive.Value
 export const SelectGroup = SelectPrimitive.Group
 
 const selectTriggerVariants = cva(
-  'inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card text-foreground shadow-control transition-[border-color,box-shadow,background-color] outline-none select-none hover:border-muted-foreground/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 disabled:pointer-events-none disabled:bg-muted/70 disabled:text-muted-foreground data-placeholder:text-muted-foreground forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-1',
+  'inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card text-foreground shadow-control transition-[border-color,box-shadow,background-color] outline-none select-none hover:border-muted-foreground/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 disabled:pointer-events-none disabled:bg-muted/70 disabled:text-muted-foreground data-disabled:pointer-events-none data-disabled:bg-muted/70 data-disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/18 data-invalid:border-destructive data-invalid:focus-visible:border-destructive data-invalid:focus-visible:ring-destructive/18 data-placeholder:text-muted-foreground forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-1',
   {
     variants: {
       size: {
@@ -37,11 +36,7 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(selectTriggerVariants({ size }), className(state))
-          : cn(selectTriggerVariants({ size }), className)
-      }
+      className={mergeClassName(className, selectTriggerVariants({ size }))}
       {...props}
     >
       <span className="truncate">{children}</span>
@@ -88,11 +83,7 @@ export function SelectContent({
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
-          className={
-            typeof className === 'function'
-              ? (state) => cn(baseClass, overlayStyles.popup, className(state))
-              : cn(baseClass, overlayStyles.popup, className)
-          }
+          className={mergeClassName(className, baseClass, overlayStyles.popup)}
           {...props}
         >
           <SelectPrimitive.List className="flex flex-col gap-0.5">{children}</SelectPrimitive.List>
@@ -109,11 +100,7 @@ export function SelectItem({ className, children, ...props }: SelectPrimitive.It
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     >
       <SelectPrimitive.ItemText className="truncate">{children}</SelectPrimitive.ItemText>
@@ -137,11 +124,7 @@ export function SelectGroupLabel({ className, ...props }: SelectPrimitive.GroupL
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-group-label"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     />
   )
@@ -152,11 +135,7 @@ export function SelectSeparator({ className, ...props }: SelectPrimitive.Separat
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     />
   )

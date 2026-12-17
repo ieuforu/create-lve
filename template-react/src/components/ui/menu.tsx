@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
+import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 
 export const Menu = MenuPrimitive.Root
@@ -37,11 +38,7 @@ export function MenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="menu-content"
-          className={
-            typeof className === 'function'
-              ? (state) => cn(baseClass, overlayStyles.popup, className(state))
-              : cn(baseClass, overlayStyles.popup, className)
-          }
+          className={mergeClassName(className, baseClass, overlayStyles.popup)}
           {...props}
         >
           {children}
@@ -75,11 +72,7 @@ export function MenuItem({ className, variant = 'default', ...props }: MenuItemP
     <MenuPrimitive.Item
       data-slot="menu-item"
       data-variant={variant}
-      className={
-        typeof className === 'function'
-          ? (state) => cn(menuItemVariants({ variant }), className(state))
-          : cn(menuItemVariants({ variant }), className)
-      }
+      className={mergeClassName(className, menuItemVariants({ variant }))}
       {...props}
     />
   )
@@ -90,11 +83,7 @@ export function MenuGroupLabel({ className, ...props }: MenuPrimitive.GroupLabel
   return (
     <MenuPrimitive.GroupLabel
       data-slot="menu-group-label"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     />
   )
@@ -105,11 +94,7 @@ export function MenuSeparator({ className, ...props }: MenuPrimitive.Separator.P
   return (
     <MenuPrimitive.Separator
       data-slot="menu-separator"
-      className={
-        typeof className === 'function'
-          ? (state) => cn(baseClass, className(state))
-          : cn(baseClass, className)
-      }
+      className={mergeClassName(className, baseClass)}
       {...props}
     />
   )
