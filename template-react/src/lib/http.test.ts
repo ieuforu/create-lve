@@ -119,6 +119,34 @@ describe('HTTP errors and retries', () => {
     }
   })
 
+  it('retries network failures once in Query but does not retry malformed JSON', async () => {
+    const networkFetch = vi.fn().mockRejectedValue(new TypeError('fetch failed'))
+    const malformedFetch = vi.fn().mockImplementation(async () => new Response('not JSON'))
+    try {
+      await expect(
+        queryClient.fetchQuery({
+          queryKey: ['retry-contract-network'],
+          queryFn: ({ signal }) =>
+            apiGet('users', { prefix: options.prefix, fetch: networkFetch, signal }),
+          retryDelay: 0,
+        }),
+      ).rejects.toBeInstanceOf(NetworkError)
+      expect(networkFetch).toHaveBeenCalledTimes(2)
+
+      await expect(
+        queryClient.fetchQuery({
+          queryKey: ['retry-contract-syntax'],
+          queryFn: ({ signal }) =>
+            apiGet('users', { prefix: options.prefix, fetch: malformedFetch, signal }),
+          retryDelay: 0,
+        }),
+      ).rejects.toBeInstanceOf(SyntaxError)
+      expect(malformedFetch).toHaveBeenCalledTimes(1)
+    } finally {
+      queryClient.clear()
+    }
+  })
+
   it('does not retry standalone requests unless explicitly configured', async () => {
     const fetch = vi.fn().mockImplementation(async () => jsonResponse({ message: 'Busy' }, 503))
     await expect(apiGet('users', { prefix: options.prefix, fetch })).rejects.toBeInstanceOf(

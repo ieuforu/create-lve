@@ -129,16 +129,24 @@
                   "#/routes/**",
                   "#/features",
                   "#/features/**",
+                  "#/domain",
+                  "#/domain/**",
+                  "#/entities",
+                  "#/entities/**",
                   "**/app",
                   "**/app/**",
                   "**/routes",
                   "**/routes/**",
                   "**/features",
                   "**/features/**",
+                  "**/domain",
+                  "**/domain/**",
+                  "**/entities",
+                  "**/entities/**",
                   "../..",
                   "../../**"
                 ],
-                "message": "Shared UI primitives may not depend on application or feature code. Use #/* for cross-boundary imports."
+                "message": "Shared UI primitives may not depend on application, feature, or domain code. Use #/* for cross-boundary imports."
               }
             ]
           }
@@ -161,16 +169,24 @@
                   "#/routes/**",
                   "#/features",
                   "#/features/**",
+                  "#/domain",
+                  "#/domain/**",
+                  "#/entities",
+                  "#/entities/**",
                   "**/app",
                   "**/app/**",
                   "**/routes",
                   "**/routes/**",
                   "**/features",
                   "**/features/**",
+                  "**/domain",
+                  "**/domain/**",
+                  "**/entities",
+                  "**/entities/**",
                   "..",
                   "../**"
                 ],
-                "message": "Shared UI primitives may not depend on application or feature code. Use #/* for cross-boundary imports."
+                "message": "Shared UI primitives may not depend on application, feature, or domain code. Use #/* for cross-boundary imports."
               }
             ]
           }
@@ -192,6 +208,10 @@
                   "#/routes/**",
                   "#/features",
                   "#/features/**",
+                  "#/domain",
+                  "#/domain/**",
+                  "#/entities",
+                  "#/entities/**",
                   "#/components",
                   "#/components/**",
                   "**/app",
@@ -200,12 +220,16 @@
                   "**/routes/**",
                   "**/features",
                   "**/features/**",
+                  "**/domain",
+                  "**/domain/**",
+                  "**/entities",
+                  "**/entities/**",
                   "**/components",
                   "**/components/**",
                   "../..",
                   "../../**"
                 ],
-                "message": "Infrastructure may not depend on application, route, feature, or UI code."
+                "message": "Infrastructure may not depend on application, route, feature, domain, or UI code."
               }
             ]
           }
@@ -227,6 +251,10 @@
                   "#/routes/**",
                   "#/features",
                   "#/features/**",
+                  "#/domain",
+                  "#/domain/**",
+                  "#/entities",
+                  "#/entities/**",
                   "#/components",
                   "#/components/**",
                   "**/app",
@@ -235,12 +263,16 @@
                   "**/routes/**",
                   "**/features",
                   "**/features/**",
+                  "**/domain",
+                  "**/domain/**",
+                  "**/entities",
+                  "**/entities/**",
                   "**/components",
                   "**/components/**",
                   "..",
                   "../**"
                 ],
-                "message": "Infrastructure may not depend on application, route, feature, or UI code."
+                "message": "Infrastructure may not depend on application, route, feature, domain, or UI code."
               }
             ]
           }
@@ -260,6 +292,10 @@
                   "react/**",
                   "react-dom",
                   "react-dom/**",
+                  "@tanstack/react-router",
+                  "@tanstack/react-router/**",
+                  "@tanstack/react-query",
+                  "@tanstack/react-query/**",
                   "#/app",
                   "#/app/**",
                   "#/routes",
@@ -299,6 +335,10 @@
                   "react/**",
                   "react-dom",
                   "react-dom/**",
+                  "@tanstack/react-router",
+                  "@tanstack/react-router/**",
+                  "@tanstack/react-query",
+                  "@tanstack/react-query/**",
                   "#/app",
                   "#/app/**",
                   "#/routes",
@@ -338,6 +378,10 @@
                   "react/**",
                   "react-dom",
                   "react-dom/**",
+                  "@tanstack/react-router",
+                  "@tanstack/react-router/**",
+                  "@tanstack/react-query",
+                  "@tanstack/react-query/**",
                   "#/app",
                   "#/app/**",
                   "#/routes",

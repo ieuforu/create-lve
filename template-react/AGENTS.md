@@ -78,8 +78,9 @@ here merely because they are rendered more than once inside one feature.
 ### `src/app` and `src/lib`
 
 `src/app` composes application-wide providers and the router. `src/lib` contains
-framework-neutral infrastructure such as the query client, HTTP client and small
-utilities. Neither directory owns product UI.
+shared infrastructure, keeping framework-neutral core modules (`http.ts`,
+`store.ts`, `theme.ts`) separate from thin React adapters (`useStore.ts`,
+`queryClient.ts`). Neither directory owns product UI.
 
 ## State hierarchy
 
@@ -106,6 +107,10 @@ Selectors must return primitives or existing references. Update state immutably;
   reusable `queryOptions` / `infiniteQueryOptions` that forward `({ signal })`
   into `#/lib/http` (for example `apiGet('/items', { signal })`) and consume
   them with TanStack Query (`useQuery`, `useSuspenseQuery`, `useInfiniteQuery`).
+  HTTP helpers intentionally return `Promise<T | undefined>` to preserve HTTP
+  204 / empty-body semantics; because TanStack Query rejects `undefined` query
+  data, narrow or validate the payload (or throw on unexpected empty bodies)
+  inside `queryFn`.
 - Start URL-known requests early in route `loader` via
   `context.queryClient.prefetchQuery` or `ensureQueryData` instead of waiting
   for child components to mount in a waterfall.
@@ -115,6 +120,8 @@ Selectors must return primitives or existing references. Update state immutably;
 - Never call `fetch()` inside `use(promise)` during render: Suspense and `use()` carry no cache and will infinite-loop on newly created Promises. Use TanStack Query (`useSuspenseQuery`) or pass a stable Promise created in a route loader, event handler, or external cache.
 - Use `refetchInterval` for polling and `refetchOnWindowFocus` for focus sync
   instead of manual `setInterval` or `focus`/`visibilitychange` listeners.
+  `queryClient` defaults to `refetchOnWindowFocus: false` globally; opt in per
+  query when focus revalidation is needed.
 
 ### Effects, derived state and identity
 
@@ -152,6 +159,10 @@ Selectors must return primitives or existing references. Update state immutably;
 ## Imports
 
 - Use `#/*` imports across module boundaries.
+- Import UI primitives directly by file (for example `#/components/ui/button`)
+  rather than through a barrel file. Route splitting relies on
+  `autoCodeSplitting` without preset manual vendor chunks; add manual chunk
+  grouping only when bundle measurements justify it.
 - Avoid deep relative imports between features.
 - A route imports its feature entry; a feature never imports a route.
 - Oxlint enforces the main route, feature, UI and infrastructure boundaries.

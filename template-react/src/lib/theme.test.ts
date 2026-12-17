@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { applySchemeMeta, getStoredScheme, toggleColorScheme } from '#/lib/theme'
+import {
+  applySchemeMeta,
+  getStoredScheme,
+  subscribeColorSchemeSync,
+  toggleColorScheme,
+} from '#/lib/theme'
 
 const originalMatchMedia = window.matchMedia
 
@@ -10,6 +15,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   document.head.innerHTML = ''
   localStorage.clear()
   window.matchMedia = originalMatchMedia
@@ -49,6 +55,53 @@ describe('theme utilities', () => {
     expect(getStoredScheme()).toBeNull()
     expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
       'light dark',
+    )
+  })
+
+  it('toggles back and forth when localStorage is unavailable', () => {
+    window.matchMedia = vi.fn(
+      (query: string) =>
+        ({
+          matches: false,
+          media: query,
+        }) as unknown as MediaQueryList,
+    )
+
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError')
+    })
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError')
+    })
+
+    toggleColorScheme()
+    expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
+      'dark',
+    )
+
+    toggleColorScheme()
+    expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
+      'light dark',
+    )
+  })
+
+  it('syncs meta tag on cross-tab storage events until unsubscribed', () => {
+    const unsubscribe = subscribeColorSchemeSync()
+
+    localStorage.setItem('color-scheme', 'dark')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'color-scheme' }))
+    expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
+      'dark',
+    )
+
+    unsubscribe()
+    localStorage.removeItem('color-scheme')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'color-scheme' }))
+    expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
+      'dark',
     )
   })
 })

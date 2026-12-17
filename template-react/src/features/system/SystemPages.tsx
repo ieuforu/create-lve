@@ -1,6 +1,6 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Link, Outlet, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 
 import { Button, buttonVariants } from '#/components/ui/button'
 import { Toaster } from '#/components/ui/toast'
@@ -17,6 +17,10 @@ export function RootShell() {
 export function AppErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter()
   const { reset: resetQueries } = useQueryErrorResetBoundary()
+
+  useEffect(() => {
+    resetQueries()
+  }, [resetQueries])
 
   function handleRetry() {
     resetQueries()

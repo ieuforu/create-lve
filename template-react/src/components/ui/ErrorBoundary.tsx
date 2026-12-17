@@ -9,48 +9,60 @@ export interface ErrorBoundaryProps {
   /** Automatically clears a caught error whenever this identity changes (e.g. route or entity ID). */
   resetKey?: string | number
   onError?: (error: Error, info: ErrorInfo) => void
+  /** Runs before re-rendering children when recovering via fallback `reset()` or a `resetKey` change. */
+  onReset?: () => void
   fallback: (props: ErrorBoundaryFallbackProps) => ReactNode
   children: ReactNode
 }
 
 interface ErrorBoundaryState {
+  hasError: boolean
   error: Error | null
-  capturedResetKey: string | number | undefined
+}
+
+function toError(value: unknown): Error {
+  return value instanceof Error ? value : new Error(String(value))
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = {
+    hasError: false,
     error: null,
-    capturedResetKey: this.props.resetKey,
   }
 
-  static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
-    return { error }
-  }
-
-  static getDerivedStateFromProps(
-    props: ErrorBoundaryProps,
-    state: ErrorBoundaryState,
-  ): ErrorBoundaryState | null {
-    if (props.resetKey !== state.capturedResetKey) {
-      return {
-        error: null,
-        capturedResetKey: props.resetKey,
-      }
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return {
+      hasError: true,
+      error: toError(error),
     }
-    return null
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    this.props.onError?.(error, info)
+  componentDidCatch(error: unknown, info: ErrorInfo) {
+    this.props.onError?.(toError(error), info)
+  }
+
+  componentDidUpdate(prevProps: ErrorBoundaryProps, prevState: ErrorBoundaryState) {
+    if (
+      prevState.hasError &&
+      this.state.hasError &&
+      !Object.is(prevProps.resetKey, this.props.resetKey)
+    ) {
+      this.reset()
+    }
   }
 
   reset = () => {
-    this.setState({ error: null, capturedResetKey: this.props.resetKey })
+    if (this.state.hasError) {
+      this.props.onReset?.()
+    }
+    this.setState({
+      hasError: false,
+      error: null,
+    })
   }
 
   render() {
-    if (this.state.error) {
+    if (this.state.hasError && this.state.error) {
       return this.props.fallback({ error: this.state.error, reset: this.reset })
     }
     return this.props.children

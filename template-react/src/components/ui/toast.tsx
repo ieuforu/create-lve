@@ -80,23 +80,23 @@ function ToastList() {
             <ToastPrimitive.Content className="flex items-start gap-2.5">
               <ToastDot type={item.type} />
               <div className="min-w-0 flex-1 space-y-0.5 pr-5">
-                {item.title && (
+                {item.title != null && item.title !== '' ? (
                   <ToastPrimitive.Title className="text-[13px] leading-snug font-medium text-foreground">
                     {item.title}
                   </ToastPrimitive.Title>
-                )}
-                {item.description && (
+                ) : null}
+                {item.description != null && item.description !== '' ? (
                   <ToastPrimitive.Description className="text-xs leading-relaxed text-muted-foreground">
                     {item.description}
                   </ToastPrimitive.Description>
-                )}
-                {item.actionProps && (
+                ) : null}
+                {item.actionProps ? (
                   <div className="pt-2">
                     <ToastPrimitive.Action
                       className={buttonVariants({ variant: 'outline', size: 'sm' })}
                     />
                   </div>
-                )}
+                ) : null}
               </div>
               <ToastPrimitive.Close
                 aria-label="Dismiss notification"
