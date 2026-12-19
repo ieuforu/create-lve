@@ -56,6 +56,7 @@ export function Page() {
   return (
     <div>
       <Button className="mt-4 hover:bg-red-500">Bad</Button>
+      <Button className="inset-ring-2">Restyled</Button>
       <a href="/" className={buttonVariants({ variant: 'outline', className: 'px-6' })}>
         Link
       </a>
@@ -67,9 +68,10 @@ export function Page() {
 
   assert.equal(result.status, 1)
   const items = diagnostics(result)
-  assert.equal(items.length, 2)
+  assert.equal(items.length, 3)
   assert.match(items[0].message, /<Button>.*hover:bg-red-500/)
-  assert.match(items[1].message, /buttonVariants\(\).*px-6/)
+  assert.match(items[1].message, /<Button>.*inset-ring-2/)
+  assert.match(items[2].message, /buttonVariants\(\).*px-6/)
 })
 
 test('flags visual restyle classes on namespace imports, destructuring, and aliases', (t) => {

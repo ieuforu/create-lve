@@ -4,6 +4,7 @@ const RESTYLE_PREFIXES = [
   'rounded',
   'shadow',
   'ring',
+  'inset-ring',
   'outline',
   'text-',
   'font-',
