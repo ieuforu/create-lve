@@ -20,13 +20,13 @@ export interface MenuContentProps extends MenuPrimitive.Popup.Props {
 export function MenuContent({
   className,
   side,
-  sideOffset = 6,
+  sideOffset = 8,
   align = 'end',
   children,
   ...props
 }: MenuContentProps) {
   const baseClass =
-    'min-w-44 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-overlay outline-none'
+    'max-h-(--available-height) min-w-44 overflow-y-auto wrap-anywhere max-w-(--available-width) rounded-lg bg-popover p-1 text-popover-foreground shadow-overlay inset-ring inset-ring-border outline-none'
 
   return (
     <MenuPrimitive.Portal>
@@ -49,7 +49,7 @@ export function MenuContent({
 }
 
 const menuItemVariants = cva(
-  'flex min-h-8 cursor-pointer items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 text-[13px] outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45',
+  'flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-1 text-sm pointer-coarse:min-h-11 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45',
   {
     variants: {
       variant: {
@@ -79,7 +79,7 @@ export function MenuItem({ className, variant = 'default', ...props }: MenuItemP
 }
 
 export function MenuGroupLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props) {
-  const baseClass = 'px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground'
+  const baseClass = 'px-3 py-1 text-xs font-medium text-muted-foreground'
   return (
     <MenuPrimitive.GroupLabel
       data-slot="menu-group-label"
@@ -90,7 +90,7 @@ export function MenuGroupLabel({ className, ...props }: MenuPrimitive.GroupLabel
 }
 
 export function MenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  const baseClass = '-mx-1 my-1 h-px bg-border'
+  const baseClass = 'mx-2 my-1 h-px bg-border'
   return (
     <MenuPrimitive.Separator
       data-slot="menu-separator"
@@ -104,7 +104,7 @@ export function MenuShortcut({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
       data-slot="menu-shortcut"
-      className={cn('font-mono text-[11px] text-muted-foreground', className)}
+      className={cn('font-mono text-xs text-muted-foreground', className)}
       {...props}
     />
   )

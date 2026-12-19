@@ -25,7 +25,7 @@ export function PopoverContent({
   ...props
 }: PopoverContentProps) {
   const baseClass =
-    'w-80 rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay outline-none'
+    'max-h-(--available-height) w-80 max-w-(--available-width) overflow-y-auto rounded-2xl wrap-anywhere border border-border bg-popover p-4 text-popover-foreground shadow-overlay outline-none'
 
   return (
     <PopoverPrimitive.Portal>
@@ -51,14 +51,14 @@ export function PopoverHeader({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="popover-header"
-      className={cn('mb-3 flex flex-col gap-0.5', className)}
+      className={cn('mb-3 flex flex-col gap-1', className)}
       {...props}
     />
   )
 }
 
 export function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-  const baseClass = 'text-sm leading-snug font-semibold tracking-[-0.015em]'
+  const baseClass = 'text-base leading-snug font-semibold tracking-tight'
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
@@ -69,7 +69,7 @@ export function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Pro
 }
 
 export function PopoverDescription({ className, ...props }: PopoverPrimitive.Description.Props) {
-  const baseClass = 'text-xs leading-relaxed text-pretty text-muted-foreground'
+  const baseClass = 'text-sm leading-relaxed text-pretty text-muted-foreground'
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"

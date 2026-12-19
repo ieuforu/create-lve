@@ -3,13 +3,39 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
+export function CardFrame({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="card-frame"
+      className={cn(
+        'flex min-w-0 flex-col gap-2 rounded-2xl bg-muted p-2 inset-ring inset-ring-border',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+export function CardFrameFooter({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="card-frame-footer"
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-2 ps-2 text-sm text-muted-foreground',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
 const cardVariants = cva(
-  'group/card flex flex-col overflow-hidden rounded-lg border border-border text-card-foreground',
+  'group/card flex min-w-0 flex-col overflow-hidden rounded-lg border border-border text-card-foreground',
   {
     variants: {
       variant: {
         default: 'bg-card shadow-card',
-        subtle: 'bg-muted/45 shadow-none',
+        subtle: 'bg-muted shadow-none',
       },
       size: {
         default: '',
@@ -54,7 +80,7 @@ export function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
   return (
     <h3
       data-slot="card-title"
-      className={cn('text-sm leading-snug font-semibold tracking-[-0.015em]', className)}
+      className={cn('text-base leading-snug font-semibold tracking-tight', className)}
       {...props}
     />
   )
@@ -64,7 +90,7 @@ export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
   return (
     <p
       data-slot="card-description"
-      className={cn('text-[13px] leading-relaxed text-pretty text-muted-foreground', className)}
+      className={cn('text-sm leading-relaxed text-pretty text-muted-foreground', className)}
       {...props}
     />
   )
@@ -98,7 +124,7 @@ export function CardFooter({ className, ...props }: ComponentProps<'div'>) {
     <div
       data-slot="card-footer"
       className={cn(
-        'flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/35 px-5 py-3 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:py-2.5',
+        'flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted px-5 py-3 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:py-2',
         className,
       )}
       {...props}

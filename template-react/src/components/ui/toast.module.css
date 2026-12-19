@@ -1,14 +1,14 @@
 .viewport {
   position: fixed;
   z-index: 60;
-  inset-block-end: 1.25rem;
-  inset-inline-end: 1.25rem;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  inset-inline-end: 1rem;
   inline-size: min(22.5rem, calc(100vw - 2rem));
   outline: none;
 }
 
 .root {
-  --gap: 0.625rem;
+  --gap: calc(3 * var(--spacing));
   --peek: 0.75rem;
   --scale: calc(max(0, 1 - (var(--toast-index) * 0.06)));
   --shrink: calc(1 - var(--scale));
@@ -51,8 +51,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .root {
     transition:
-      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 220ms ease-out;
+      transform var(--duration-toast-slide) var(--ease-emphasized),
+      opacity var(--duration-toast-fade) ease-out;
   }
 
   .root[data-starting-style] {

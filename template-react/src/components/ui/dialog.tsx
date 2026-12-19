@@ -12,7 +12,7 @@ export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
 const dialogPopupVariants = cva(
-  'fixed top-1/2 left-1/2 z-50 flex max-h-[min(85svh,44rem)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-overlay outline-none',
+  'fixed top-1/2 left-1/2 z-50 flex max-h-[min(85svh,44rem)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-overlay outline-none',
   {
     variants: {
       size: {
@@ -55,9 +55,9 @@ export function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             aria-label="Close"
-            className="absolute top-3.5 right-3.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="absolute top-2 right-2 inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors motion-reduce:transition-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" className="size-4" aria-hidden="true">
               <path
                 d="M4 4l8 8M12 4l-8 8"
                 stroke="currentColor"
@@ -83,7 +83,7 @@ export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
 }
 
 export function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  const baseClass = 'text-base leading-snug font-semibold tracking-[-0.015em]'
+  const baseClass = 'text-lg leading-snug font-semibold tracking-tight wrap-anywhere'
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
@@ -94,7 +94,7 @@ export function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props
 }
 
 export function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
-  const baseClass = 'text-[13px] leading-relaxed text-pretty text-muted-foreground'
+  const baseClass = 'text-sm leading-relaxed text-pretty text-muted-foreground'
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
@@ -118,10 +118,7 @@ export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn(
-        'flex flex-wrap items-center justify-end gap-2 border-t border-border bg-muted/35 px-5 py-3',
-        className,
-      )}
+      className={cn('flex flex-wrap items-center justify-end gap-2 bg-muted px-5 py-3', className)}
       {...props}
     />
   )

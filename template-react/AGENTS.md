@@ -156,6 +156,51 @@ Selectors must return primitives or existing references. Update state immutably;
 - Reserve standalone feature `.css` files for bespoke art direction or complex
   CSS rules that do not fit utilities cleanly.
 
+### Mint design system
+
+- Start with a neutral `bg-background` canvas, `bg-card` for content and
+  `bg-muted` for grouped surfaces. Prefer alignment and whitespace to extra boxes.
+  Use one hairline per edge. Reserve `shadow-overlay` for floating surfaces.
+- Use high-contrast ink for the primary action and active segmented tab. Use
+  blue `brand` for focus and selection, `brand-soft` with `brand-text` for pressed
+  chips, and `success` or `destructive` for outcomes. Pair status colors with
+  text or an icon. Keep both schemes in the same semantic tokens.
+- Use the system sans stack, 14–16px body text, 16–18px semibold component
+  titles and 12–14px secondary text. Use monospace for code and identifiers.
+  Keep editable fields at least 16px on coarse pointers.
+- Reuse Tailwind's type scale. For intermediate steps use
+  `text-(length:--text-compact)` (13px) or `text-(length:--text-body)` (15px).
+  The length hint keeps `cn` from merging a font size with a text color.
+- Use the default transition duration for controls and backdrops. For popups,
+  dialogs, indicators and toasts use the matching `--duration-*` variables in
+  `src/styles.css`. Use `--ease-emphasized` for movement. Keep tooltip delays
+  and notification lifetimes separate from transition durations.
+- Use whole Tailwind steps for padding, gaps and offsets. One step is 0.25rem
+  (4px at the default root size). Use 4–8px inside groups, 12–16px between
+  related elements and 20–24px between sections. Reserve 2px half-steps for
+  fine details such as badge padding and switch tracks. Size icons and type
+  independently.
+- Share `src/components/ui/controlSizes.ts` across Button, Input and SelectTrigger.
+  In `sm`, `default`, `lg` order, minimum heights are 32/36/40px, horizontal
+  padding is 12/16/20px per side, vertical padding is 4/4/8px and gaps are
+  4/8/8px. Allow wrapped labels and larger text to expand controls.
+- Use `rounded-sm` through `rounded-2xl` for 4/8/12/16/20px corners. Use
+  `rounded-full` for pills, circles, segmented tabs and primary actions.
+  Input fields and secondary footer actions use 12px corners.
+- For [concentric corners](https://developer.apple.com/documentation/swiftui/edge/corner/style/concentric)
+  on closely nested surfaces with equal insets, use
+  `inner radius = max(0, outer radius − inset)`. Include layout borders in
+  the inset. An inset ring adds no layout width. Menu and Select use
+  12px outside, 4px padding and 8px items. Independent controls keep their own radii.
+- Use a standalone `Card` by default. To group content with metadata or an
+  action below it, place a `Card` and a sibling `CardFrameFooter` inside
+  `CardFrame` (20px outer radius, 8px inset, 12px inner radius).
+  `CardFooter` remains inside the card.
+- Preserve Base UI focus management and keyboard behavior. Give icon controls
+  accessible names and small targets clickable labels. Keep focus visible and
+  respect reduced motion. Check both schemes, long labels, disabled and invalid
+  states, keyboard navigation and narrow touch layouts in a browser.
+
 ## Imports
 
 - Use `#/*` imports across module boundaries.

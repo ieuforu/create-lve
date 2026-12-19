@@ -4,12 +4,12 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { mergeClassName } from './mergeClassName'
 
 const switchTrackVariants = cva(
-  'group/switch inline-flex shrink-0 cursor-pointer items-center rounded-full border border-input bg-muted p-0.5 shadow-input transition-[background-color,border-color] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive data-checked:border-brand data-checked:bg-brand data-invalid:border-destructive data-disabled:cursor-not-allowed data-disabled:opacity-45',
+  'group/switch inline-flex shrink-0 cursor-pointer items-center rounded-full bg-secondary p-0.5 inset-ring inset-ring-border transition-colors motion-reduce:transition-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:inset-ring-destructive data-checked:bg-brand data-invalid:inset-ring-destructive data-disabled:cursor-not-allowed data-disabled:opacity-45',
   {
     variants: {
       size: {
-        sm: 'min-h-5 min-w-8.5',
-        default: 'min-h-5.5 min-w-9.5',
+        sm: 'h-5 w-8',
+        default: 'h-6 w-10',
       },
     },
     defaultVariants: {
@@ -19,12 +19,12 @@ const switchTrackVariants = cva(
 )
 
 const switchThumbVariants = cva(
-  'pointer-events-none block rounded-full bg-white shadow-xs ring-1 ring-black/6 transition-transform duration-150 data-checked:bg-brand-foreground data-checked:ring-transparent motion-reduce:transition-none',
+  'pointer-events-none block rounded-full bg-white shadow-xs ring-1 ring-black/6 transition-transform data-checked:bg-brand-foreground data-checked:ring-transparent motion-reduce:transition-none',
   {
     variants: {
       size: {
-        sm: 'size-3.5 translate-x-0 data-checked:translate-x-3.5',
-        default: 'size-4 translate-x-0 data-checked:translate-x-4',
+        sm: 'size-4 data-checked:translate-x-3 rtl:data-checked:-translate-x-3',
+        default: 'size-5 data-checked:translate-x-4 rtl:data-checked:-translate-x-4',
       },
     },
     defaultVariants: {

@@ -19,13 +19,13 @@ export interface TooltipContentProps extends TooltipPrimitive.Popup.Props {
 export function TooltipContent({
   className,
   side = 'top',
-  sideOffset = 6,
+  sideOffset = 8,
   align,
   children,
   ...props
 }: TooltipContentProps) {
   const baseClass =
-    'max-w-xs rounded-md bg-primary px-2.5 py-1 text-xs leading-snug font-medium text-primary-foreground shadow-overlay'
+    'max-w-[min(20rem,var(--available-width))] rounded-lg wrap-anywhere bg-primary px-3 py-2 text-(length:--text-compact) leading-snug font-medium text-primary-foreground shadow-control'
 
   return (
     <TooltipPrimitive.Portal>

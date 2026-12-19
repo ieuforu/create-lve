@@ -19,7 +19,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        segmented: 'gap-0.5 rounded-md border border-border bg-muted p-0.75',
+        segmented: 'w-fit rounded-full bg-card p-1 shadow-card inset-ring inset-ring-border',
         underline: 'w-full gap-4 border-b border-border',
       },
       size: {
@@ -64,7 +64,7 @@ export function TabsList({
 
 export function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   const baseClass =
-    'relative z-1 inline-flex min-h-7.5 shrink-0 cursor-pointer items-center justify-center rounded-sm px-2.5 py-1 text-[13px] font-medium text-muted-foreground transition-colors select-none group-data-[size=sm]/tabs-list:min-h-6.5 group-data-[size=sm]/tabs-list:px-2 group-data-[size=sm]/tabs-list:text-xs group-data-[variant=underline]/tabs-list:px-0 group-data-[variant=underline]/tabs-list:pb-2.5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-45'
+    'relative z-1 inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-1 text-sm font-medium text-muted-foreground transition-colors select-none motion-reduce:transition-none group-data-[size=sm]/tabs-list:min-h-8 group-data-[size=sm]/tabs-list:px-3 group-data-[size=sm]/tabs-list:text-(length:--text-compact) group-data-[variant=underline]/tabs-list:rounded-none group-data-[variant=underline]/tabs-list:px-0 group-data-[variant=underline]/tabs-list:focus-visible:-outline-offset-2 group-data-[variant=underline]/tabs-list:pb-3 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-data-[variant=segmented]/tabs-list:data-active:text-primary-foreground group-data-[variant=underline]/tabs-list:data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-45'
 
   return (
     <TabsPrimitive.Tab

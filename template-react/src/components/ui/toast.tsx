@@ -48,7 +48,7 @@ export const toast = Object.assign(
 
 function ToastDot({ type }: { type?: string }) {
   if (type === 'success') {
-    return <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" />
+    return <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-success" />
   }
   if (type === 'error') {
     return (
@@ -74,19 +74,19 @@ function ToastList() {
             swipeDirection={['right', 'down']}
             className={cn(
               styles.root,
-              'rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-overlay',
+              'rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay',
             )}
           >
-            <ToastPrimitive.Content className="flex items-start gap-2.5">
+            <ToastPrimitive.Content className="flex items-start gap-3">
               <ToastDot type={item.type} />
-              <div className="min-w-0 flex-1 space-y-0.5 pr-5">
+              <div className="min-w-0 flex-1 space-y-1 pr-6 wrap-anywhere">
                 {item.title != null && item.title !== '' ? (
-                  <ToastPrimitive.Title className="text-[13px] leading-snug font-medium text-foreground">
+                  <ToastPrimitive.Title className="text-sm leading-5 font-medium text-foreground">
                     {item.title}
                   </ToastPrimitive.Title>
                 ) : null}
                 {item.description != null && item.description !== '' ? (
-                  <ToastPrimitive.Description className="text-xs leading-relaxed text-muted-foreground">
+                  <ToastPrimitive.Description className="text-(length:--text-compact) leading-relaxed text-muted-foreground">
                     {item.description}
                   </ToastPrimitive.Description>
                 ) : null}
@@ -100,9 +100,9 @@ function ToastList() {
               </div>
               <ToastPrimitive.Close
                 aria-label="Dismiss notification"
-                className="absolute top-2.5 right-2.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="absolute top-2 right-2 inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors motion-reduce:transition-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <svg viewBox="0 0 16 16" fill="none" className="size-3" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" className="size-4" aria-hidden="true">
                   <path
                     d="M4 4l8 8M12 4l-8 8"
                     stroke="currentColor"

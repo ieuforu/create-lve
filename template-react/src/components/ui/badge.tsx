@@ -4,16 +4,16 @@ import type { ComponentProps } from 'react'
 import { cn } from '#/lib/utils'
 
 const baseBadgeVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] leading-4 font-medium tracking-[-0.005em] transition-colors',
+  'inline-flex shrink-0 items-center justify-center gap-1 rounded-sm px-2 py-0.5 text-xs leading-4 font-medium',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary text-primary-foreground',
-        brand: 'border-transparent bg-brand-soft text-brand-text',
-        secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        outline: 'border-border bg-card text-muted-foreground',
-        success: 'border-transparent bg-success-soft text-success',
-        destructive: 'border-transparent bg-destructive-soft text-destructive',
+        default: 'bg-primary text-primary-foreground',
+        brand: 'bg-brand-soft text-brand-text',
+        secondary: 'bg-muted text-muted-foreground',
+        outline: 'inset-ring inset-ring-border bg-card text-muted-foreground',
+        success: 'bg-success-soft text-success',
+        destructive: 'bg-destructive-soft text-destructive',
       },
     },
     defaultVariants: {

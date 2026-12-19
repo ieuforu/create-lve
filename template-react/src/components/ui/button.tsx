@@ -3,28 +3,26 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '#/lib/utils'
 
+import { controlSizes } from './controlSizes'
 import { mergeClassName } from './mergeClassName'
 
 const baseButtonVariants = cva(
-  'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent text-[13px] leading-none font-medium tracking-[-0.005em] transition-[color,background-color,border-color,box-shadow,transform] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring not-disabled:not-data-disabled:active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45',
+  'inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center border border-transparent leading-snug font-medium tracking-[-0.015em] wrap-anywhere transition-[color,background-color,border-color,box-shadow,scale] motion-reduce:transition-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:not-disabled:not-data-disabled:active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45',
   {
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground shadow-primary not-data-disabled:hover:bg-primary-hover',
-        secondary: 'bg-secondary text-secondary-foreground not-data-disabled:hover:bg-accent',
+          'rounded-full bg-primary text-primary-foreground shadow-primary not-data-disabled:hover:bg-primary-hover',
+        secondary:
+          'rounded-lg bg-secondary text-secondary-foreground not-data-disabled:hover:bg-accent',
         outline:
-          'border-input bg-card text-foreground shadow-control not-data-disabled:hover:bg-muted/70',
+          'rounded-full border-border bg-card text-foreground shadow-control not-data-disabled:hover:bg-accent aria-pressed:border-brand/20 aria-pressed:bg-brand-soft aria-pressed:text-brand-text aria-pressed:shadow-none aria-pressed:not-data-disabled:hover:bg-brand-soft',
         ghost:
-          'text-muted-foreground not-data-disabled:hover:bg-accent not-data-disabled:hover:text-foreground',
+          'rounded-full text-muted-foreground not-data-disabled:hover:bg-accent not-data-disabled:hover:text-foreground',
         destructive:
-          'bg-destructive text-destructive-foreground shadow-control not-data-disabled:hover:bg-destructive/90',
+          'rounded-full bg-destructive text-destructive-foreground shadow-control not-data-disabled:hover:bg-destructive/90',
       },
-      size: {
-        sm: 'min-h-7.5 gap-1.5 px-2.5 py-1 text-xs',
-        default: 'min-h-8.5 gap-1.5 px-3.5 py-1.5',
-        lg: 'min-h-10 gap-2 px-4.5 py-2 text-sm',
-      },
+      size: controlSizes,
     },
     defaultVariants: {
       variant: 'default',
