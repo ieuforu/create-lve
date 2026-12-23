@@ -1,26 +1,21 @@
 import { expect, test } from '@playwright/test'
 
-test('the starter home page renders and triggers a toast', async ({ page }) => {
+test('the landing page shows the starter without a call to action', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Start building.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('React + Vite')
+  await expect(page.locator('main a, main button')).toHaveCount(0)
+})
 
-  const trigger = page.getByRole('button', { name: 'Show a toast' })
-  await expect(trigger).toHaveCSS('min-height', '36px')
-  await expect(trigger).toHaveCSS('padding-left', '16px')
-  const pill = await page.evaluate(`(() => {
-    const button = document.querySelector('[data-slot="card-frame-footer"] button')
-    return parseFloat(getComputedStyle(button).borderTopLeftRadius) >= button.offsetHeight / 2
-  })()`)
-  expect(pill).toBe(true)
-  const frame = page.locator('[data-slot="card-frame"]')
-  await expect(frame).toHaveCSS('border-radius', '20px')
-  await expect(frame).toHaveCSS('padding-left', '8px')
-  await expect(frame.locator('[data-slot="card"]')).toHaveCSS('border-radius', '12px')
-  await trigger.click()
-  await expect(page.getByText('Everything is wired up.')).toBeVisible()
-  const toast = page.locator('[data-slot="toast"]')
-  await expect(toast).toHaveCSS('padding-top', '16px')
-  await expect(toast).toHaveCSS('border-radius', '16px')
+test('the theme toggle works with the keyboard and survives a reload', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: 'Toggle color scheme' })
+  await toggle.press('Enter')
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await toggle.click()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light dark')
 })
 
 test('the home page stays inside a narrow viewport', async ({ page }) => {
@@ -36,6 +31,19 @@ test('an unknown route renders the feature-owned not-found page', async ({ page 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('This route ends here.')
   await expect(page.getByText('404', { exact: true })).toBeVisible()
 
-  await page.getByRole('link', { name: /Back home/ }).click()
+  const frame = page.locator('[data-slot="card-frame"]')
+  await expect(frame).toHaveCSS('border-radius', '20px')
+  await expect(frame).toHaveCSS('padding-left', '8px')
+  await expect(frame.locator('[data-slot="card"]')).toHaveCSS('border-radius', '12px')
+
+  const backHome = page.getByRole('link', { name: /Back home/ })
+  await expect(backHome).toHaveCSS('min-height', '40px')
+  await expect(backHome).toHaveCSS('padding-left', '20px')
+  const pill = await page.evaluate(`(() => {
+    const link = document.querySelector('main a')
+    return parseFloat(getComputedStyle(link).borderTopLeftRadius) >= link.offsetHeight / 2
+  })()`)
+  expect(pill).toBe(true)
+  await backHome.click()
   await expect(page).toHaveURL(/\/$/)
 })

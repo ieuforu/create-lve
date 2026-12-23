@@ -60,7 +60,9 @@ output and a copyable command to continue manually.
 
 ## Current project summary
 
-On 2026-12-19, all 14 Mint component groups adopted neutral light and dark surfaces, ink primary actions and blue selection states. The starter and system pages use the optional `CardFrame` composition. The [Mint guidelines](template-react/AGENTS.md#mint-design-system) cover the 4px grid, shared control sizes, concentric corners and interaction states.
+On 2026-12-23, the [React starter home page](template-react/src/features/home/HomePage.tsx) replaced the project links and toast demo with React and Vite keycaps. The SVG circuit responds to presses, respects reduced motion and needs no extra dependencies. System pages still use `CardFrame`.
+
+On 2026-12-19, all 14 Mint component groups adopted neutral light and dark surfaces, ink primary actions and blue selection states. The [Mint guidelines](template-react/AGENTS.md#mint-design-system) cover the 4px grid, shared control sizes, concentric corners and interaction states.
 
 On 2026-12-16, `template-react` was slimmed down to a minimal starter home page ([HomePage.tsx](template-react/src/features/home/HomePage.tsx)), removing the demo `landing` feature, the `/mint` showcase, and the unused Mint-only helpers in [theme.ts](template-react/src/lib/theme.ts). The root repository also removed `.npmignore` and trimmed [scripts/catalog.json](scripts/catalog.json) to shared tooling versions only.
 

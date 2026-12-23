@@ -1,58 +1,51 @@
-import { Button, buttonVariants } from '#/components/ui/button'
-import { Card, CardFrame, CardFrameFooter } from '#/components/ui/card'
-import { toast } from '#/components/ui/toast'
+import { Button } from '#/components/ui/button'
 import { toggleColorScheme } from '#/lib/theme'
 
-const NEXT_STEPS = [
-  { path: 'src/features/home', note: 'Edit this page.' },
-  { path: 'src/routes', note: 'Add a route and load its data.' },
-  { path: 'src/components/ui', note: 'Explore the Mint components.' },
-] as const
+import layers from './layers.svg'
+import { Circuit } from './Circuit'
 
 export function HomePage() {
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-xl flex-col px-4 py-6">
-      <header className="flex items-center justify-between">
-        <span className="text-base font-semibold tracking-tight">React + Vite</span>
+    <>
+      <header className="mx-auto flex h-16 max-w-[58rem] items-center gap-2 px-4">
+        <span className="mr-auto flex items-center gap-2 text-lg font-bold tracking-tight">
+          <img src={layers} alt="" width="28" height="28" />
+          create-lve
+        </span>
         <Button type="button" variant="ghost" size="sm" onClick={toggleColorScheme}>
-          <span className="dark:hidden">Dark</span>
-          <span className="hidden dark:inline">Light</span>
+          <span className="sr-only">Toggle color scheme</span>
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path className="dark:hidden" d="M20.7 14.1A9 9 0 0 1 9.9 3.3 9 9 0 1 0 20.7 14.1Z" />
+            <g className="hidden dark:inline">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </g>
+          </svg>
         </Button>
       </header>
-
-      <main className="my-auto py-12">
-        <h1 className="mb-6 text-4xl font-semibold tracking-tight">Start building.</h1>
-        <CardFrame>
-          <Card aria-label="Project files">
-            <ul className="divide-y divide-border px-4">
-              {NEXT_STEPS.map((step) => (
-                <li
-                  key={step.path}
-                  className="flex flex-col gap-1 py-4 text-sm sm:flex-row sm:justify-between"
-                >
-                  <code className="font-mono text-(length:--text-compact) font-medium">
-                    {step.path}
-                  </code>
-                  <span className="text-muted-foreground">{step.note}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <CardFrameFooter>
-            <a
-              href="https://vite.dev"
-              target="_blank"
-              rel="noreferrer"
-              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-            >
-              Vite docs
-            </a>
-            <Button type="button" onClick={() => toast.success('Everything is wired up.')}>
-              Show a toast
-            </Button>
-          </CardFrameFooter>
-        </CardFrame>
+      <main className="flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center p-4 pb-[clamp(3rem,15svh,10rem)] text-center">
+        <Circuit />
+        <h1 className="text-[clamp(2.25rem,8vw,4.5rem)] leading-[1.1] font-bold tracking-tighter">
+          React{' '}
+          <span className="font-normal bg-linear-to-r from-sky-500 to-violet-500 bg-clip-text text-transparent">
+            +
+          </span>{' '}
+          Vite
+        </h1>
+        <p className="mt-4 text-lg text-balance text-muted-foreground">
+          A React starter with TypeScript and Tailwind CSS.
+        </p>
       </main>
-    </div>
+    </>
   )
 }
