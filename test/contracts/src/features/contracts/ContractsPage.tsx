@@ -1,3 +1,4 @@
+import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { QueryBoundary } from '#/components/QueryBoundary'
 import { Button } from '#/components/ui/button'
@@ -64,6 +65,16 @@ export function ContractsPage() {
           </Tabs>
         )),
       )}
+      <DirectionProvider direction="rtl">
+        <Tabs dir="rtl" defaultValue="a">
+          <TabsList aria-label="RTL">
+            <TabsTrigger value="a">Start</TabsTrigger>
+            <TabsTrigger value="b">Next</TabsTrigger>
+          </TabsList>
+          <TabsContent value="a">First panel</TabsContent>
+          <TabsContent value="b">Second panel</TabsContent>
+        </Tabs>
+      </DirectionProvider>
       <MintChecks />
     </main>
   )

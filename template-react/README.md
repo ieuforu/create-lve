@@ -59,7 +59,9 @@ Copy `.env.example` to `.env.local` to override the public API base URL.
 ## Adding a feature
 
 Define the query once inside the feature. For example, a project detail page
-can share the same cache key and cancellation behavior across navigation and rendering.
+can share the same cache key across navigation and rendering. Forward the Query
+signal so explicit cancellation reaches Ky. Leaving a route does not by itself
+cancel a shared `ensureQueryData` request.
 
 ```ts
 import { queryOptions } from '@tanstack/react-query'
@@ -123,3 +125,9 @@ import { cn } from '#/lib/utils'
 Use `value="default"` inside a compact scope to restore regular controls.
 Typography roles are plain class strings. Use `heading`, `title`, `subtitle`,
 `body`, `description`, `label`, `caption` and `code` on semantic elements.
+
+For RTL, set `dir="rtl"` on the document and wrap the app in
+`<DirectionProvider direction="rtl">` from `@base-ui/react/direction-provider`
+so keyboard navigation and swipe gestures follow the layout. Portals inherit
+the density of their React owner. Global notifications use the density around
+`Toaster`, independent of the button that called `toast()`.

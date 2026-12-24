@@ -1,3 +1,4 @@
+import { useDirection } from '@base-ui/react/direction-provider'
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
 import type { ReactNode } from 'react'
 
@@ -63,6 +64,7 @@ function ToastDot({ type }: { type?: string }) {
 }
 
 function ToastList() {
+  const direction = useDirection()
   const { toasts } = ToastPrimitive.useToastManager()
 
   return (
@@ -73,7 +75,7 @@ function ToastList() {
             key={item.id}
             toast={item}
             data-slot="toast"
-            swipeDirection={['right', 'down']}
+            swipeDirection={[direction === 'rtl' ? 'left' : 'right', 'down']}
             className={cn(
               styles.root,
               'rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay',

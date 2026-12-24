@@ -22,7 +22,8 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        segmented: 'w-fit rounded-full bg-card p-1 shadow-card inset-ring inset-ring-border',
+        segmented:
+          'w-fit rounded-full data-[orientation=vertical]:rounded-2xl bg-card p-1 shadow-card inset-ring inset-ring-border',
         underline:
           'w-full gap-4 border-b border-border data-[orientation=vertical]:w-fit data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e',
       },
