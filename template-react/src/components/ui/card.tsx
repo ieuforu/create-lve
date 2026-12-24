@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
+import { typography } from './typography'
 
 export function CardFrame({ className, ...props }: ComponentProps<'div'>) {
   return (
@@ -77,20 +78,14 @@ export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
-  return (
-    <h3
-      data-slot="card-title"
-      className={cn('text-base leading-snug font-semibold tracking-tight', className)}
-      {...props}
-    />
-  )
+  return <h3 data-slot="card-title" className={cn(typography.subtitle, className)} {...props} />
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
   return (
     <p
       data-slot="card-description"
-      className={cn('text-sm leading-relaxed text-pretty text-muted-foreground', className)}
+      className={cn(typography.description, 'text-muted-foreground', className)}
       {...props}
     />
   )

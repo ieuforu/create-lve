@@ -1,6 +1,6 @@
 .viewport {
   position: fixed;
-  z-index: 60;
+  z-index: var(--layer-toast);
   inset-block-end: max(1rem, env(safe-area-inset-bottom));
   inset-inline-end: 1rem;
   inline-size: min(22.5rem, calc(100vw - 2rem));

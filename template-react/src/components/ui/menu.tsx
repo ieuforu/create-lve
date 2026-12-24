@@ -4,8 +4,10 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
+import { useDensity } from './density'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
+import { typography } from './typography'
 
 export const Menu = MenuPrimitive.Root
 export const MenuTrigger = MenuPrimitive.Trigger
@@ -13,7 +15,11 @@ export const MenuGroup = MenuPrimitive.Group
 
 export interface MenuContentProps extends MenuPrimitive.Popup.Props {
   side?: MenuPrimitive.Positioner.Props['side']
-  sideOffset?: number
+  sideOffset?: MenuPrimitive.Positioner.Props['sideOffset']
+  positionerProps?: Omit<
+    MenuPrimitive.Positioner.Props,
+    'children' | 'side' | 'align' | 'sideOffset'
+  >
   align?: MenuPrimitive.Positioner.Props['align']
 }
 
@@ -21,6 +27,7 @@ export function MenuContent({
   className,
   side,
   sideOffset = 8,
+  positionerProps,
   align = 'end',
   children,
   ...props
@@ -29,12 +36,13 @@ export function MenuContent({
     'max-h-(--available-height) min-w-44 overflow-y-auto wrap-anywhere max-w-(--available-width) rounded-lg bg-popover p-1 text-popover-foreground shadow-overlay inset-ring inset-ring-border outline-none'
 
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal data-density={useDensity()}>
       <MenuPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
         align={align}
-        className="z-50 outline-none"
+        {...positionerProps}
+        className={mergeClassName(positionerProps?.className, 'z-(--layer-overlay) outline-none')}
       >
         <MenuPrimitive.Popup
           data-slot="menu-content"
@@ -49,7 +57,7 @@ export function MenuContent({
 }
 
 const menuItemVariants = cva(
-  'flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-1 text-sm pointer-coarse:min-h-11 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45',
+  'flex min-h-(--control-md) cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-1 text-sm pointer-coarse:min-h-11 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)',
   {
     variants: {
       variant: {
@@ -79,7 +87,7 @@ export function MenuItem({ className, variant = 'default', ...props }: MenuItemP
 }
 
 export function MenuGroupLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props) {
-  const baseClass = 'px-3 py-1 text-xs font-medium text-muted-foreground'
+  const baseClass = cn(typography.caption, 'px-3 py-1 text-muted-foreground')
   return (
     <MenuPrimitive.GroupLabel
       data-slot="menu-group-label"

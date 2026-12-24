@@ -53,8 +53,45 @@ route only maps the URL to that feature, making it a compact reference for the
 intended project structure.
 
 `src/lib/http.ts` provides a typed Ky client for future APIs. TanStack Query owns
-retry policy; Ky retries are disabled by default to prevent multiplied attempts.
-Set the public API base URL in `.env.example`.
+retry policy. Ky retries are disabled by default to prevent multiplied attempts.
+Copy `.env.example` to `.env.local` to override the public API base URL.
+
+## Adding a feature
+
+Define the query once inside the feature. For example, a project detail page
+can share the same cache key and cancellation behavior across navigation and rendering.
+
+```ts
+import { queryOptions } from '@tanstack/react-query'
+import { apiGetRequired } from '#/lib/http'
+
+export function projectQuery(id: string) {
+  return queryOptions({
+    queryKey: ['projects', 'detail', id],
+    queryFn: ({ signal }) =>
+      apiGetRequired<{ name: string }>(`projects/${encodeURIComponent(id)}`, { signal }),
+  })
+}
+```
+
+In the route loader, await `context.queryClient.ensureQueryData(projectQuery(params.id))`.
+In the feature, read `useSuspenseQuery(projectQuery(id))`. The HTTP helper requires
+a body. Check its shape in the feature when processing untrusted JSON.
+
+Keep independent panels inside `QueryBoundary` from `#/components/QueryBoundary`.
+A failed panel can then retry without restarting the whole page.
+
+```tsx
+<QueryBoundary
+  resetKey={id}
+  pending={<p>Loading activity…</p>}
+  fallback={({ reset }) => <Button onClick={reset}>Retry activity</Button>}
+>
+  <ActivityPanel id={id} />
+</QueryBoundary>
+```
+
+## UI and tooling
 
 `pnpm typecheck` uses `tsrs` against the pinned TypeScript 7.1 baseline. Both
 `pnpm check` and `pnpm build` call it.
@@ -64,3 +101,25 @@ Set the public API base URL in `.env.example`.
 `ds/no-restyle` (`oxlint-ds-plugin.mjs`), so visual customization happens via
 CSS variables in `src/styles.css` or formal `cva` variants in
 `src/components/ui` without external CLI wrappers.
+
+## Compact regions and typography
+
+Use a local density scope for toolbars or data-heavy panels. It renders one
+`div`, accepts layout classes and passes density through Mint portals. The
+default density stays in effect on touch screens with a coarse primary pointer.
+
+```tsx
+import { Button } from '#/components/ui/button'
+import { Density } from '#/components/ui/density'
+import { typography } from '#/components/ui/typography'
+import { cn } from '#/lib/utils'
+
+;<Density value="compact" className="flex flex-wrap items-center gap-2">
+  <h2 className={cn(typography.subtitle, 'text-foreground')}>Projects</h2>
+  <Button>New project</Button>
+</Density>
+```
+
+Use `value="default"` inside a compact scope to restore regular controls.
+Typography roles are plain class strings. Use `heading`, `title`, `subtitle`,
+`body`, `description`, `label`, `caption` and `code` on semantic elements.

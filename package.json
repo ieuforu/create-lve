@@ -44,6 +44,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "test": "node --test test/cli.test.js test/ds-plugin.test.js",
+    "test:contracts": "node test/smoke.mjs --offline",
     "test:smoke": "node test/smoke.mjs",
     "prepublishOnly": "pnpm sync:check && pnpm fmt:check && pnpm lint",
     "prepare": "husky",

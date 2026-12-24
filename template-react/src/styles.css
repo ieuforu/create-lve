@@ -33,6 +33,12 @@
   --text-compact: 0.8125rem;
   --text-body: 0.9375rem;
 
+  /* Floating surfaces share a layer so a nested portal follows its opener. */
+  --layer-overlay: 50;
+  --layer-toast: 60;
+  --opacity-disabled: 0.45;
+  --icon-size: 1rem;
+
   /* Controls and backdrops share Tailwind's --default-transition-duration. */
   --duration-quick: 140ms;
   --duration-dialog: 160ms;
@@ -83,6 +89,28 @@
   --elevation-overlay:
     0 1px 2px light-dark(#00000008, #00000033), 0 4px 12px light-dark(#00000006, #00000026),
     0 12px 32px -12px light-dark(#0000001a, #00000066);
+}
+
+:root,
+[data-density='default'] {
+  --control-sm: calc(8 * var(--spacing));
+  --control-md: calc(9 * var(--spacing));
+  --control-lg: calc(10 * var(--spacing));
+  --control-padding: calc(4 * var(--spacing));
+  --control-padding-y-sm: var(--spacing);
+  --control-padding-y-lg: calc(2 * var(--spacing));
+}
+
+/* Compact regions never reduce touch targets on coarse pointers. */
+@media (pointer: fine) {
+  [data-density='compact'] {
+    --control-sm: calc(7 * var(--spacing));
+    --control-md: calc(8 * var(--spacing));
+    --control-lg: calc(9 * var(--spacing));
+    --control-padding: calc(3 * var(--spacing));
+    --control-padding-y-sm: calc(0.5 * var(--spacing));
+    --control-padding-y-lg: var(--spacing);
+  }
 }
 
 @theme inline {

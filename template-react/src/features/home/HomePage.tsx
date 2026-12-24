@@ -1,4 +1,4 @@
-import { Button } from '#/components/ui/button'
+import { IconButton } from '#/components/ui/button'
 import { toggleColorScheme } from '#/lib/theme'
 
 import layers from './layers.svg'
@@ -12,8 +12,12 @@ export function HomePage() {
           <img src={layers} alt="" width="28" height="28" />
           create-lve
         </span>
-        <Button type="button" variant="ghost" size="sm" onClick={toggleColorScheme}>
-          <span className="sr-only">Toggle color scheme</span>
+        <IconButton
+          type="button"
+          aria-label="Toggle color scheme"
+          size="sm"
+          onClick={toggleColorScheme}
+        >
           <svg
             aria-hidden="true"
             width="20"
@@ -31,7 +35,7 @@ export function HomePage() {
               <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
             </g>
           </svg>
-        </Button>
+        </IconButton>
       </header>
       <main className="flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center p-4 pb-[clamp(3rem,15svh,10rem)] text-center">
         <Circuit />

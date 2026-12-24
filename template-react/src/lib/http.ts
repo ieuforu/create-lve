@@ -56,6 +56,13 @@ export function apiGet<T = unknown>(url: string, opts?: Options): Promise<T | un
   return http.get(url, opts).json<T | undefined>()
 }
 
+/** Require a JSON body for a query. JSON null is valid. Validate its shape in the feature. */
+export async function apiGetRequired<T = unknown>(url: string, opts?: Options): Promise<T> {
+  const data = await apiGet<T>(url, opts)
+  if (data === undefined) throw new SyntaxError('Expected a JSON response body')
+  return data
+}
+
 export function apiPost<T = unknown>(url: string, opts?: Options): Promise<T | undefined> {
   return http.post(url, opts).json<T | undefined>()
 }

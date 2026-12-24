@@ -114,6 +114,29 @@
       }
     },
     {
+      "files": ["src/components/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app/**",
+                  "#/features/**",
+                  "#/routes/**",
+                  "#/domain/**",
+                  "#/entities/**",
+                  "../**"
+                ],
+                "message": "Shared React adapters may compose UI and infrastructure but cannot depend on product code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/components/ui/**/*.{ts,tsx}"],
       "rules": {
         "react/only-export-components": "off",
