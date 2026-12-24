@@ -114,6 +114,34 @@
       }
     },
     {
+      "files": ["src/components/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/routes",
+                  "#/routes/**",
+                  "#/domain",
+                  "#/domain/**",
+                  "#/entities",
+                  "#/entities/**",
+                  "../**"
+                ],
+                "message": "Shared React adapters may compose UI and infrastructure but cannot depend on product code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/components/ui/**/*.{ts,tsx}"],
       "rules": {
         "react/only-export-components": "off",
@@ -123,6 +151,11 @@
             "patterns": [
               {
                 "group": [
+                  "@tanstack/react-query",
+                  "@tanstack/react-query/**",
+                  "@tanstack/react-router",
+                  "@tanstack/react-router/**",
+                  "#/lib/queryClient",
                   "#/app",
                   "#/app/**",
                   "#/routes",
@@ -146,7 +179,7 @@
                   "../..",
                   "../../**"
                 ],
-                "message": "Shared UI primitives may not depend on application, feature, or domain code. Use #/* for cross-boundary imports."
+                "message": "Shared UI primitives may not depend on routing, query, application, feature, or domain code. Use #/* for cross-boundary imports."
               }
             ]
           }
@@ -163,6 +196,11 @@
             "patterns": [
               {
                 "group": [
+                  "@tanstack/react-query",
+                  "@tanstack/react-query/**",
+                  "@tanstack/react-router",
+                  "@tanstack/react-router/**",
+                  "#/lib/queryClient",
                   "#/app",
                   "#/app/**",
                   "#/routes",
@@ -186,7 +224,7 @@
                   "..",
                   "../**"
                 ],
-                "message": "Shared UI primitives may not depend on application, feature, or domain code. Use #/* for cross-boundary imports."
+                "message": "Shared UI primitives may not depend on routing, query, application, feature, or domain code. Use #/* for cross-boundary imports."
               }
             ]
           }

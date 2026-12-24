@@ -1,11 +1,14 @@
+import { useDirection } from '@base-ui/react/direction-provider'
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
 import type { ReactNode } from 'react'
 
 import { cn } from '#/lib/utils'
 
+import { useDensity } from './density'
+import { CloseIcon, closeButtonClass } from './CloseIcon'
 import { buttonVariants } from './button'
-
 import styles from './toast.module.css'
+import { typography } from './typography'
 
 export type ToastTone = 'default' | 'success' | 'error'
 
@@ -61,17 +64,18 @@ function ToastDot({ type }: { type?: string }) {
 }
 
 function ToastList() {
+  const direction = useDirection()
   const { toasts } = ToastPrimitive.useToastManager()
 
   return (
-    <ToastPrimitive.Portal>
+    <ToastPrimitive.Portal data-density={useDensity()}>
       <ToastPrimitive.Viewport data-slot="toast-viewport" className={styles.viewport}>
         {toasts.map((item) => (
           <ToastPrimitive.Root
             key={item.id}
             toast={item}
             data-slot="toast"
-            swipeDirection={['right', 'down']}
+            swipeDirection={[direction === 'rtl' ? 'left' : 'right', 'down']}
             className={cn(
               styles.root,
               'rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay',
@@ -79,9 +83,9 @@ function ToastList() {
           >
             <ToastPrimitive.Content className="flex items-start gap-3">
               <ToastDot type={item.type} />
-              <div className="min-w-0 flex-1 space-y-1 pr-6 wrap-anywhere">
+              <div className="min-w-0 flex-1 space-y-1 pe-6 wrap-anywhere">
                 {item.title != null && item.title !== '' ? (
-                  <ToastPrimitive.Title className="text-sm leading-5 font-medium text-foreground">
+                  <ToastPrimitive.Title className={cn(typography.label, 'text-foreground')}>
                     {item.title}
                   </ToastPrimitive.Title>
                 ) : null}
@@ -98,18 +102,8 @@ function ToastList() {
                   </div>
                 ) : null}
               </div>
-              <ToastPrimitive.Close
-                aria-label="Dismiss notification"
-                className="absolute top-2 right-2 inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors motion-reduce:transition-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <svg viewBox="0 0 16 16" fill="none" className="size-4" aria-hidden="true">
-                  <path
-                    d="M4 4l8 8M12 4l-8 8"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+              <ToastPrimitive.Close aria-label="Dismiss notification" className={closeButtonClass}>
+                <CloseIcon />
               </ToastPrimitive.Close>
             </ToastPrimitive.Content>
           </ToastPrimitive.Root>

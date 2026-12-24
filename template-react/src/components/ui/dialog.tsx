@@ -4,15 +4,18 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
+import { useDensity } from './density'
+import { CloseIcon, closeButtonClass } from './CloseIcon'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
+import { typography } from './typography'
 
 export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
 const dialogPopupVariants = cva(
-  'fixed top-1/2 left-1/2 z-50 flex max-h-[min(85svh,44rem)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-overlay outline-none',
+  'fixed top-1/2 left-1/2 z-(--layer-overlay) flex max-h-[min(85svh,44rem)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-overlay outline-none',
   {
     variants: {
       size: {
@@ -40,10 +43,13 @@ export function DialogContent({
   ...props
 }: DialogContentProps) {
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal data-density={useDensity()}>
       <DialogPrimitive.Backdrop
         data-slot="dialog-backdrop"
-        className={cn('fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px]', overlayStyles.backdrop)}
+        className={cn(
+          'fixed inset-0 z-(--layer-overlay) bg-black/35 backdrop-blur-[2px]',
+          overlayStyles.backdrop,
+        )}
       />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
@@ -55,16 +61,9 @@ export function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             aria-label="Close"
-            className="absolute top-2 right-2 inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors motion-reduce:transition-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className={closeButtonClass}
           >
-            <svg viewBox="0 0 16 16" fill="none" className="size-4" aria-hidden="true">
-              <path
-                d="M4 4l8 8M12 4l-8 8"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <CloseIcon />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -76,14 +75,14 @@ export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-1 px-5 pt-5 pr-12 pb-4', className)}
+      className={cn('flex flex-col gap-1 px-5 pt-5 pe-12 pb-4', className)}
       {...props}
     />
   )
 }
 
 export function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  const baseClass = 'text-lg leading-snug font-semibold tracking-tight wrap-anywhere'
+  const baseClass = cn(typography.title, 'wrap-anywhere')
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
@@ -94,7 +93,7 @@ export function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props
 }
 
 export function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
-  const baseClass = 'text-sm leading-relaxed text-pretty text-muted-foreground'
+  const baseClass = cn(typography.description, 'text-muted-foreground')
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"

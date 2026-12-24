@@ -5,6 +5,8 @@ import { useEffect, type ReactNode } from 'react'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { Card, CardFrame, CardFrameFooter } from '#/components/ui/card'
 import { Toaster } from '#/components/ui/toast'
+import { typography } from '#/components/ui/typography'
+import { cn } from '#/lib/utils'
 
 export function RootShell() {
   return (
@@ -86,15 +88,17 @@ function SystemPage({
               <span>{eyebrow}</span>
               <span>{code}</span>
             </div>
-            <h1
-              id="system-title"
-              className="mt-5 text-2xl font-semibold tracking-tight text-balance"
-            >
+            <h1 id="system-title" className={cn(typography.heading, 'mt-5')}>
               {title}
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">{copy}</p>
+            <p className={cn(typography.description, 'mt-2 text-muted-foreground')}>{copy}</p>
             {detail ? (
-              <pre className="mt-4 overflow-auto rounded-md bg-destructive-soft p-3 font-mono text-(length:--text-compact) whitespace-pre-wrap wrap-anywhere text-destructive">
+              <pre
+                className={cn(
+                  typography.code,
+                  'mt-4 overflow-auto rounded-md bg-destructive-soft p-3 whitespace-pre-wrap wrap-anywhere text-destructive',
+                )}
+              >
                 {detail}
               </pre>
             ) : null}

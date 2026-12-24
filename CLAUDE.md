@@ -18,9 +18,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Verification
 
-- CLI changes: `pnpm check` (`sync:check` + `fmt:check` + `oxlint` + `node --test test/cli.test.js`).
+- CLI changes: `pnpm check` (`sync:check` + `fmt:check` + `oxlint` + `node --test test/cli.test.js test/ds-plugin.test.js`).
 - Template changes: also `cd template-<name> && pnpm install && pnpm check` (template lockfiles are gitignored).
-- `pnpm test:smoke` generates all templates, installs and builds them (slow, needs network) — ask before running it. `LVE_BROWSER_TESTS=1` adds Playwright e2e.
+- `pnpm test:contracts` uses the template lockfile, cached packages and Chromium to verify a generated project with repository-only fixtures.
+- `pnpm test:smoke` generates the React starter, installs and builds it (slow, needs network) — ask before running it. `LVE_BROWSER_TESTS=1` adds Playwright e2e.
 
 ## Git and releases
 

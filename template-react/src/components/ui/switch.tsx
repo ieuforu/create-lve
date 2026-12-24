@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { mergeClassName } from './mergeClassName'
 
 const switchTrackVariants = cva(
-  'group/switch inline-flex shrink-0 cursor-pointer items-center rounded-full bg-secondary p-0.5 inset-ring inset-ring-border transition-colors motion-reduce:transition-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:inset-ring-destructive data-checked:bg-brand data-invalid:inset-ring-destructive data-disabled:cursor-not-allowed data-disabled:opacity-45',
+  'group/switch inline-flex shrink-0 cursor-pointer items-center rounded-full bg-secondary p-0.5 inset-ring inset-ring-border transition-colors motion-reduce:transition-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:inset-ring-destructive data-checked:bg-brand data-invalid:inset-ring-destructive data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled)',
   {
     variants: {
       size: {

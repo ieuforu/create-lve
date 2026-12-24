@@ -82,6 +82,25 @@ shared infrastructure, keeping framework-neutral core modules (`http.ts`,
 `store.ts`, `theme.ts`) separate from thin React adapters (`useStore.ts`,
 `queryClient.ts`). Neither directory owns product UI.
 
+## Data loading and recovery
+
+- Define one feature-owned `queryOptions` factory per read. Include every input
+  that changes the result in the key. Pass Query's `signal` to the HTTP call.
+  Keep retries in Query. Avoid duplicating server data in a store or loader result.
+- For required content, await `context.queryClient.ensureQueryData(options)` in
+  the route loader and read the same options via `useSuspenseQuery` in the feature.
+  Use `fetchQuery` instead when navigation must wait for stale data to refresh.
+- Use `apiGetRequired` for reads that require JSON. It rejects an empty body.
+  Explicit JSON null is valid. Validate untrusted payloads in the feature before
+  caching. A generic type argument alone does not check the response at runtime.
+  For optional resources map absence explicitly to null, and for empty writes
+  keep the original HTTP helpers. Never return undefined from a query function.
+- Load independent regions under `#/components/QueryBoundary`. Supply a pending
+  view and a fallback that invokes its reset callback. Use a stable resource ID
+  as resetKey when switching records. Keep form and mutation errors near the action.
+- Keep shared React adapters in `src/components` independent of product code.
+  Keep query and routing dependencies out of visual primitives in `src/components/ui`.
+
 ## State hierarchy
 
 1. TanStack Query owns remote/server state.
@@ -168,6 +187,14 @@ Selectors must return primitives or existing references. Update state immutably;
 - Use the system sans stack, 14–16px body text, 16–18px semibold component
   titles and 12–14px secondary text. Use monospace for code and identifiers.
   Keep editable fields at least 16px on coarse pointers.
+- Compose text roles from `#/components/ui/typography` with `cn`. Keep heading
+  levels, alignment and color in the consuming markup. Use the existing display
+  treatment for the starter hero.
+- Wrap dense toolbars in `<Density value="compact">` from `#/components/ui/density`.
+  On fine pointers this reduces control minimum heights to 28/32/36px and
+  horizontal padding to 8/12/16px. Use `items-center` for mixed-size flex rows.
+  Nested `value="default"` restores normal sizing. Use the wrapper for portal
+  inheritance. Global notifications follow the Toaster's scope.
 - Reuse Tailwind's type scale. For intermediate steps use
   `text-(length:--text-compact)` (13px) or `text-(length:--text-body)` (15px).
   The length hint keeps `cn` from merging a font size with a text color.
@@ -180,8 +207,16 @@ Selectors must return primitives or existing references. Update state immutably;
   related elements and 20–24px between sections. Reserve 2px half-steps for
   fine details such as badge padding and switch tracks. Size icons and type
   independently.
+- Use `IconButton` from the button module for square actions. Provide a meaningful
+  `aria-label`. A tooltip adds context. Link extra help using `aria-describedby`
+  and a matching content ID. Never depend on hover for the control's name.
+- Bind `Button loading` to the action's pending state. Keep its label stable.
+  Disabled actions use `--opacity-disabled`. Fields retain readable values.
+- Keep nested portals at `--layer-overlay` in opening order. Notifications use
+  `--layer-toast`. Pass collision options via `positionerProps`. Preserve the
+  primitive's focus management and check Escape returns to the correct opener.
 - Share `src/components/ui/controlSizes.ts` across Button, Input and SelectTrigger.
-  In `sm`, `default`, `lg` order, minimum heights are 32/36/40px, horizontal
+  At default density, in `sm`, `default`, `lg` order, minimum heights are 32/36/40px, horizontal
   padding is 12/16/20px per side, vertical padding is 4/4/8px and gaps are
   4/8/8px. Allow wrapped labels and larger text to expand controls.
 - Use `rounded-sm` through `rounded-2xl` for 4/8/12/16/20px corners. Use

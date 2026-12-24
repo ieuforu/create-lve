@@ -1,5 +1,6 @@
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 
+import { useDensity } from './density'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 
@@ -12,7 +13,11 @@ export const TooltipTrigger = TooltipPrimitive.Trigger
 
 export interface TooltipContentProps extends TooltipPrimitive.Popup.Props {
   side?: TooltipPrimitive.Positioner.Props['side']
-  sideOffset?: number
+  sideOffset?: TooltipPrimitive.Positioner.Props['sideOffset']
+  positionerProps?: Omit<
+    TooltipPrimitive.Positioner.Props,
+    'children' | 'side' | 'align' | 'sideOffset'
+  >
   align?: TooltipPrimitive.Positioner.Props['align']
 }
 
@@ -20,6 +25,7 @@ export function TooltipContent({
   className,
   side = 'top',
   sideOffset = 8,
+  positionerProps,
   align,
   children,
   ...props
@@ -28,15 +34,17 @@ export function TooltipContent({
     'max-w-[min(20rem,var(--available-width))] rounded-lg wrap-anywhere bg-primary px-3 py-2 text-(length:--text-compact) leading-snug font-medium text-primary-foreground shadow-control'
 
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal data-density={useDensity()}>
       <TooltipPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
         align={align}
-        className="z-50 outline-none"
+        {...positionerProps}
+        className={mergeClassName(positionerProps?.className, 'z-(--layer-overlay) outline-none')}
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
+          role="tooltip"
           className={mergeClassName(className, baseClass, overlayStyles.popup)}
           {...props}
         >

@@ -58,7 +58,35 @@ output and a copyable command to continue manually.
 - Vitest + Playwright
 - pnpm
 
+## Template regression checks
+
+Run `pnpm check` and `pnpm test:contracts` from this repository. The latter uses
+the local template lockfile, cached packages and Chromium. For initial setup,
+run `pnpm --dir template-react install` and
+`pnpm --dir template-react exec playwright install chromium`.
+
+The offline check generates a temporary project, builds and checks the untouched
+starter, then reports total compressed JS and CSS across all chunks. It adds the
+[contract fixtures](test/contracts) only to that temporary project and exercises
+the production build with Playwright. The CI browser job runs the same fixtures
+after a fresh install. Keep port 4173 free for the preview.
+
+When a product uncovers a shared failure, first reproduce it in a focused unit
+test or contract fixture. Fix the smallest shared layer and rerun both checks.
+Keep product policies and optional packages in the consuming app until another
+project needs the same behavior.
+
 ## Current project summary
+
+Mint supports local compact regions with portal inheritance and shared typography roles.
+Mint shares control sizing, disabled opacity and overlay layers. The browser
+fixtures exercise loading buttons, named icon actions, nested focus recovery,
+keyboard selection, toast dismissal and narrow screens in both color schemes.
+
+On 2026-12-24, the React template added required JSON reads, independently
+recoverable query regions, vertical tabs, and positioning options for floating
+controls. The generated-project checks cover cache reuse, error recovery and
+keyboard navigation. The fixture route stays outside the distributed template.
 
 On 2026-12-23, the [React starter home page](template-react/src/features/home/HomePage.tsx) replaced the project links and toast demo with React and Vite keycaps. The SVG circuit responds to presses, respects reduced motion and needs no extra dependencies. System pages still use `CardFrame`.
 
