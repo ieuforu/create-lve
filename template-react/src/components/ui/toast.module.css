@@ -73,6 +73,11 @@
       translateY(var(--offset-y));
   }
 
+  .root[data-ending-style][data-swipe-direction='left'] {
+    transform: translateX(calc(var(--toast-swipe-movement-x, 0px) - 120%))
+      translateY(var(--offset-y));
+  }
+
   .root[data-ending-style][data-swipe-direction='down'] {
     transform: translateY(calc(var(--toast-swipe-movement-y, 0px) + 120%));
   }

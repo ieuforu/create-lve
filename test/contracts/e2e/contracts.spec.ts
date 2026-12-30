@@ -132,3 +132,21 @@ test('viewport behavior matches CSS and a narrow toolbar keeps focus when it wra
   await expect(last).toBeFocused()
   expect((await last.boundingBox())!.y).toBeGreaterThan((await first.boundingBox())!.y)
 })
+
+test('RTL tabs move left to the next item and align the indicator', async ({ page }) => {
+  await page.goto('/contracts')
+  const list = page.getByRole('tablist', { name: 'RTL' })
+  await list.getByRole('tab', { name: 'Start' }).press('ArrowLeft')
+  const next = list.getByRole('tab', { name: 'Next' })
+  await expect(next).toBeFocused()
+  await next.press('Enter')
+  await expect(next).toHaveAttribute('aria-selected', 'true')
+  const indicator = list.locator('[data-slot="tabs-indicator"]')
+  await expect
+    .poll(async () => {
+      const a = await next.boundingBox()
+      const b = await indicator.boundingBox()
+      return a && b && Math.abs(a.x - b.x) < 1.1
+    })
+    .toBe(true)
+})

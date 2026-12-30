@@ -59,7 +59,9 @@ Copy `.env.example` to `.env.local` to override the public API base URL.
 ## Adding a feature
 
 Define the query once inside the feature. For example, a project detail page
-can share the same cache key and cancellation behavior across navigation and rendering.
+can share the same cache key across navigation and rendering. Forward the Query
+signal so explicit cancellation reaches Ky. Leaving a route does not by itself
+cancel a shared `ensureQueryData` request.
 
 ```ts
 import { queryOptions } from '@tanstack/react-query'
@@ -352,6 +354,12 @@ changes control padding and minimum heights independently of text size.
 For buttons and fields the three steps are 13 / 18, 14 / 20 and 15 / 22.
 The large control keeps the `--text-body` token. Editable inputs use 16 / 24
 on coarse pointers.
+
+For RTL, set `dir="rtl"` on the document and wrap the app in
+`<DirectionProvider direction="rtl">` from `@base-ui/react/direction-provider`
+so keyboard navigation and swipe gestures follow the layout. Portals inherit
+the density of their React owner. Global notifications use the density around
+`Toaster`, independent of the button that called `toast()`.
 
 ## Toolbars
 
