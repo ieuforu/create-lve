@@ -60,6 +60,10 @@ output and a copyable command to continue manually.
 
 ## Template regression checks
 
+Run [the optional behavior comparison](test/parity/README.md) with
+`pnpm test:parity` to check Mint against OpenAI Apps SDK UI in Chromium and WebKit.
+The reference package and fixtures stay out of generated projects.
+
 Run `pnpm check` and `pnpm test:contracts` from this repository. The latter uses
 the local template lockfile, cached packages and Chromium. For initial setup,
 run `pnpm --dir template-react install` and
@@ -77,6 +81,12 @@ Keep product policies and optional packages in the consuming app until another
 project needs the same behavior.
 
 ## Current project summary
+
+The React starter includes responsive date pickers, tag editing, grouped avatars,
+copy feedback, progress indicators and layout transitions. See the
+[component guide](template-react/README.md#ui-and-tooling) for usage.
+The [optional Markdown example](preview/markdown/README.md) and
+[browser comparisons](test/parity/README.md) stay outside the npm package.
 
 Mint supports local compact regions with portal inheritance and shared typography roles.
 Mint shares control sizing, disabled opacity and overlay layers. The browser

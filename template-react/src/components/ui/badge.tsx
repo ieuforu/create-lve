@@ -2,22 +2,46 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
+import { inlineLabel } from './inlineLabel'
+import { Spinner } from './spinner'
+import styles from './statusTone.module.css'
 
 const baseBadgeVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-1 rounded-sm px-2 py-0.5 text-xs leading-4 font-medium',
+  [
+    'inline-flex min-w-0 max-w-full items-center justify-center gap-1 rounded-sm px-(--badge-inset) align-middle font-semibold wrap-anywhere forced-colors:outline',
+    '[&>svg:first-child:not(:only-child)]:-ms-px [&>svg:last-child:not(:only-child)]:-me-px',
+    '[&>svg]:shrink-0 [&>svg:not([data-no-autosize])]:size-(--badge-icon-size)',
+  ],
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground',
-        brand: 'bg-brand-soft text-brand-text',
-        secondary: 'bg-muted text-muted-foreground',
-        outline: 'inset-ring inset-ring-border bg-card text-muted-foreground',
-        success: 'bg-success-soft text-success',
-        destructive: 'bg-destructive-soft text-destructive',
+        brand: [styles.badge, styles.info],
+        secondary: 'bg-soft text-foreground',
+        outline: 'inset-ring inset-ring-input text-muted-foreground',
+        success: [styles.badge, styles.success],
+        warning: [styles.badge, styles.warning],
+        destructive: [styles.badge, styles.danger],
+      },
+      size: {
+        sm: 'min-h-5 text-xs/5 [--badge-gutter:0.3125rem] [--badge-icon-size:0.75rem]',
+        md: 'min-h-5.5 text-sm/5 [--badge-gutter:0.375rem] [--badge-icon-size:1rem]',
+        lg: 'min-h-6 rounded-[calc(1.5*var(--spacing))] text-sm/5 [--badge-gutter:0.5rem] [--badge-icon-size:1rem]',
+      },
+      pill: {
+        false: '[--badge-inset:var(--badge-gutter)]',
+        true: 'rounded-full [--badge-inset:round(calc(var(--badge-gutter)*1.33),0.5px)]',
+      },
+      align: {
+        box: '',
+        text: '-ms-(--badge-inset)',
       },
     },
     defaultVariants: {
       variant: 'secondary',
+      size: 'sm',
+      pill: false,
+      align: 'box',
     },
   },
 )
@@ -25,13 +49,13 @@ const baseBadgeVariants = cva(
 export type BadgeVariantProps = VariantProps<typeof baseBadgeVariants>
 
 export function badgeVariants({
-  variant,
   className,
+  ...options
 }: BadgeVariantProps & { className?: string } = {}) {
-  return cn(baseBadgeVariants({ variant }), className)
+  return cn(baseBadgeVariants(options), className)
 }
 
-const dotVariants = cva('size-1.5 rounded-full', {
+const dotVariants = cva('size-1.5 shrink-0 rounded-full', {
   variants: {
     variant: {
       default: 'bg-primary-foreground',
@@ -39,6 +63,7 @@ const dotVariants = cva('size-1.5 rounded-full', {
       secondary: 'bg-muted-foreground',
       outline: 'bg-muted-foreground',
       success: 'bg-success',
+      warning: 'bg-warning',
       destructive: 'bg-destructive',
     },
   },
@@ -49,12 +74,18 @@ const dotVariants = cva('size-1.5 rounded-full', {
 
 export interface BadgeProps extends ComponentProps<'span'>, BadgeVariantProps {
   dot?: boolean
+  /** Replace the status dot with a spinner while keeping the label readable. */
+  loading?: boolean
 }
 
 export function Badge({
   className,
   variant = 'secondary',
+  size,
+  align,
+  pill,
   dot = false,
+  loading = false,
   children,
   ...props
 }: BadgeProps) {
@@ -62,11 +93,16 @@ export function Badge({
     <span
       data-slot="badge"
       data-variant={variant}
-      className={badgeVariants({ variant, className })}
+      className={badgeVariants({ variant, size, align, pill, className })}
       {...props}
+      aria-busy={loading || props['aria-busy']}
     >
-      {dot && <span aria-hidden="true" className={dotVariants({ variant })} />}
-      {children}
+      {loading ? (
+        <Spinner size={size === 'lg' ? 14 : 12} className="me-0.5" />
+      ) : dot ? (
+        <span aria-hidden="true" className={dotVariants({ variant })} />
+      ) : null}
+      {inlineLabel(children)}
     </span>
   )
 }

@@ -1,0 +1,57 @@
+/* The badge tint and the notice surface share a hue. Keep their optical
+   weights independent of the background used by interactive controls. */
+.neutral {
+  --status-edge: var(--border);
+  --status-text: var(--foreground);
+  --status-ink: var(--foreground);
+  --status-surface: var(--soft);
+}
+
+.info {
+  --status-text: var(--brand-text);
+  --status-edge: #0169cc;
+  --status-ink: light-dark(#004f99, #339cff);
+  --status-tint: rgb(2 133 255 / 13%);
+  --status-surface: light-dark(rgb(2 133 255 / 4%), var(--status-tint));
+}
+
+.warning {
+  --status-text: var(--warning);
+  --status-edge: #e25507;
+  --status-ink: light-dark(#923b0f, #fb6a22);
+  --status-tint: rgb(251 106 34 / 16%);
+  --status-surface: light-dark(rgb(251 106 34 / 7%), var(--status-tint));
+}
+
+.success {
+  --status-text: var(--success);
+  --status-edge: light-dark(#00a240, #008635);
+  --status-ink: light-dark(#008635, #04b84c);
+  --status-tint: rgb(4 184 76 / 15%);
+  --status-surface: light-dark(rgb(4 184 76 / 8%), var(--status-tint));
+}
+
+.danger {
+  --status-text: var(--destructive);
+  --status-edge: #e02e2a;
+  --status-ink: light-dark(#ba2623, #fa423e);
+  --status-tint: rgb(250 66 62 / 16%);
+  --status-surface: light-dark(rgb(250 66 62 / 8%), var(--status-tint));
+}
+
+.badge {
+  background-color: var(--status-tint);
+  color: var(--status-ink);
+}
+
+.outline {
+  /* Retain readable copy when a saturated edge has low contrast on dark surfaces. */
+  color: var(--status-text);
+  box-shadow: inset 0 0 0 1px var(--status-edge);
+}
+
+.soft {
+  background-color: var(--status-surface);
+  box-shadow: inset 0 0 0 1px var(--status-surface);
+  color: var(--status-ink);
+}

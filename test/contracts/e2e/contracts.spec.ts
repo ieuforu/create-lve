@@ -5,6 +5,16 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/panel', (route) => route.fulfill({ json: 'Panel data' }))
 })
 
+test('the not-found action navigates through the router without a reload', async ({ page }) => {
+  await page.goto('/missing-page')
+  const home = page.getByRole('link', { name: 'Back home' })
+  await expect(home).toHaveAttribute('href', '/')
+  await page.locator('html').evaluate((el) => el.setAttribute('data-route-test', 'ready'))
+  await home.press('Enter')
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('html')).toHaveAttribute('data-route-test', 'ready')
+})
+
 test('loader shares the cache and a failed panel recovers independently', async ({ page }) => {
   let titles = 0,
     panels = 0
@@ -37,12 +47,12 @@ test('dialog restores focus, disabled menu actions stay inert and popover fits a
   await expect(page.getByRole('menuitem', { name: 'First' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   const disabled = page.getByRole('menuitem', { name: 'Disabled' })
-  await expect(disabled).toBeFocused()
-  await expect(disabled).toBeDisabled()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('menu')).toBeVisible()
-  await page.keyboard.press('ArrowDown')
   await expect(page.getByRole('menuitem', { name: 'Last' })).toBeFocused()
+  await expect(disabled).toBeDisabled()
+  await disabled.press('Enter')
+  await expect(page.getByRole('menu')).toBeVisible()
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByRole('menuitem', { name: 'First' })).toBeFocused()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Details' }).click()
   const popup = page.locator('.contract-positioner [data-slot="popover-content"]')
@@ -100,6 +110,27 @@ test('a failed critical loader recovers in place without reloading the document'
   await expect(page.getByRole('heading', { name: 'Workspace' })).toBeVisible()
   expect(documents).toBe(1)
   expect(attempts).toBe(2)
+})
+
+test('viewport behavior matches CSS and a narrow toolbar keeps focus when it wraps', async ({
+  page,
+}) => {
+  await page.goto('/contracts')
+  const toolbar = page.getByRole('toolbar', { name: 'Arrange' })
+  const first = toolbar.getByRole('button', { name: 'Align left' })
+  for (const width of [575, 576, 320]) {
+    await page.setViewportSize({ width, height: 740 })
+    await expect(page.getByLabel('Wide phone')).toHaveText(width >= 576 ? 'wide' : 'base')
+    await expect(page.getByText('Wide layout')).toBeVisible({ visible: width >= 576 })
+    await expect(first).toHaveCSS('padding-inline-start', width < 384 ? '12px' : '16px')
+  }
+  await first.press('ArrowRight')
+  await expect(toolbar.getByRole('button', { name: 'Center' })).toBeFocused()
+  await page.evaluate('document.querySelector("[role=toolbar]").style.width = "160px"')
+  await page.keyboard.press('ArrowRight')
+  const last = toolbar.getByRole('button', { name: 'Distribute' })
+  await expect(last).toBeFocused()
+  expect((await last.boundingBox())!.y).toBeGreaterThan((await first.boundingBox())!.y)
 })
 
 test('RTL tabs move left to the next item and align the indicator', async ({ page }) => {

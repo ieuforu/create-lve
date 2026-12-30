@@ -177,11 +177,15 @@ Selectors must return primitives or existing references. Update state immutably;
 
 ### Mint design system
 
+- The document follows the system unless `setTheme` from `#/lib/theme` sets an
+  override. Use `ThemeScope` from `#/components/ui/theme-scope` for local light or
+  dark regions with portals. Forward `usePortalScope()` to new Mint portals so
+  both theme and density cross the DOM boundary.
 - Start with a neutral `bg-background` canvas, `bg-card` for content and
   `bg-muted` for grouped surfaces. Prefer alignment and whitespace to extra boxes.
   Use one hairline per edge. Reserve `shadow-overlay` for floating surfaces.
 - Use high-contrast ink for the primary action and active segmented tab. Use
-  blue `brand` for focus and selection, `brand-soft` with `brand-text` for pressed
+  blue `brand` for keyboard focus, `brand-soft` with `brand-text` for pressed
   chips, and `success` or `destructive` for outcomes. Pair status colors with
   text or an icon. Keep both schemes in the same semantic tokens.
 - Use the system sans stack, 14–16px body text, 16–18px semibold component
@@ -190,9 +194,14 @@ Selectors must return primitives or existing references. Update state immutably;
 - Compose text roles from `#/components/ui/typography` with `cn`. Keep heading
   levels, alignment and color in the consuming markup. Use the existing display
   treatment for the starter hero.
+- Build mobile-first. Use viewport variants for page layout, container queries
+  for reusable regions and pointer queries for touch. Mint adds `xs` and
+  `phone` below Tailwind's `sm`. Reserve `useBreakpoint` from `#/lib/useBreakpoint`
+  for behavior that depends on viewport width. It reads `--breakpoint-*` from
+  `src/styles.css`.
 - Wrap dense toolbars in `<Density value="compact">` from `#/components/ui/density`.
-  On fine pointers this reduces control minimum heights to 28/32/36px and
-  horizontal padding to 8/12/16px. Use `items-center` for mixed-size flex rows.
+  On fine pointers this reduces control minimum heights to 24/28/32px and
+  button padding to 9/12/12px. Use `items-center` for mixed-size flex rows.
   Nested `value="default"` restores normal sizing. Use the wrapper for portal
   inheritance. Global notifications follow the Toaster's scope.
 - Reuse Tailwind's type scale. For intermediate steps use
@@ -216,17 +225,19 @@ Selectors must return primitives or existing references. Update state immutably;
   `--layer-toast`. Pass collision options via `positionerProps`. Preserve the
   primitive's focus management and check Escape returns to the correct opener.
 - Share `src/components/ui/controlSizes.ts` across Button, Input and SelectTrigger.
-  At default density, in `sm`, `default`, `lg` order, minimum heights are 32/36/40px, horizontal
-  padding is 12/16/20px per side, vertical padding is 4/4/8px and gaps are
-  4/8/8px. Allow wrapped labels and larger text to expand controls.
+  At default density, `sm`, `default` and `lg` have minimum heights of 28/32/36px.
+  Pill buttons use 13/16/16px horizontal padding and a 4/6/6px icon gap. Select aligns
+  its label to the same inset. Input text starts at 10/12/12px including the border.
+  Horizontal segmented tabs include the track padding in their height.
+  Allow wrapped labels and larger text to expand controls.
 - Use `rounded-sm` through `rounded-2xl` for 4/8/12/16/20px corners. Use
   `rounded-full` for pills, circles, segmented tabs and primary actions.
-  Input fields and secondary footer actions use 12px corners.
+  Select triggers are pills. Inputs use 8px corners.
 - For [concentric corners](https://developer.apple.com/documentation/swiftui/edge/corner/style/concentric)
   on closely nested surfaces with equal insets, use
   `inner radius = max(0, outer radius − inset)`. Include layout borders in
   the inset. An inset ring adds no layout width. Menu and Select use
-  12px outside, 4px padding and 8px items. Independent controls keep their own radii.
+  12px outside, 6px padding and 6px items. Independent controls keep their own radii.
 - Use a standalone `Card` by default. To group content with metadata or an
   action below it, place a `Card` and a sibling `CardFrameFooter` inside
   `CardFrame` (20px outer radius, 8px inset, 12px inner radius).

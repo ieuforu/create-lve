@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '#/lib/utils'
 
-import { useDensity } from './density'
+import { usePortalScope } from './theme-scope'
 import { CloseIcon, closeButtonClass } from './CloseIcon'
 import { buttonVariants } from './button'
 import styles from './toast.module.css'
@@ -68,7 +68,7 @@ function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager()
 
   return (
-    <ToastPrimitive.Portal data-density={useDensity()}>
+    <ToastPrimitive.Portal {...usePortalScope()}>
       <ToastPrimitive.Viewport data-slot="toast-viewport" className={styles.viewport}>
         {toasts.map((item) => (
           <ToastPrimitive.Root
@@ -78,7 +78,7 @@ function ToastList() {
             swipeDirection={[direction === 'rtl' ? 'left' : 'right', 'down']}
             className={cn(
               styles.root,
-              'rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay',
+              'rounded-xl forced-colors:border bg-popover p-4 text-popover-foreground shadow-overlay',
             )}
           >
             <ToastPrimitive.Content className="flex items-start gap-3">
@@ -90,7 +90,9 @@ function ToastList() {
                   </ToastPrimitive.Title>
                 ) : null}
                 {item.description != null && item.description !== '' ? (
-                  <ToastPrimitive.Description className="text-(length:--text-compact) leading-relaxed text-muted-foreground">
+                  <ToastPrimitive.Description
+                    className={cn(typography.description, 'text-muted-foreground')}
+                  >
                     {item.description}
                   </ToastPrimitive.Description>
                 ) : null}

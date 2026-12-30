@@ -1,0 +1,76 @@
+.control {
+  --check-fill: var(--primary);
+  background-color: transparent;
+  border-color: light-dark(var(--mint-gray-200), var(--mint-gray-500));
+  color: var(--primary-foreground);
+
+  &:is([data-checked], [data-indeterminate]) {
+    background-color: var(--check-fill);
+    border-color: var(--check-fill);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:where(:not([data-disabled], [data-readonly])):hover {
+      --check-fill: var(--primary-hover);
+
+      &:where([data-unchecked]) {
+        border-color: light-dark(var(--mint-gray-300), var(--mint-gray-600));
+      }
+    }
+  }
+
+  &:where(:not([data-disabled], [data-readonly])):active {
+    --check-fill: var(--primary-active);
+
+    &:where([data-unchecked]) {
+      background-color: var(--soft-hover);
+    }
+  }
+
+  &:is([aria-invalid='true'], [data-invalid]) {
+    border-color: var(--destructive);
+  }
+
+  /* Only the marks move. Keep the hit area and focus outline stationary. */
+  & .check,
+  & .dash {
+    transform-origin: center;
+    transform: scale(0.55);
+    opacity: 0;
+  }
+
+  &[data-checked] .check,
+  &[data-indeterminate] .dash {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color var(--default-transition-duration),
+      border-color var(--default-transition-duration);
+
+    & .check,
+    & .dash {
+      transition:
+        opacity var(--duration-quick),
+        transform var(--duration-indicator) var(--ease-emphasized);
+    }
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    border-color: ButtonText;
+
+    &:is([data-checked], [data-indeterminate]) {
+      color: HighlightText;
+      background-color: Highlight;
+      border-color: Highlight;
+    }
+
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

@@ -1,0 +1,64 @@
+/* Reflect Base UI Field state without intercepting its render prop, ref or events. */
+.group {
+  cursor: text;
+
+  &:has(> input:focus) {
+    border-color: var(--input-focus);
+  }
+
+  &:has(> input:is(:disabled, [data-disabled])) {
+    background: color-mix(in srgb, var(--muted) 70%, transparent);
+    color: var(--muted-foreground);
+    border-color: var(--input);
+    cursor: not-allowed;
+
+    & > [data-slot='input-clear'] {
+      visibility: hidden;
+    }
+  }
+
+  &:has(> input:is([aria-invalid='true'], [data-invalid])) {
+    border-color: var(--input-invalid);
+  }
+
+  &:has(> input:focus-visible:is([aria-invalid='true'], [data-invalid])) {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--destructive) 18%, transparent);
+  }
+
+  @media (forced-colors: active) {
+    &:has(> input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 1px;
+    }
+  }
+}
+
+.adornment {
+  display: inline-flex;
+  align-items: center;
+  max-width: 35%;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+
+  /* Truncate plain units without clipping interactive controls or their focus rings. */
+  &:not(:has(*)) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:first-child {
+    margin-inline-start: var(--adornment-offset, -2px);
+  }
+
+  &:last-child {
+    margin-inline-end: var(--adornment-offset, -2px);
+  }
+}
+
+/* Match the single-line field and add one line box for each extra row. */
+.textarea {
+  --row-inset: max(2px, var(--field-height) - 1lh);
+  padding-block: calc(var(--row-inset) / 2 - 1px);
+}

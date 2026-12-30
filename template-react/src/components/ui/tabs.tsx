@@ -10,7 +10,7 @@ export function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
       data-slot="tabs"
       className={mergeClassName(
         className,
-        'flex flex-col gap-3 data-[orientation=vertical]:flex-row',
+        'flex min-w-0 flex-col gap-3 data-[orientation=vertical]:flex-row',
       )}
       {...props}
     />
@@ -23,13 +23,13 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         segmented:
-          'w-fit rounded-full data-[orientation=vertical]:rounded-2xl bg-card p-1 shadow-card inset-ring inset-ring-border',
+          'w-fit gap-0.5 rounded-full bg-(--segment-track) p-0.5 data-[orientation=vertical]:rounded-2xl',
         underline:
           'w-full gap-4 border-b border-border data-[orientation=vertical]:w-fit data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e',
       },
       size: {
-        sm: '',
-        default: '',
+        sm: '[--tab-size:var(--control-sm)]',
+        default: '[--tab-size:var(--control-md)]',
       },
     },
     defaultVariants: {
@@ -67,16 +67,18 @@ export function TabsList({
   )
 }
 
-export function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+export function TabsTrigger({ className, children, ...props }: TabsPrimitive.Tab.Props) {
   const baseClass =
-    'relative z-1 inline-flex min-h-(--control-md) shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-1 text-sm font-medium text-muted-foreground transition-colors select-none motion-reduce:transition-none group-data-[size=sm]/tabs-list:min-h-(--control-sm) group-data-[size=sm]/tabs-list:px-3 group-data-[size=sm]/tabs-list:text-(length:--text-compact) group-data-[variant=underline]/tabs-list:rounded-none group-data-[variant=underline]/tabs-list:px-0 group-data-[variant=underline]/tabs-list:focus-visible:-outline-offset-2 group-data-[variant=underline]/tabs-list:pb-3 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-data-[variant=segmented]/tabs-list:data-active:text-primary-foreground group-data-[variant=underline]/tabs-list:data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)'
+    'relative z-1 inline-flex min-h-(--tab-size) shrink-0 cursor-pointer items-center justify-center rounded-full px-4 py-1 text-sm font-medium text-muted-foreground transition-colors select-none motion-reduce:transition-none group-data-[size=sm]/tabs-list:px-3 group-data-[size=sm]/tabs-list:text-(length:--text-compact)/4.5 group-data-[variant=underline]/tabs-list:rounded-none group-data-[variant=underline]/tabs-list:px-0 group-data-[variant=underline]/tabs-list:focus-visible:-outline-offset-2 group-data-[variant=underline]/tabs-list:pb-3 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-data-[variant=segmented]/tabs-list:font-semibold group-data-[variant=segmented]/tabs-list:tracking-normal group-data-[variant=segmented]/tabs-list:focus-visible:outline-offset-0 data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)'
 
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={mergeClassName(className, baseClass)}
       {...props}
-    />
+    >
+      <span className="col-start-2 inline-flex items-center justify-center gap-2">{children}</span>
+    </TabsPrimitive.Tab>
   )
 }
 

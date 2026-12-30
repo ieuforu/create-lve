@@ -1,5 +1,6 @@
 import { buttonVariants } from './button'
 import { iconButtonSizes } from './controlSizes'
+import { Icon } from './icon'
 
 // Keep Base UI's own Close element, focus handling and keyboard semantics.
 export const closeButtonClass = buttonVariants({
@@ -8,9 +9,5 @@ export const closeButtonClass = buttonVariants({
 })
 
 export function CloseIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" className="size-(--icon-size)" aria-hidden="true">
-      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  )
+  return <Icon name="close" size={16} className="size-(--icon-size)" />
 }

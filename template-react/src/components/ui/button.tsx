@@ -1,28 +1,34 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
+import type { ComponentProps, MouseEvent } from 'react'
 
 import { cn } from '#/lib/utils'
 
-import { controlSizes, iconButtonSizes } from './controlSizes'
+import styles from './button.module.css'
+import { buttonSizes, iconButtonSizes } from './controlSizes'
+import { Spinner } from './spinner'
+import { inlineLabel } from './inlineLabel'
+import { isExternalHref, newTabRel } from './linkTarget'
 import { mergeClassName } from './mergeClassName'
 
 const baseButtonVariants = cva(
-  'inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center border border-transparent leading-snug font-medium tracking-[-0.015em] wrap-anywhere transition-[color,background-color,border-color,box-shadow,scale] motion-reduce:transition-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:not-disabled:not-data-disabled:active:scale-[0.98] disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled)',
+  [
+    styles.button,
+    'relative inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center gap-1.5 px-(--button-gutter) text-center font-medium tracking-normal wrap-anywhere select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled) forced-colors:border',
+  ],
   {
     variants: {
       variant: {
-        default:
-          'rounded-full bg-primary text-primary-foreground shadow-primary not-data-disabled:hover:bg-primary-hover',
-        secondary:
-          'rounded-lg bg-secondary text-secondary-foreground not-data-disabled:hover:bg-accent',
-        outline:
-          'rounded-full border-border bg-card text-foreground shadow-control not-data-disabled:hover:bg-accent aria-pressed:border-brand/20 aria-pressed:bg-brand-soft aria-pressed:text-brand-text aria-pressed:shadow-none aria-pressed:not-data-disabled:hover:bg-brand-soft',
-        ghost:
-          'rounded-full text-muted-foreground not-data-disabled:hover:bg-accent not-data-disabled:hover:text-foreground',
-        destructive:
-          'rounded-full bg-destructive text-destructive-foreground shadow-control not-data-disabled:hover:bg-destructive/90',
+        default: [styles.solid, 'rounded-full text-primary-foreground'],
+        secondary: [styles.soft, 'rounded-full text-foreground'],
+        outline: [styles.outline, 'rounded-full text-foreground aria-pressed:text-brand-text'],
+        ghost: [
+          styles.ghost,
+          'rounded-full text-muted-foreground not-data-disabled:hover:text-foreground aria-expanded:text-foreground',
+        ],
+        destructive: [styles.destructive, 'rounded-full text-destructive-foreground'],
       },
-      size: controlSizes,
+      size: buttonSizes,
     },
     defaultVariants: {
       variant: 'default',
@@ -33,64 +39,155 @@ const baseButtonVariants = cva(
 
 export type ButtonVariantProps = VariantProps<typeof baseButtonVariants>
 
+interface ButtonAppearance extends ButtonVariantProps {
+  /** Override the variant’s default shape. */
+  pill?: boolean
+  block?: boolean
+  /** Hang the gutter outside a text column. Full-width actions keep both edges inside. */
+  opticallyAlign?: 'start' | 'end'
+}
+
 export function buttonVariants({
   variant,
   size,
+  pill,
+  block,
+  opticallyAlign,
   className,
-}: ButtonVariantProps & { className?: string } = {}) {
-  return cn(baseButtonVariants({ variant, size }), className)
+}: ButtonAppearance & { className?: string } = {}) {
+  return cn(
+    baseButtonVariants({ variant, size }),
+    pill === true && 'rounded-full',
+    pill === false &&
+      (size === 'sm'
+        ? 'rounded-md [--button-gutter:calc(2.5*var(--spacing))]'
+        : 'rounded-md [--button-gutter:calc(3*var(--spacing))]'),
+    block && 'w-full',
+    !block && opticallyAlign === 'start' && '-ms-(--button-gutter)',
+    !block && opticallyAlign === 'end' && '-me-(--button-gutter)',
+    className,
+  )
 }
 
-export interface ButtonProps extends ButtonPrimitive.Props, ButtonVariantProps {
+export interface ButtonProps extends ButtonPrimitive.Props, ButtonAppearance {
   /** Keeps the accessible name and layout stable while an action is pending. */
   loading?: boolean
+}
+
+// Apps SDK UI's press curve keeps the travel small on wide buttons.
+function pressScale(width: number) {
+  if (width <= 80) return 0.96
+  if (width <= 150) return 0.97
+  if (width <= 220) return 0.98
+  return width > 600 ? 0.995 : 0.985
+}
+
+function preparePress(target: HTMLElement) {
+  target.style.setProperty('--button-press-scale', String(pressScale(target.offsetWidth)))
 }
 
 export function Button({
   className,
   variant = 'default',
   size = 'default',
+  pill,
+  block,
+  opticallyAlign,
   loading,
   disabled,
   focusableWhenDisabled,
+  onPointerEnter,
   children,
   ...props
 }: ButtonProps) {
+  const label = inlineLabel(children)
   return (
     <ButtonPrimitive
       data-slot="button"
       {...props}
+      onPointerEnter={(event) => {
+        preparePress(event.currentTarget)
+        onPointerEnter?.(event)
+      }}
       disabled={loading || disabled}
       focusableWhenDisabled={focusableWhenDisabled ?? (loading && !disabled)}
+      data-loading={loading || undefined}
       aria-busy={loading || props['aria-busy']}
       className={mergeClassName(
         className,
-        baseButtonVariants({ variant, size }),
-        loading && 'relative',
+        buttonVariants({ variant, size, pill, block, opticallyAlign }),
       )}
     >
       {loading === undefined ? (
-        children
+        label
       ) : (
         <>
           <span
             className={cn(
               'inline-flex min-w-0 items-center justify-center gap-[inherit]',
-              loading && 'opacity-0',
+              styles.label,
             )}
           >
-            {children}
+            {label}
           </span>
-          {loading && (
-            <span
-              aria-hidden="true"
-              data-slot="spinner"
-              className="absolute size-(--icon-size) rounded-full border-2 border-current border-e-transparent motion-safe:animate-spin"
-            />
-          )}
+          <Spinner className={styles.loader} />
         </>
       )}
     </ButtonPrimitive>
+  )
+}
+
+export interface ButtonLinkProps extends ComponentProps<'a'>, ButtonAppearance {
+  href: string
+  /** Absolute HTTP(S) URLs open a new tab unless overridden. An explicit target takes precedence. */
+  external?: boolean
+  disabled?: boolean
+}
+
+function cancelActivation(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+export function ButtonLink({
+  href,
+  external = isExternalHref(href),
+  target = external ? '_blank' : undefined,
+  rel,
+  disabled,
+  className,
+  variant,
+  size,
+  pill,
+  block,
+  opticallyAlign,
+  onPointerEnter,
+  children,
+  ...props
+}: ButtonLinkProps) {
+  return (
+    <a
+      data-slot="button-link"
+      {...props}
+      href={disabled ? undefined : href}
+      target={disabled ? undefined : target}
+      rel={disabled ? undefined : target?.toLowerCase() === '_blank' ? newTabRel(rel) : rel}
+      data-disabled={disabled ? '' : undefined}
+      {...(disabled && {
+        role: 'link',
+        'aria-disabled': true,
+        tabIndex: undefined,
+        onClickCapture: cancelActivation,
+        onAuxClickCapture: cancelActivation,
+      })}
+      onPointerEnter={(event) => {
+        if (!disabled) preparePress(event.currentTarget)
+        onPointerEnter?.(event)
+      }}
+      className={buttonVariants({ variant, size, pill, block, opticallyAlign, className })}
+    >
+      {inlineLabel(children)}
+    </a>
   )
 }
 
@@ -112,7 +209,7 @@ export function IconButton({
       className={mergeClassName(
         className,
         iconButtonSizes[size ?? 'default'],
-        '[&_svg]:size-(--icon-size)',
+        '[--button-icon-size:var(--icon-size)]',
       )}
       {...props}
     />

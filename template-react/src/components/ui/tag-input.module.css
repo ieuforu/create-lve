@@ -1,0 +1,51 @@
+/* Include the 1px border inside the spacing on each side of the editor. */
+.editor {
+  --tag-height: 1.5rem;
+  --tag-gap: 0.5rem;
+  min-height: calc(var(--tag-rows) * (var(--tag-height) + var(--tag-gap)) + var(--tag-gap));
+  padding: calc(var(--tag-gap) - 1px);
+  gap: var(--tag-gap);
+  font-size: 1rem;
+  line-height: 1.25rem;
+
+  &:not(:has([data-tag])) {
+    padding-inline: calc(0.75rem - 1px);
+  }
+
+  &[data-size='md'],
+  &[data-size='lg'] {
+    --tag-gap: 0.375rem;
+    font-size: 0.875rem;
+  }
+
+  &[data-size='md'] {
+    --tag-height: 1.25rem;
+  }
+  &[data-size='2xl'] {
+    --tag-height: 1.75rem;
+  }
+  &[data-size='3xl'] {
+    --tag-height: 2rem;
+  }
+}
+
+.tag {
+  --tag-highlight: light-dark(var(--mint-gray-150), var(--mint-gray-550));
+  background-color: light-dark(var(--mint-gray-100), var(--mint-gray-600));
+
+  &[data-invalid] {
+    color: var(--destructive);
+    background-color: var(--destructive-soft);
+    --tag-highlight: color-mix(in srgb, var(--destructive) 10%, var(--destructive-soft));
+  }
+
+  &:has(:focus) {
+    background-color: var(--tag-highlight);
+  }
+
+  @media (hover: hover) {
+    &:hover:has(:enabled) {
+      background-color: var(--tag-highlight);
+    }
+  }
+}

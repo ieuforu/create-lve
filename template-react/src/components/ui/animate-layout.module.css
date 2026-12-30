@@ -1,0 +1,27 @@
+.panel {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  &[inert] {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      grid-template-rows var(--duration-indicator) var(--ease-emphasized),
+      visibility var(--duration-indicator);
+  }
+}
+
+.content {
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  /* Let keyboard focus outlines extend beyond the first and last row. */
+  overflow-clip-margin: 4px;
+}
+
+.panel[inert] .content {
+  overflow-clip-margin: 0;
+}

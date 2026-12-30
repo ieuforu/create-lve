@@ -1,34 +1,45 @@
 @import 'tailwindcss';
 
+/* Keep all viewport thresholds available to useBreakpoint in production. */
+@theme static {
+  --breakpoint-xs: 23.75rem;
+  --breakpoint-phone: 36rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+
+/* Stop dark utilities at the next theme boundary, even inside a dark page. */
 @custom-variant dark {
-  &:where(
-    :root:has(> head > meta[name='color-scheme'][content='dark']),
-    :root:has(> head > meta[name='color-scheme'][content='dark']) *
-  ) {
+  @scope ([data-theme='dark']) to ([data-theme]) {
     @slot;
   }
-
   @media (prefers-color-scheme: dark) {
-    &:where(
-      :root:not(:has(> head > meta[name='color-scheme'][content='light'])),
-      :root:not(:has(> head > meta[name='color-scheme'][content='light'])) *
-    ) {
+    @scope (:root:not([data-theme])) to ([data-theme]) {
       @slot;
     }
   }
 }
 
-:root {
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:where([data-theme]) {
+  color: var(--foreground);
+}
+
+:where(:root) {
   color-scheme: light dark;
+}
 
-  &:has(> head > meta[name='color-scheme'][content='dark']) {
-    color-scheme: dark;
-  }
-
-  &:has(> head > meta[name='color-scheme'][content='light']) {
-    color-scheme: light;
-  }
-
+:root {
   /* Intermediate steps between Tailwind's xs, sm and base sizes. */
   --text-compact: 0.8125rem;
   --text-body: 0.9375rem;
@@ -43,72 +54,143 @@
   --duration-quick: 140ms;
   --duration-dialog: 160ms;
   --duration-indicator: 180ms;
+  --duration-progress: 300ms;
+  --duration-loading-delay: 100ms;
   --duration-toast-fade: 220ms;
   --duration-toast-slide: 260ms;
   --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Mint surfaces and ink */
+  /* Apps SDK UI 0.2.2, mapped to Mint roles. See THIRD_PARTY_NOTICES.md. */
   --radius: 0.5rem;
-  --background: light-dark(#fafafa, #111112);
-  --card: light-dark(#fff, #242426);
-  --popover: var(--card);
-  --muted: light-dark(#f1f1f2, #1c1c1e);
-  --secondary: light-dark(#e7e7e8, #313135);
-  --accent: light-dark(#eeeef0, #38383d);
-  --foreground: light-dark(#19191b, #f4f4f5);
+
+  /* Fixed grays run from paper to ink. Alpha steps follow the local color scheme. */
+  --mint-gray-0: #fff;
+  --mint-gray-50: #f9f9f9;
+  --mint-gray-75: #f3f3f3;
+  --mint-gray-100: #ededed;
+  --mint-gray-150: #dfdfdf;
+  --mint-gray-200: #cdcdcd;
+  --mint-gray-300: #afafaf;
+  --mint-gray-500: #5d5d5d;
+  --mint-gray-550: #4f4f4f;
+  --mint-gray-600: #414141;
+  --mint-gray-700: #303030;
+  --mint-gray-800: #212121;
+  --mint-gray-900: #181818;
+  --mint-gray-925: #161616;
+  --mint-gray-1000: #0d0d0d;
+
+  --mint-ink: light-dark(var(--mint-gray-1000), var(--mint-gray-0));
+  --mint-alpha-02: color-mix(in srgb, var(--mint-ink) 2%, transparent);
+  --mint-alpha-04: color-mix(in srgb, var(--mint-ink) 4%, transparent);
+  --mint-alpha-06: color-mix(in srgb, var(--mint-ink) 6%, transparent);
+  --mint-alpha-08: color-mix(in srgb, var(--mint-ink) 8%, transparent);
+  --mint-alpha-10: color-mix(in srgb, var(--mint-ink) 10%, transparent);
+  --mint-alpha-12: color-mix(in srgb, var(--mint-ink) 12%, transparent);
+  --mint-alpha-16: color-mix(in srgb, var(--mint-ink) 16%, transparent);
+  --mint-alpha-20: color-mix(in srgb, var(--mint-ink) 20%, transparent);
+  --mint-alpha-25: color-mix(in srgb, var(--mint-ink) 25%, transparent);
+  --mint-alpha-30: color-mix(in srgb, var(--mint-ink) 30%, transparent);
+  --mint-alpha-50: color-mix(in srgb, var(--mint-ink) 50%, transparent);
+
+  --background: light-dark(var(--mint-gray-50), var(--mint-gray-900));
+  --card: light-dark(var(--mint-gray-0), var(--mint-gray-800));
+  --popover: light-dark(var(--mint-gray-0), var(--mint-gray-700));
+  --muted: light-dark(var(--mint-gray-75), var(--mint-gray-925));
+  --secondary: light-dark(var(--mint-gray-100), var(--mint-gray-700));
+  --accent: light-dark(var(--mint-alpha-08), var(--mint-alpha-10));
+  --foreground: var(--mint-ink);
+  --accent-foreground: var(--foreground);
+
+  --segment-track: light-dark(var(--mint-gray-100), var(--mint-gray-1000));
+  --segment-thumb: light-dark(var(--mint-gray-0), var(--mint-gray-700));
+  --switch-track: light-dark(var(--mint-gray-150), var(--mint-gray-600));
+  --switch-hover: light-dark(var(--mint-gray-200), var(--mint-gray-550));
+  --switch-checked: light-dark(var(--mint-gray-900), #0285ff);
+  --duration-switch: 250ms;
+  --ease-switch: cubic-bezier(0.65, 0, 0.35, 1);
+
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --secondary-foreground: var(--foreground);
-  --accent-foreground: var(--foreground);
-  --muted-foreground: light-dark(#69696e, #acacb0);
-  --border: light-dark(#00000012, #ffffff17);
-  --input: light-dark(#00000024, #ffffff2b);
+  --muted-foreground: light-dark(var(--mint-gray-500), var(--mint-gray-300));
+  --border: light-dark(var(--mint-alpha-10), var(--mint-alpha-12));
+  --input: light-dark(var(--mint-alpha-16), var(--mint-alpha-25));
+  --input-hover: light-dark(var(--mint-alpha-25), var(--mint-alpha-30));
+  --input-focus: var(--mint-alpha-50);
+  --input-invalid: light-dark(#e02e2a, #ba2623);
+  --choice-edge: var(--input);
 
-  /* Ink actions, blue selection and keyboard focus */
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --primary-hover: light-dark(#303034, #e6e6e8);
-  --brand: light-dark(#087bb9, #55befe);
-  --brand-foreground: light-dark(#fff, #0b1b25);
+  --outline-hover: light-dark(var(--mint-alpha-02), var(--mint-alpha-04));
+  --outline-active: light-dark(var(--mint-alpha-04), var(--mint-alpha-06));
+  --primary: light-dark(var(--mint-gray-900), var(--mint-gray-75));
+  --primary-foreground: light-dark(var(--mint-gray-0), var(--mint-gray-1000));
+  --primary-hover: light-dark(var(--mint-gray-700), var(--mint-gray-100));
+  --primary-active: light-dark(var(--mint-gray-600), #dcdcdc);
+  --soft: light-dark(var(--mint-alpha-08), var(--mint-alpha-12));
+  --soft-hover: light-dark(var(--mint-alpha-12), var(--mint-alpha-16));
+  --soft-active: light-dark(var(--mint-alpha-16), var(--mint-alpha-20));
+  --brand: light-dark(#0169cc, #0285ff);
+  --brand-foreground: light-dark(var(--mint-gray-0), #0b1b25);
   --brand-soft: light-dark(#e1f2fd, #11334b);
+  --brand-soft-hover: color-mix(in srgb, var(--brand-soft), var(--brand) 5%);
+  --brand-soft-active: color-mix(in srgb, var(--brand-soft), var(--brand) 10%);
   --brand-text: light-dark(#00699e, #61c8ff);
   --ring: var(--brand);
 
   --destructive: light-dark(#bd3030, #ff8282);
   --destructive-foreground: light-dark(#fff, #240808);
   --destructive-soft: light-dark(#fff2f2, #422627);
+  --warning: light-dark(#945000, #ffbe6e);
+  --warning-soft: light-dark(#fff4e3, #422f1e);
+  /* An arc is drawn on its own track. Keep text contrast independent. */
+  --progress-arc: #00a240;
+  --progress-track: light-dark(#deede9, rgb(4 184 76 / 15%));
   --success: light-dark(#107548, #54d298);
   --success-foreground: light-dark(#fff, #041d14);
   --success-soft: light-dark(#e8f7ee, #17382b);
 
   /* Only floating surfaces cast a broad shadow. */
-  --elevation-control: 0 1px 2px #00000008, 0 2px 8px #00000004;
-  --elevation-primary: inset 0 1px 0 #ffffff1c, 0 1px 2px #0000000d;
-  --elevation-input: inset 0 1px 2px light-dark(#00000004, #00000014);
-  --elevation-card: 0 1px 2px light-dark(#00000003, #00000024);
+  --elevation-control: 0 1px 2px -1px light-dark(#00000014, #0003);
+  --elevation-primary: 0 0 transparent;
+  --elevation-input: 0 0 transparent;
+  --elevation-card: var(--elevation-control);
+  --overlay-edge: 1px;
+  --overlay-line: light-dark(rgb(0 0 0 / 8%), var(--mint-alpha-10));
+  --overlay-shadow: light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 20%));
   --elevation-overlay:
-    0 1px 2px light-dark(#00000008, #00000033), 0 4px 12px light-dark(#00000006, #00000026),
-    0 12px 32px -12px light-dark(#0000001a, #00000066);
+    0 10px 15px -3px var(--overlay-shadow), 0 4px 6px -4px var(--overlay-shadow),
+    0 0 0 var(--overlay-edge) var(--overlay-line);
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --overlay-edge: 0.5px;
+    --overlay-line: light-dark(rgb(0 0 0 / 10%), var(--mint-alpha-12));
+  }
 }
 
 :root,
 [data-density='default'] {
-  --control-sm: calc(8 * var(--spacing));
-  --control-md: calc(9 * var(--spacing));
-  --control-lg: calc(10 * var(--spacing));
+  /* Match the Apps SDK UI sm/md/lg scale without fixing the height of wrapped labels. */
+  --control-sm: calc(7 * var(--spacing));
+  --control-md: calc(8 * var(--spacing));
+  --control-lg: calc(9 * var(--spacing));
   --control-padding: calc(4 * var(--spacing));
-  --control-padding-y-sm: var(--spacing);
-  --control-padding-y-lg: calc(2 * var(--spacing));
+  --control-padding-y-sm: calc(0.5 * var(--spacing));
+  --control-padding-y: var(--spacing);
+  --control-padding-y-lg: calc(1.5 * var(--spacing));
 }
 
 /* Compact regions never reduce touch targets on coarse pointers. */
 @media (pointer: fine) {
   [data-density='compact'] {
-    --control-sm: calc(7 * var(--spacing));
-    --control-md: calc(8 * var(--spacing));
-    --control-lg: calc(9 * var(--spacing));
+    --control-sm: calc(6 * var(--spacing));
+    --control-md: calc(7 * var(--spacing));
+    --control-lg: calc(8 * var(--spacing));
     --control-padding: calc(3 * var(--spacing));
-    --control-padding-y-sm: calc(0.5 * var(--spacing));
+    --control-padding-y-sm: 0px;
+    --control-padding-y: calc(0.5 * var(--spacing));
     --control-padding-y-lg: var(--spacing);
   }
 }
@@ -153,10 +235,17 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-hover: var(--input-hover);
+  --color-input-focus: var(--input-focus);
+  --color-input-invalid: var(--input-invalid);
+  --color-soft: var(--soft);
+  --color-choice-edge: var(--choice-edge);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
@@ -176,7 +265,6 @@
     margin: 0;
     min-inline-size: 320px;
     line-height: 1.5;
-    letter-spacing: -0.015em;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }

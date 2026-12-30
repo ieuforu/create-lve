@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   applySchemeMeta,
   getStoredScheme,
+  getDocumentTheme,
+  setTheme,
   subscribeColorSchemeSync,
   toggleColorScheme,
 } from '#/lib/theme'
@@ -16,6 +18,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  document.documentElement.removeAttribute('data-theme')
   document.head.innerHTML = ''
   localStorage.clear()
   window.matchMedia = originalMatchMedia
@@ -32,6 +35,20 @@ describe('theme utilities', () => {
     expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
       'light dark',
     )
+  })
+
+  it('keeps an explicit selection even when the system initially matches', () => {
+    let dark = true
+    window.matchMedia = vi.fn(() => ({ matches: dark }) as MediaQueryList)
+    setTheme('dark')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(getStoredScheme()).toBe('dark')
+    dark = false
+    expect(getDocumentTheme()).toBe('dark')
+    setTheme('system')
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(getStoredScheme()).toBeNull()
+    expect(getDocumentTheme()).toBe('light')
   })
 
   it('toggles color scheme against system preference and clears storage when matching system', () => {

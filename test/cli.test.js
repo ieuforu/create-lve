@@ -68,6 +68,10 @@ test('creates the React template without installing dependencies', (t) => {
   assert.equal(existsSync(path.join(target, 'test-results')), false)
   assert.equal(existsSync(path.join(target, 'src/routeTree.gen.ts')), false)
 
+  assert.match(
+    readFileSync(path.join(target, 'THIRD_PARTY_NOTICES.md'), 'utf8'),
+    /Copyright 2025 OpenAI/,
+  )
   const pkg = JSON.parse(readFileSync(path.join(target, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'react-starter')
   assert.equal(pkg.packageManager, expectedPackageManager)
@@ -173,9 +177,22 @@ test('the npm package contains required files without generated artifacts', () =
   for (const file of [
     '_gitignore',
     'oxlint-ds-plugin.mjs',
+    'THIRD_PARTY_NOTICES.md',
+    'src/components/ui/animate-layout.module.css',
+    'src/components/ui/animate-layout.tsx',
+    'src/components/ui/button.module.css',
+    'src/components/ui/circular-progress.tsx',
+    'src/components/ui/copy-tooltip.tsx',
+    'src/components/ui/date-range-picker.tsx',
+    'src/components/ui/loading-dots.module.css',
+    'src/components/ui/loading-dots.tsx',
     'src/components/ui/toast.tsx',
     'src/features/home/HomePage.tsx',
     'src/lib/theme.ts',
+    'src/lib/useDocumentTheme.ts',
+    'src/lib/useBreakpoint.ts',
+    'src/components/ui/toolbar.tsx',
+    'src/components/ui/theme-scope.tsx',
   ]) {
     assert.equal(paths.has(`template-react/${file}`), true, file)
   }
@@ -184,6 +201,9 @@ test('the npm package contains required files without generated artifacts', () =
   assert.equal(paths.has('template-react/components.json'), false)
   assert.equal(paths.has('template-react/src/styles/shadcn.css'), false)
   assert.equal(paths.has('template-react/src/routeTree.gen.ts'), false)
+  for (const file of paths) {
+    assert.doesNotMatch(file, /^(?:preview|test)\//)
+  }
   assert.equal(
     [...paths].some((file) => path.posix.basename(file) === 'pnpm-lock.yaml'),
     false,
