@@ -1,3 +1,38 @@
+/* Let the two outer tracks yield to the label before the list scrolls.
+   The list keeps its intrinsic width even inside a shrink-to-fit parent. */
+.list[data-size='default'] {
+  --tab-gutter: calc(2 * var(--spacing));
+}
+
+.list[data-size='sm'] {
+  --tab-gutter: var(--spacing);
+}
+
+.list[data-orientation='horizontal'][data-variant='segmented'] > [role='tab'] {
+  display: inline-grid;
+  grid-template-columns: minmax(0, var(--tab-gutter)) max-content minmax(0, var(--tab-gutter));
+  flex-shrink: 1;
+  padding-inline: calc(2 * var(--spacing));
+  min-block-size: calc(var(--tab-size) - var(--spacing));
+  padding-block: calc(var(--spacing) / 2);
+}
+
+@media (pointer: coarse) {
+  .list > [role='tab'] {
+    --tab-size: calc(11 * var(--spacing));
+    min-inline-size: var(--tab-size);
+  }
+
+  .list[data-orientation='horizontal'][data-variant='segmented'] > [role='tab'] {
+    min-block-size: var(--tab-size);
+    min-inline-size: min-content;
+
+    & > span {
+      min-inline-size: calc(var(--tab-size) - 4 * var(--spacing));
+    }
+  }
+}
+
 .indicator {
   position: absolute;
   z-index: 0;
@@ -11,10 +46,10 @@
 }
 
 .indicator[data-variant='segmented'] {
-  inset-block: var(--spacing);
+  inset-block: calc(var(--spacing) / 2);
   border-radius: 9999px;
-  background-color: var(--primary);
-  box-shadow: var(--elevation-primary);
+  background-color: var(--segment-thumb);
+  box-shadow: 0 1px 4px -1px rgb(0 0 0 / 20%);
 }
 
 .indicator[data-variant='underline'] {
@@ -44,7 +79,7 @@
 }
 
 .indicator[data-orientation='vertical'][data-variant='segmented'] {
-  inset-inline: var(--spacing);
+  inset-inline: calc(var(--spacing) / 2);
 }
 
 .indicator[data-orientation='vertical'][data-variant='underline'] {
