@@ -6,6 +6,7 @@ import { cn } from '#/lib/utils'
 
 import styles from './button.module.css'
 import { buttonSizes, iconButtonSizes } from './controlSizes'
+import { isExternalHref, newTabRel } from './linkTarget'
 import { mergeClassName } from './mergeClassName'
 
 const baseButtonVariants = cva(
@@ -17,7 +18,7 @@ const baseButtonVariants = cva(
     variants: {
       variant: {
         default: [styles.solid, 'rounded-full text-primary-foreground'],
-        secondary: [styles.soft, 'rounded-lg text-foreground'],
+        secondary: [styles.soft, 'rounded-full text-foreground'],
         outline: [styles.outline, 'rounded-full text-foreground aria-pressed:text-brand-text'],
         ghost: [
           styles.ghost,
@@ -55,7 +56,10 @@ export function buttonVariants({
   return cn(
     baseButtonVariants({ variant, size }),
     pill === true && 'rounded-full',
-    pill === false && 'rounded-lg',
+    pill === false &&
+      (size === 'sm'
+        ? 'rounded-md [--button-gutter:calc(2.5*var(--spacing))]'
+        : 'rounded-md [--button-gutter:calc(3*var(--spacing))]'),
     block && 'w-full',
     !block && opticallyAlign === 'start' && '-ms-(--button-gutter)',
     !block && opticallyAlign === 'end' && '-me-(--button-gutter)',
@@ -155,16 +159,9 @@ export function Button({
 
 export interface ButtonLinkProps extends ComponentProps<'a'>, ButtonAppearance {
   href: string
-  /** Default to a new tab. An explicit target takes precedence. */
+  /** Absolute HTTP(S) URLs open a new tab unless overridden. An explicit target takes precedence. */
   external?: boolean
   disabled?: boolean
-}
-
-function newTabRel(rel = '') {
-  const tokens = rel
-    .split(/\s+/)
-    .filter((token) => token && !/^(opener|noopener|noreferrer)$/i.test(token))
-  return [...tokens, 'noopener', 'noreferrer'].join(' ')
 }
 
 function cancelActivation(event: MouseEvent<HTMLAnchorElement>) {
@@ -174,7 +171,7 @@ function cancelActivation(event: MouseEvent<HTMLAnchorElement>) {
 
 export function ButtonLink({
   href,
-  external,
+  external = isExternalHref(href),
   target = external ? '_blank' : undefined,
   rel,
   disabled,

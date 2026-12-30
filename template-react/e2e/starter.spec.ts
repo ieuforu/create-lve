@@ -47,8 +47,8 @@ test('an unknown route renders the feature-owned not-found page', async ({ page 
   await expect(frame.locator('[data-slot="card"]')).toHaveCSS('border-radius', '12px')
 
   const backHome = page.getByRole('link', { name: /Back home/ })
-  await expect(backHome).toHaveCSS('min-height', '40px')
-  await expect(backHome).toHaveCSS('padding-left', '20px')
+  await expect(backHome).toHaveCSS('min-height', '36px')
+  await expect(backHome).toHaveCSS('padding-left', '16px')
   const pill = await page.evaluate(`(() => {
     const link = document.querySelector('main a')
     return parseFloat(getComputedStyle(link).borderTopLeftRadius) >= link.offsetHeight / 2

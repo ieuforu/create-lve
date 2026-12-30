@@ -122,7 +122,7 @@ ships with the app and works independently of Emspace.
 
 ### Badges and actions
 
-Use `Badge` for a short status. Its `sm`, `md` and `lg` sizes reserve 16, 20
+Use `Badge` for a short status. Its `sm`, `md` and `lg` sizes reserve 20, 22
 and 24px at the default text size. Direct icons follow the badge size.
 Add `dot` for a status marker or `pill` for fully rounded ends. At a column
 edge, `align="text"` moves the leading padding into the gutter.
@@ -153,16 +153,30 @@ export function Navigation() {
 }
 ```
 
-A plain `href` uses native navigation. Use `external` to request a new tab.
+Relative links stay in the current tab. Absolute HTTP(S) links open a new tab
+with `noopener noreferrer`. Use `external={false}` for same-tab navigation or
+`external` to open a relative URL in a new tab.
 An explicit `target` wins. Disabled links have no destination or tab stop.
 For a pending action, `<Button loading={saving}>` keeps the label width and
 keyboard focus while preventing repeat activation.
+
+### Fields and feedback
+
+- Use `Input` with `startAdornment` or `endAdornment` for icons and units. Clicking a gutter places the caret at that edge. Use `autoSelect` on `Input` or `Textarea` for inline renaming. Bind `value` and pass `onClear={() => setQuery('')}` for a clear action. A controlled `SelectTrigger` can use `onClear={() => setValue(null)}`. Use `clearLabel` to localize the action.
+- Use `<Textarea rows={3} autoResize maxRows={7} />` for notes. Extra lines scroll within the field. Without `autoResize` users can drag the bottom edge.
+- Use `TagInput` with `label`, `value` and `onValueChange` for free-form strings. Enter, commas, Space and Tab commit tags. Use `allowSpaces` for typed phrases. Multiline pastes skip duplicates and preserve excess text when `maxTags` is reached. An empty Backspace focuses the last tag before deleting it on the next press.
+- Use `SegmentedControl` for one value from short `{ value, label, disabled? }` options. Supply `label`, `value` and `onValueChange`. Arrows move focus, Space or Enter selects. Use `activation="automatic"` for radio-style selection on focus. Use `block` for equal segments across the container. Use `Tabs` for content panels.
+- Use `Slider` with a visible `label`, numeric `value` and `onValueChange`. Optional `marks` show reference points. Use `step` to control increments. Shift uses `largeStep` (ten steps by default). The numeric value updates after a 250 ms pause or on blur. A custom `formatValue` displays read-only text.
+- Use `EmptyMessage` with a recovery action for empty results. Use `Skeleton` while content loads, `Spinner` for an indeterminate wait and `Progress` for measured work. Keep the loading region labelled.
+- Use `TextLink` in prose. Inside a menu, group `MenuSubTrigger` and `MenuSubContent` within `MenuSub`. Menus skip disabled actions on arrow navigation and allow outside clicks by default. Use `modal` to block those clicks. Popovers initially focus the panel unless you supply `initialFocus`. Group nearby hints in `TooltipProvider`. Keep essential information visible outside tooltips.
 
 ### Selection, code and dates
 
 Use a labelled `Checkbox` for each option. For a group, derive `checked` from all options and `indeterminate` from a partial selection. Update the children in `onCheckedChange`. Only checked fields submit.
 
-Pass raw text to `CodeBlock`. A language enables lazy highlighting, with plain text as the fallback. Use `wrap` for long lines or `copyable={false}` to hide the copy action. If clipboard access fails, the source is selected for manual copying.
+Open a closed `Select`, `DatePicker` or `DateRangePicker` with Space or an up/down arrow. Enter confirms inside the popup. Typing on a closed select leaves its value unchanged. Search is enabled above 15 initial `items`. Set `searchable` explicitly for asynchronous or JSX-only lists. Localize `searchLabel` and `emptyMessage` on `SelectContent`.
+
+Pass raw text to `CodeBlock`. Repeated clicks during copy confirmation are ignored. A language enables lazy highlighting, with plain text as the fallback. Use `wrap` for long lines or `copyable={false}` to hide the copy action. If clipboard access fails, the source is selected for manual copying.
 
 ```tsx
 import { useState } from 'react'
@@ -189,14 +203,16 @@ function DueDate() {
 }
 ```
 
-`DatePicker` takes calendar dates in `YYYY-MM-DD`. Clearing returns `''`. Invalid or out-of-range values appear empty. Reversed bounds disable the field. Set `triggerShowIcon={false}` to hide the icon. The English calendar starts on Sunday. Arrow keys move by day or week, Page Up and Page Down by month, and Shift with either by year. Enter commits and Escape cancels.
+`DatePicker` takes calendar dates in `YYYY-MM-DD`. Clearing returns `''`. Both pickers support `clearable` to show a separate reset button and `clearLabel` for its accessible name. Invalid or out-of-range values appear empty. Reversed bounds disable the field. Set `triggerShowIcon={false}` to hide the icon. The English calendar starts on Sunday. Arrow keys move by day or week, Page Up and Page Down by month, and Shift with either by year. Enter commits and Escape cancels.
+
+For an interval, import `DateRangePicker` and `type DateRange` from `#/components/ui/date-range-picker`. Use `DateRange | undefined` for the controlled value. The first date starts a preview. An earlier second date restarts the preview. Choose the same or a later date to commit `{ start, end }` and keep the calendar open. Use `allowReverse` to accept reversed endpoints and `closeOnSelect` to dismiss on commit. Escape cancels a draft and Clear returns `undefined`. A `maxRangeDays` limit includes both endpoints. Each shortcut supplies `label`, `start` and `end`. Read both dates in order with `formData.getAll(name)`.
 
 ### Inline notices and avatars
 
 Import `Alert` and `Avatar` from `#/components/ui/alert` and
 `#/components/ui/avatar`. The alert keeps actions beside short messages
 and moves them below the text in narrow panels. For longer copy, set
-`actionsPlacement="bottom"`. Use `variant="outline"` on a tinted surface
+`actionsPlacement="bottom"`. The default is a neutral outline. Use a tinted surface with `variant="soft"`
 or `indicator={false}` when another element already signals the status.
 
 ```tsx
@@ -214,13 +230,13 @@ or `indicator={false}` when another element already signals the status.
 </Alert>
 ```
 
-Use the default `note` role for static notices, `status` for routine updates
-and `alert` only when an urgent change needs to be announced. Supported
+The `danger` tone defaults to `alert`, other tones to `note`. Use `role="note"`
+for static errors and `role="status"` for routine updates. Supported
 tones are `neutral`, `info`, `success`, `warning` and `danger`.
 
 `<Avatar name="Mei Chen" src={photoUrl} size={40} />` reserves its diameter
-in pixels (default 2.25rem). While loading or on failure it shows a supplied
-`icon`, a positive `overflowCount` or initials, in that order. Give counts a
+in pixels (default 1.75rem). While loading or on failure it shows a supplied
+`icon`, a positive `overflowCount` or a single initial, in that order. Set `initialsCount={2}` to show two initials. Give counts a
 full label such as `<Avatar name="1,200 more members" overflowCount={1200} />`.
 Set `decorative` when adjacent text already gives the same information.
 
@@ -281,6 +297,10 @@ When behavior depends on viewport width, `useBreakpoint('md')` from
 Server rendering and initial hydration use false.
 
 ## Compact regions and typography
+
+Buttons, inputs and select triggers share 28, 32 and 36px minimum heights for
+`sm`, `default` and `lg` at a 16px root. Compact density reduces these to 24, 28
+and 32px on fine pointers. Text can wrap and increase the control height.
 
 Use a local density scope for toolbars or data-heavy panels. It renders one
 `div`, accepts layout classes and passes density through Mint portals. The

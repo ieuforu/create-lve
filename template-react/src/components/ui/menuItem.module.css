@@ -1,0 +1,33 @@
+/* The highlight responds to pressure without moving the label or its hit area. */
+.item {
+  position: relative;
+  isolation: isolate;
+}
+
+.item:not([data-disabled])::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--item-highlight, var(--accent));
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+}
+
+.item:is([data-highlighted], [data-popup-open])::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item::before {
+    transform: scale(0.98);
+    transition:
+      opacity var(--duration-quick) var(--ease-emphasized),
+      transform var(--duration-quick) var(--ease-emphasized);
+  }
+
+  .item:is([data-highlighted], [data-popup-open]):not(:active)::before {
+    transform: scale(1);
+  }
+}

@@ -4,7 +4,7 @@ import { usePortalScope } from './theme-scope'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 
-export function TooltipProvider({ delay = 240, ...props }: TooltipPrimitive.Provider.Props) {
+export function TooltipProvider({ delay = 150, ...props }: TooltipPrimitive.Provider.Props) {
   return <TooltipPrimitive.Provider delay={delay} {...props} />
 }
 
@@ -31,11 +31,12 @@ export function TooltipContent({
   ...props
 }: TooltipContentProps) {
   const baseClass =
-    'max-w-[min(18.75rem,var(--available-width))] rounded-md wrap-anywhere bg-popover px-3 py-2 text-sm/5 text-popover-foreground shadow-overlay forced-colors:border'
+    'max-w-[min(18.75rem,var(--available-width))] rounded-md wrap-anywhere bg-popover px-2.5 py-1.5 text-(length:--text-compact)/4.5 text-popover-foreground shadow-overlay forced-colors:border'
 
   return (
     <TooltipPrimitive.Portal {...usePortalScope()}>
       <TooltipPrimitive.Positioner
+        collisionPadding={8}
         side={side}
         sideOffset={sideOffset}
         align={align}

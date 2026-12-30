@@ -2,18 +2,18 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '#/lib/utils'
 import { Icon } from './icon'
-import { typography } from './typography'
+import styles from './statusTone.module.css'
 
-const tones = {
-  neutral: 'text-foreground data-[variant=soft]:bg-soft',
-  info: 'text-brand-text data-[variant=soft]:bg-brand-soft',
-  warning: 'text-warning data-[variant=soft]:bg-warning-soft',
-  success: 'text-success data-[variant=soft]:bg-success-soft',
-  danger: 'text-destructive data-[variant=soft]:bg-destructive-soft',
-}
+const icons = {
+  neutral: 'info',
+  info: 'info',
+  warning: 'warning',
+  success: 'success',
+  danger: 'warning',
+} as const
 
 export interface AlertProps extends Omit<ComponentProps<'div'>, 'title'> {
-  tone?: keyof typeof tones
+  tone?: keyof typeof icons
   variant?: 'soft' | 'outline'
   title?: ReactNode
   /** Pass false to omit the indicator and reclaim its space. */
@@ -24,9 +24,9 @@ export interface AlertProps extends Omit<ComponentProps<'div'>, 'title'> {
 }
 
 export function Alert({
-  tone = 'info',
-  variant = 'soft',
-  role = 'note',
+  tone = 'neutral',
+  variant = 'outline',
+  role = tone === 'danger' ? 'alert' : 'note',
   title,
   children,
   indicator,
@@ -44,24 +44,24 @@ export function Alert({
       data-variant={variant}
       data-actions-placement={actionsPlacement}
       className={cn(
-        'min-w-0 rounded-lg p-3 inset-ring wrap-anywhere forced-colors:border',
-        tones[tone],
-        variant === 'soft' ? 'inset-ring-current/10' : 'inset-ring-current/25',
+        'w-full min-w-0 rounded-lg p-4 text-sm/5 wrap-anywhere forced-colors:border',
+        styles[tone],
+        styles[variant],
         className,
       )}
     >
       {/* Hang the icon in the start gutter so wrapped actions stay flush with the text. */}
       <div
         className={cn(
-          'flex items-center gap-3',
-          indicator !== false && 'ms-6.5',
+          'flex items-center gap-4',
+          indicator !== false && 'ms-8',
           actionsPlacement !== 'end' && 'flex-wrap',
         )}
       >
         <div
           data-slot="alert-message"
           className={cn(
-            'flex min-w-0 grow items-start gap-2',
+            'flex min-w-0 grow items-center gap-3',
             actionsPlacement === 'auto' && 'basis-[max(66.667%,12rem)]',
             actionsPlacement === 'bottom' && 'basis-full',
           )}
@@ -69,22 +69,19 @@ export function Alert({
           {indicator !== false && (
             <div
               data-slot="alert-indicator"
-              className="-ms-6.5 flex h-5 w-4.5 shrink-0 items-center justify-center"
+              className={cn(
+                '-ms-8 flex size-5 shrink-0 items-center justify-center',
+                actionsPlacement === 'bottom' && 'self-start',
+              )}
             >
-              {indicator ?? <Icon name={tone === 'neutral' ? 'info' : tone} className="size-4.5" />}
+              {indicator ?? <Icon name={icons[tone]} size={20} />}
             </div>
           )}
           <div className="flex min-w-0 flex-col gap-0.5">
-            <div
-              data-slot="alert-title"
-              className={cn(typography.label, 'font-semibold empty:hidden')}
-            >
+            <div data-slot="alert-title" className="font-semibold text-pretty empty:hidden">
               {title}
             </div>
-            <div
-              data-slot="alert-description"
-              className={cn(typography.description, 'text-foreground/80 empty:hidden')}
-            >
+            <div data-slot="alert-description" className="text-pretty empty:hidden">
               {children}
             </div>
           </div>

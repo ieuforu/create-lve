@@ -1,13 +1,22 @@
 /* Keep all seven columns usable when the root font grows on a narrow screen. */
 .calendar {
   --spacing: min(0.25rem, 1.25dvw);
-  --control-sm: calc(8 * var(--spacing));
+  --control-sm: calc(7 * var(--spacing));
   --control-padding: calc(4 * var(--spacing));
-  --control-padding-y-sm: var(--spacing);
+  --control-padding-y-sm: calc(0.5 * var(--spacing));
   --icon-size: calc(4 * var(--spacing));
   --text-compact: min(0.8125rem, 6dvw);
 }
 
 .calendar[data-pointer] [data-date]:focus-visible {
   outline: none;
+}
+
+/* A 30px day target separated by a 2px gutter, including on range rows. */
+.calendar tbody tr + tr {
+  border-top: calc(0.5 * var(--spacing)) solid transparent;
+}
+
+.calendar td {
+  background-clip: padding-box;
 }

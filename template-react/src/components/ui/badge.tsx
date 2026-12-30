@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
+import styles from './statusTone.module.css'
 
 const baseBadgeVariants = cva(
   [
@@ -12,21 +13,21 @@ const baseBadgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground',
-        brand: 'bg-brand-soft text-brand-text',
+        brand: [styles.badge, styles.info],
         secondary: 'bg-soft text-foreground',
-        outline: 'inset-ring inset-ring-border bg-card text-muted-foreground',
-        success: 'bg-success-soft text-success',
-        warning: 'bg-warning-soft text-warning',
-        destructive: 'bg-destructive-soft text-destructive',
+        outline: 'inset-ring inset-ring-input text-muted-foreground',
+        success: [styles.badge, styles.success],
+        warning: [styles.badge, styles.warning],
+        destructive: [styles.badge, styles.danger],
       },
       size: {
-        sm: 'min-h-4 py-px text-[0.6875rem]/3.5 [--badge-gutter:0.25rem] [--badge-icon-size:0.75rem]',
-        md: 'min-h-5 py-0.5 text-xs/4 [--badge-gutter:0.375rem] [--badge-icon-size:0.875rem]',
-        lg: 'min-h-6 py-0.5 text-(length:--text-compact)/5 [--badge-gutter:0.5rem] [--badge-icon-size:1rem]',
+        sm: 'min-h-5 text-xs/5 [--badge-gutter:0.3125rem] [--badge-icon-size:0.75rem]',
+        md: 'min-h-5.5 text-sm/5 [--badge-gutter:0.375rem] [--badge-icon-size:1rem]',
+        lg: 'min-h-6 rounded-[calc(1.5*var(--spacing))] text-sm/5 [--badge-gutter:0.5rem] [--badge-icon-size:1rem]',
       },
       pill: {
         false: '[--badge-inset:var(--badge-gutter)]',
-        true: 'rounded-full [--badge-inset:calc(var(--badge-gutter)+0.125rem)]',
+        true: 'rounded-full [--badge-inset:round(calc(var(--badge-gutter)*1.33),0.5px)]',
       },
       align: {
         box: '',
@@ -35,7 +36,7 @@ const baseBadgeVariants = cva(
     },
     defaultVariants: {
       variant: 'secondary',
-      size: 'md',
+      size: 'sm',
       pill: false,
       align: 'box',
     },

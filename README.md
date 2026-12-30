@@ -60,6 +60,10 @@ output and a copyable command to continue manually.
 
 ## Template regression checks
 
+Run [the optional behavior comparison](test/parity/README.md) with
+`pnpm test:parity` to check Mint against OpenAI Apps SDK UI in Chromium and WebKit.
+The reference package and fixtures stay out of generated projects.
+
 Run `pnpm check` and `pnpm test:contracts` from this repository. The latter uses
 the local template lockfile, cached packages and Chromium. For initial setup,
 run `pnpm --dir template-react install` and

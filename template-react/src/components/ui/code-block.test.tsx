@@ -65,6 +65,28 @@ it('copies whitespace and punctuation verbatim and clears feedback on source cha
   expect(screen.getByRole('status')).toBeEmptyDOMElement()
 })
 
+it('deduplicates clicks while copying and showing success but lets a new snippet copy', async () => {
+  let finish!: () => void
+  const request = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  const writeText = vi.fn(() => request)
+  vi.stubGlobal('navigator', { clipboard: { writeText } })
+  const { rerender } = render(<CodeBlock>old</CodeBlock>)
+  const copy = screen.getByRole('button', { name: 'Copy code' })
+  fireEvent.click(copy)
+  fireEvent.click(copy)
+  await act(async () => finish())
+  expect(screen.getByRole('status')).toHaveTextContent('Copied')
+  fireEvent.click(copy)
+  expect(writeText).toHaveBeenCalledTimes(1)
+  rerender(<CodeBlock>updated</CodeBlock>)
+  await act(async () => {
+    fireEvent.click(copy)
+  })
+  expect(writeText).toHaveBeenLastCalledWith('updated')
+})
+
 it('selects just the code when clipboard access is unavailable', async () => {
   vi.stubGlobal('navigator', {})
   const source = 'const text = "hello"'

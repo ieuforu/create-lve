@@ -1,3 +1,4 @@
+import { EditorChecks } from './EditorChecks'
 import { useState } from 'react'
 import { Alert } from '#/components/ui/alert'
 import { Avatar } from '#/components/ui/avatar'
@@ -116,6 +117,7 @@ function NoticeChecks() {
       <div className="flex flex-wrap gap-2">
         <Avatar
           name="Mei Chen"
+          initialsCount={2}
           src={loaded ? '/favicon.svg' : 'data:image/png,invalid'}
           size={40}
         />
@@ -265,6 +267,7 @@ export function MintChecks() {
       </Density>
       <NoticeChecks />
       <DetailChecks />
+      <EditorChecks />
       <div data-testid="actions" className="grid min-w-0 justify-items-start gap-2 px-5">
         <Badge variant="warning" size="lg" pill align="text">
           <Icon name="warning" /> In review

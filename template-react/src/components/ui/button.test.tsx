@@ -32,6 +32,28 @@ it('keeps anchor behavior, ref and label composition while matching the button a
   expect(link.querySelector('span')).toHaveTextContent('Get 2 files')
 })
 
+it('opens absolute web links separately and allows explicit same-tab navigation', () => {
+  const href = 'https://example.org/docs'
+  const { rerender } = render(<ButtonLink href={href}>Docs</ButtonLink>)
+  const link = screen.getByRole('link')
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  rerender(
+    <ButtonLink href={href} external={false}>
+      Docs
+    </ButtonLink>,
+  )
+  expect(link).not.toHaveAttribute('target')
+  expect(link).not.toHaveAttribute('rel')
+  rerender(
+    <ButtonLink href={href} target="_self">
+      Docs
+    </ButtonLink>,
+  )
+  expect(link).toHaveAttribute('target', '_self')
+  expect(link).not.toHaveAttribute('rel')
+})
+
 it('keeps existing link metadata and protects every new tab', () => {
   const { rerender } = render(
     <ButtonLink href="/docs" external rel="author opener NOOPENER">
@@ -97,7 +119,7 @@ it('keeps full-width buttons inside their container and preserves square icon bu
     </>,
   )
   const next = screen.getByRole('button', { name: 'Continue' })
-  expect(next).toHaveClass('w-full', 'rounded-lg')
+  expect(next).toHaveClass('w-full', 'rounded-md')
   expect(next).not.toHaveClass('-me-(--button-gutter)')
   expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('p-0')
   expect(buttonVariants({ opticallyAlign: 'end' })).toContain('-me-(--button-gutter)')

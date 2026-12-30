@@ -10,19 +10,21 @@ export interface AvatarProps {
   /** Hide the avatar when adjacent text already identifies the person. */
   decorative?: boolean
   className?: string
-  /** Diameter in pixels. Defaults to 2.25rem. */
+  /** Diameter in pixels. Defaults to 1.75rem. */
   size?: number
   icon?: ReactNode
   overflowCount?: number
+  /** Show the first initial, or the first and last for a two-letter monogram. */
+  initialsCount?: 1 | 2
 }
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 0 })
 
-function initials(name: string) {
+function initials(name: string, count: 1 | 2) {
   const parts = name.trim().split(/\s+/)
   return (
-    [parts[0], parts.length > 1 ? parts.at(-1) : '']
+    [parts[0], count === 2 && parts.length > 1 ? parts.at(-1) : '']
       .map((word) => graphemes.segment(word ?? '').containing(0)?.segment)
       .join('')
       .toUpperCase() || '?'
@@ -37,6 +39,7 @@ export function Avatar({
   size,
   icon,
   overflowCount = 0,
+  initialsCount = 1,
 }: AvatarProps) {
   const diameter = size && size > 0 && Number.isFinite(size) ? size : undefined
   const count =
@@ -50,20 +53,26 @@ export function Avatar({
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : name}
       aria-hidden={decorative || undefined}
-      className={cn(
-        'relative @container/avatar inline-grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary align-middle leading-none font-semibold text-secondary-foreground select-none',
-        'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-border',
-        className,
-      )}
+      className={({ imageLoadingStatus }) =>
+        cn(
+          'relative @container/avatar inline-grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary align-middle leading-none font-semibold text-secondary-foreground select-none',
+          imageLoadingStatus === 'loaded' &&
+            'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-[light-dark(var(--mint-alpha-04),var(--mint-alpha-16))]',
+          className,
+        )
+      }
       style={{ width: diameter, height: diameter }}
     >
       <AvatarPrimitive.Fallback
         aria-hidden="true"
         dir={count ? 'ltr' : undefined}
-        style={count ? { fontSize: Math.min(37, 108 / count.length) + 'cqi' } : undefined}
-        className="grid place-items-center text-[37cqi] whitespace-nowrap [&>svg:not([data-no-autosize])]:size-[55cqi]"
+        style={count ? { fontSize: Math.min(45, 112 / count.length) + 'cqi' } : undefined}
+        className={cn(
+          'grid place-items-center whitespace-nowrap [&>svg:not([data-no-autosize])]:size-[70cqi]',
+          initialsCount === 2 ? 'text-[37cqi]' : 'text-[50cqi]',
+        )}
       >
-        {icon || count || initials(name)}
+        {icon || count || initials(name, initialsCount)}
       </AvatarPrimitive.Fallback>
       {src && (
         <AvatarPrimitive.Image

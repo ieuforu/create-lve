@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { cn } from '#/lib/utils'
 import { IconButton } from './button'
 import { Icon } from './icon'
+import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 import { typography } from './typography'
 
 export interface CodeBlockProps {
@@ -79,33 +80,39 @@ function useSyntax(target: RefObject<HTMLElement | null>, enabled: boolean) {
 function CopyCode({ code, target }: { code: string; target: RefObject<HTMLElement | null> }) {
   const [feedback, setFeedback] = useState<{ source: string; message: string }>()
   const status = feedback?.source === code ? feedback.message : ''
-  const request = useRef(0)
+  const pending = useRef<{ source: string } | undefined>(undefined)
   const timer = useRef<number | undefined>(undefined)
   useEffect(
     () => () => {
-      request.current++
+      pending.current = undefined
       window.clearTimeout(timer.current)
     },
     [],
   )
 
   async function copy() {
-    const id = ++request.current
-    window.clearTimeout(timer.current)
+    if (status === 'Copied' || pending.current?.source === code) return
+    const request = { source: code }
+    pending.current = request
     let message = 'Copied'
     try {
       await navigator.clipboard.writeText(code)
     } catch {
-      // A delayed rejection should never select a newer snippet.
-      const node = target.current
-      if (id !== request.current || !node || node.textContent !== code) return
+      message = 'Selected'
+    }
+    if (pending.current !== request) return
+    pending.current = undefined
+    // A delayed result must never affect a newer snippet.
+    const node = target.current
+    if (!node || node.textContent !== code) return
+    if (message === 'Selected') {
       const selection = node.ownerDocument.getSelection()
       selection?.selectAllChildren(node)
-      message = selection ? 'Selected' : 'Select code'
+      if (!selection) message = 'Select code'
     }
-    if (id !== request.current) return
+    window.clearTimeout(timer.current)
     setFeedback({ source: code, message })
-    timer.current = window.setTimeout(() => setFeedback(undefined), 1800)
+    timer.current = window.setTimeout(() => setFeedback(undefined), 1300)
   }
 
   return (
@@ -113,9 +120,14 @@ function CopyCode({ code, target }: { code: string; target: RefObject<HTMLElemen
       <span role="status" className="max-w-1/2 shrink-0 truncate">
         {status}
       </span>
-      <IconButton size="sm" aria-label="Copy code" onClick={copy} disabled={!code}>
-        <Icon name={status === 'Copied' ? 'check' : 'copy'} />
-      </IconButton>
+      <Tooltip disabled={!!status || !code}>
+        <TooltipTrigger
+          render={<IconButton size="sm" aria-label="Copy code" onClick={copy} disabled={!code} />}
+        >
+          <Icon name={status === 'Copied' ? 'check' : 'copy'} />
+        </TooltipTrigger>
+        <TooltipContent>Copy to clipboard</TooltipContent>
+      </Tooltip>
     </>
   )
 }

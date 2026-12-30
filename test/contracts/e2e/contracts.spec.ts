@@ -5,6 +5,16 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/panel', (route) => route.fulfill({ json: 'Panel data' }))
 })
 
+test('the not-found action navigates through the router without a reload', async ({ page }) => {
+  await page.goto('/missing-page')
+  const home = page.getByRole('link', { name: 'Back home' })
+  await expect(home).toHaveAttribute('href', '/')
+  await page.locator('html').evaluate((el) => el.setAttribute('data-route-test', 'ready'))
+  await home.press('Enter')
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('html')).toHaveAttribute('data-route-test', 'ready')
+})
+
 test('loader shares the cache and a failed panel recovers independently', async ({ page }) => {
   let titles = 0,
     panels = 0
@@ -37,12 +47,12 @@ test('dialog restores focus, disabled menu actions stay inert and popover fits a
   await expect(page.getByRole('menuitem', { name: 'First' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   const disabled = page.getByRole('menuitem', { name: 'Disabled' })
-  await expect(disabled).toBeFocused()
-  await expect(disabled).toBeDisabled()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('menu')).toBeVisible()
-  await page.keyboard.press('ArrowDown')
   await expect(page.getByRole('menuitem', { name: 'Last' })).toBeFocused()
+  await expect(disabled).toBeDisabled()
+  await disabled.press('Enter')
+  await expect(page.getByRole('menu')).toBeVisible()
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByRole('menuitem', { name: 'First' })).toBeFocused()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Details' }).click()
   const popup = page.locator('.contract-positioner [data-slot="popover-content"]')

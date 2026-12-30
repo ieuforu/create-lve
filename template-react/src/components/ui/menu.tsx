@@ -4,14 +4,49 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
+import { Icon } from './icon'
+import { usePopupFocus } from './popupFocus'
 import { usePortalScope } from './theme-scope'
 import { mergeClassName } from './mergeClassName'
+import itemStyles from './menuItem.module.css'
 import overlayStyles from './overlay.module.css'
+import { skipDisabled } from './skipDisabled'
 import { typography } from './typography'
 
-export const Menu = MenuPrimitive.Root
+export function Menu<Payload = unknown>({
+  // Let an outside click dismiss the menu and reach its target in one gesture.
+  modal = false,
+  onOpenChange,
+  ...props
+}: MenuPrimitive.Root.Props<Payload>) {
+  const handleOpenChange = usePopupFocus(onOpenChange)
+  return <MenuPrimitive.Root {...props} modal={modal} onOpenChange={handleOpenChange} />
+}
+
 export const MenuTrigger = MenuPrimitive.Trigger
 export const MenuGroup = MenuPrimitive.Group
+
+export function MenuSub({ onOpenChange, ...props }: MenuPrimitive.SubmenuRoot.Props) {
+  return (
+    <MenuPrimitive.SubmenuRoot
+      {...props}
+      onOpenChange={(open, details) => {
+        // A diagonal crossing can queue a sibling hover before the pointer lands
+        // in this menu. Ignore that stale close only while it still owns focus.
+        const trigger = details.trigger
+        if (!open && details.reason === 'sibling-open' && trigger) {
+          const id = trigger.getAttribute('aria-controls')
+          const popup = id && trigger.ownerDocument.getElementById(id)
+          if (popup && popup.matches(':hover:focus-within')) {
+            details.cancel()
+            return
+          }
+        }
+        onOpenChange?.(open, details)
+      }}
+    />
+  )
+}
 
 export interface MenuContentProps extends MenuPrimitive.Popup.Props {
   side?: MenuPrimitive.Positioner.Props['side']
@@ -26,18 +61,20 @@ export interface MenuContentProps extends MenuPrimitive.Popup.Props {
 export function MenuContent({
   className,
   side,
-  sideOffset = 8,
+  sideOffset = 5,
   positionerProps,
-  align = 'end',
+  align = 'center',
   children,
+  onKeyDownCapture,
   ...props
 }: MenuContentProps) {
   const baseClass =
-    'max-h-(--available-height) min-w-44 overflow-y-auto wrap-anywhere max-w-(--available-width) rounded-lg bg-popover p-1.5 text-popover-foreground shadow-overlay forced-colors:outline outline-none'
+    'max-h-(--available-height) min-w-[min(18.75rem,var(--available-width))] overflow-y-auto overscroll-contain scroll-py-1.5 wrap-anywhere max-w-(--available-width) rounded-lg bg-popover p-1.5 text-popover-foreground shadow-overlay forced-colors:outline outline-none'
 
   return (
     <MenuPrimitive.Portal {...usePortalScope()}>
       <MenuPrimitive.Positioner
+        collisionPadding={{ left: 12, right: 12, top: 30, bottom: 30 }}
         side={side}
         sideOffset={sideOffset}
         align={align}
@@ -46,6 +83,10 @@ export function MenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="menu-content"
+          onKeyDownCapture={(event) => {
+            onKeyDownCapture?.(event)
+            skipDisabled(event, 'menuitem')
+          }}
           className={mergeClassName(className, baseClass, overlayStyles.popup)}
           {...props}
         >
@@ -57,13 +98,15 @@ export function MenuContent({
 }
 
 const menuItemVariants = cva(
-  'flex min-h-(--control-md) cursor-pointer items-center justify-between gap-1.5 rounded-[calc(var(--radius-lg)-1.5*var(--spacing))] px-2 py-1.5 text-sm pointer-coarse:min-h-11 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)',
+  [
+    itemStyles.item,
+    'flex min-h-(--control-md) cursor-pointer items-center justify-start gap-1.5 rounded-[calc(var(--radius-lg)-1.5*var(--spacing))] px-2 py-[calc(var(--control-padding-y)+0.5*var(--spacing))] text-sm/5 outline-none select-none forced-colors:data-highlighted:outline forced-colors:data-highlighted:-outline-offset-2 data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)',
+  ],
   {
     variants: {
       variant: {
-        default: 'text-foreground data-highlighted:bg-accent',
-        destructive:
-          'text-destructive data-highlighted:bg-destructive-soft data-highlighted:text-destructive',
+        default: 'text-foreground',
+        destructive: 'text-destructive [--item-highlight:var(--destructive-soft)]',
       },
     },
     defaultVariants: {
@@ -81,6 +124,45 @@ export function MenuItem({ className, variant = 'default', ...props }: MenuItemP
       data-slot="menu-item"
       data-variant={variant}
       className={mergeClassName(className, menuItemVariants({ variant }))}
+      {...props}
+    />
+  )
+}
+
+export function MenuSubTrigger({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.SubmenuTrigger.Props) {
+  return (
+    <MenuPrimitive.SubmenuTrigger
+      data-slot="menu-sub-trigger"
+      closeDelay={180}
+      className={mergeClassName(className, menuItemVariants(), 'group/submenu')}
+      {...props}
+    >
+      {children}
+      <Icon
+        name="chevronRight"
+        size={16}
+        className="-me-0.5 ms-auto shrink-0 opacity-75 transition-opacity group-data-highlighted/submenu:opacity-100 group-data-popup-open/submenu:opacity-100 motion-reduce:transition-none rtl:rotate-180"
+      />
+    </MenuPrimitive.SubmenuTrigger>
+  )
+}
+
+export function MenuSubContent({ className, positionerProps, ...props }: MenuContentProps) {
+  return (
+    <MenuContent
+      align="start"
+      side="inline-end"
+      sideOffset={4}
+      className={mergeClassName(className, 'min-w-auto')}
+      positionerProps={{
+        // Align the first item to its opener unless collision handling stacks the panels.
+        alignOffset: ({ side }) => (side === 'top' || side === 'bottom' ? 0 : -6),
+        ...positionerProps,
+      }}
       {...props}
     />
   )
@@ -112,7 +194,7 @@ export function MenuShortcut({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
       data-slot="menu-shortcut"
-      className={cn('font-mono text-xs text-muted-foreground', className)}
+      className={cn('ms-auto font-mono text-xs text-muted-foreground', className)}
       {...props}
     />
   )

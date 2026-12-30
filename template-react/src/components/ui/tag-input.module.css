@@ -1,0 +1,14 @@
+.tag {
+  --tag-highlight: light-dark(var(--mint-gray-150), var(--mint-gray-550));
+  background-color: light-dark(var(--mint-gray-100), var(--mint-gray-600));
+
+  &:has(:focus) {
+    background-color: var(--tag-highlight);
+  }
+
+  @media (hover: hover) {
+    &:hover:has(:enabled) {
+      background-color: var(--tag-highlight);
+    }
+  }
+}

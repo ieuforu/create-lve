@@ -1,7 +1,7 @@
 .control {
   --check-fill: var(--primary);
   background-color: transparent;
-  border-color: var(--choice-edge);
+  border-color: light-dark(var(--mint-gray-200), var(--mint-gray-500));
   color: var(--primary-foreground);
 
   &:is([data-checked], [data-indeterminate]) {
@@ -14,7 +14,7 @@
       --check-fill: var(--primary-hover);
 
       &:where([data-unchecked]) {
-        border-color: var(--foreground);
+        border-color: light-dark(var(--mint-gray-300), var(--mint-gray-600));
       }
     }
   }

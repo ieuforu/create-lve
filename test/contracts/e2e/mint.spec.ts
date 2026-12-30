@@ -60,9 +60,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       await page.setViewportSize({ width: 320, height: 760 })
       for (const [size, px, line] of [
-        ['sm', 32, 18],
-        ['default', 36, 20],
-        ['lg', 40, 22],
+        ['sm', 28, 20],
+        ['default', 32, 20],
+        ['lg', 36, 20],
       ] as const) {
         const row = page.getByTestId(size)
         await expect(page.getByRole('button', { name: 'Compact ' + size })).toHaveCSS(
@@ -79,15 +79,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await expect(field).toHaveCSS('line-height', line + 'px')
           await expect(field).toHaveCSS('height', px + 'px')
           if (role === 'textbox') {
-            await expect(field).toHaveCSS('border-radius', size === 'lg' ? '12px' : '8px')
-            const inset = { sm: 10, default: 12, lg: 16 }[size]
+            await expect(field).toHaveCSS('border-radius', '8px')
+            const inset = { sm: 10, default: 12, lg: 12 }[size]
             await expect(field).toHaveCSS('padding-inline-start', inset - 1 + 'px')
           } else {
             const radius = await page.evaluate(
               `parseFloat(getComputedStyle(document.querySelector('[data-testid="${size}"] [role="combobox"]')).borderTopLeftRadius)`,
             )
             expect(radius).toBeGreaterThanOrEqual(px / 2)
-            const inset = { sm: 12, default: 16, lg: 20 }[size]
+            const inset = { sm: 13, default: 16, lg: 16 }[size]
             await expect(field).toHaveCSS('padding-inline-start', inset - 1 + 'px')
           }
           const transparent = 'rgba(0, 0, 0, 0)'
@@ -111,7 +111,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(trigger).toBeFocused()
       await expect(trigger).toHaveCSS('outline-style', 'solid')
       await expect(trigger).toHaveCSS('outline-color', String(border))
-      await trigger.press('Enter')
+      await trigger.press('Space')
       await expect(page.getByRole('listbox')).toBeVisible()
       await expect(trigger).toHaveCSS('border-color', String(border))
       await page.keyboard.press('Escape')
@@ -156,9 +156,9 @@ test('selected outline actions keep distinct press feedback in nested themes unl
 
 test('segmented tracks align with buttons and follow keyboard selection', async ({ page }) => {
   for (const [name, height] of [
-    ['Period', 36],
-    ['Small period', 32],
-    ['Compact period', 32],
+    ['Period', 32],
+    ['Small period', 28],
+    ['Compact period', 28],
   ] as const) {
     const track = page.getByRole('tablist', { name, exact: true })
     await expect(track).toHaveCSS('height', height + 'px')
@@ -184,6 +184,7 @@ test('select keeps its position, aligns labels and distinguishes pointer and Tab
   await expect(menu).toBeVisible()
   expect(await select.boundingBox()).toEqual(before)
   const options = menu.getByRole('option')
+  await expect(options.first()).toHaveCSS('height', '32px')
   const check = menu
     .getByRole('option', { name: 'A', selected: true })
     .locator('[data-icon="check"]')
@@ -205,11 +206,23 @@ test('select keeps its position, aligns labels and distinguishes pointer and Tab
   await options.first().click()
   await expect(select).toBeFocused()
   await expect(select).toHaveCSS('outline-style', 'none')
-  await page.keyboard.press('Enter')
+  await page.keyboard.press('Space')
   await expect(menu).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(select).toBeFocused()
   await expect(select).toHaveCSS('outline-style', 'solid')
+})
+
+test('choice controls keep their visual sizes and respond through the label', async ({ page }) => {
+  const toggle = page.getByRole('switch')
+  await expect(toggle).toHaveCSS('width', '32px')
+  await expect(toggle).toHaveCSS('height', '19px')
+  await expect(toggle.locator('[data-slot=switch-thumb]')).toHaveCSS('width', '13px')
+  await expect(page.getByRole('radio', { name: 'Red' })).toHaveCSS('width', '16px')
+  const alerts = page.getByRole('checkbox', { name: 'Alerts' })
+  await expect(alerts).toHaveCSS('width', '18px')
+  await page.getByText('Alerts', { exact: true }).click()
+  await expect(alerts).toBeChecked()
 })
 
 test('keyboard toggles, radio navigation and selection work without pointer input', async ({
@@ -224,9 +237,15 @@ test('keyboard toggles, radio navigation and selection work without pointer inpu
   await page.getByRole('radio', { name: 'Red' }).press('ArrowRight')
   await expect(page.getByRole('radio', { name: 'Blue' })).toBeChecked()
   const select = page.getByRole('combobox', { name: 'Select default' })
+  const list = page.getByRole('listbox')
   await select.press('Enter')
-  await expect(page.getByRole('listbox')).toBeVisible()
+  await expect(list).toBeHidden()
+  await select.press('Space')
+  await expect(list).toBeVisible()
+  // Base UI can mount the list a frame before it moves focus off the trigger.
+  await expect(list.getByRole('option', { name: 'A' })).toBeFocused()
   await page.keyboard.press('End')
+  await expect(list.getByRole('option', { name: 'B' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(select).toHaveText('B')
   await expect(select).toBeFocused()
@@ -241,7 +260,7 @@ test('nested overlay closes before dialog and both return focus', async ({ page 
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
   const close = page.getByRole('button', { name: 'Close', exact: true })
-  await expect(close).toHaveCSS('width', '36px')
+  await expect(close).toHaveCSS('width', '32px')
   await expect(close.locator('[data-icon="close"]')).toHaveAttribute('aria-hidden', 'true')
   await close.click()
   await expect(opener).toBeFocused()
@@ -266,23 +285,23 @@ test('tooltip dismisses on Escape and notification can be dismissed explicitly',
 test('compact sizing is local, resets in a nested region and crosses a menu portal', async ({
   page,
 }) => {
-  for (const [size, px] of [
-    ['sm', 28],
-    ['default', 32],
-    ['lg', 36],
+  for (const [size, px, gutter] of [
+    ['sm', 24, 9],
+    ['default', 28, 12],
+    ['lg', 32, 12],
   ] as const) {
     const button = page.getByRole('button', { name: 'Compact ' + size })
     await expect(button).toHaveCSS('height', px + 'px')
-    await expect(button).toHaveCSS('padding-left', px - 20 + 'px')
+    await expect(button).toHaveCSS('padding-left', gutter + 'px')
   }
-  await expect(page.getByRole('button', { name: 'Reset size' })).toHaveCSS('height', '36px')
-  await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCSS('height', '36px')
-  await expect(page.getByLabel('Compact input')).toHaveCSS('min-height', '32px')
+  await expect(page.getByRole('button', { name: 'Reset size' })).toHaveCSS('height', '32px')
+  await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCSS('height', '32px')
+  await expect(page.getByLabel('Compact input')).toHaveCSS('min-height', '28px')
   const body = page.getByText('Compact region')
   await expect(body).toHaveCSS('font-size', '16px')
   await expect(body).toHaveClass(/text-muted-foreground/)
   await page.getByRole('button', { name: 'Compact menu' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Compact item' })).toHaveCSS('height', '32px')
+  await expect(page.getByRole('menuitem', { name: 'Compact item' })).toHaveCSS('height', '28px')
 })
 
 test('segmented tabs yield space before scrolling and retain keyboard access', async ({ page }) => {
@@ -316,10 +335,15 @@ test.describe('touch sizing', () => {
   test('short viewports keep the dialog footer reachable and touch targets large', async ({
     page,
   }) => {
-    for (const size of ['sm', 'default', 'lg']) {
+    for (const [size, height] of [
+      ['sm', 28],
+      ['default', 32],
+      ['lg', 36],
+    ] as const) {
       const input = page.getByLabel('Name ' + size)
       await expect(input).toHaveCSS('font-size', '16px')
-      await expect(input).toHaveCSS('line-height', '24px')
+      await expect(input).toHaveCSS('line-height', '20px')
+      await expect(input).toHaveCSS('height', height + 'px')
     }
     const tabs = page.getByRole('tablist', { name: 'Workspace sections' })
     await expect(tabs.getByRole('tab', { name: 'Settings' })).toHaveCSS('height', '44px')
@@ -343,10 +367,10 @@ test.describe('touch sizing', () => {
     await expect(opener).toBeFocused()
   })
   test('compact regions keep normal sizing and touch-friendly menus', async ({ page }) => {
-    await expect(page.getByRole('button', { name: 'Compact default' })).toHaveCSS('height', '36px')
+    await expect(page.getByRole('button', { name: 'Compact default' })).toHaveCSS('height', '32px')
     await expect(page.getByLabel('Compact input')).toHaveCSS('font-size', '16px')
     await page.getByRole('button', { name: 'Compact menu' }).tap()
-    await expect(page.getByRole('menuitem', { name: 'Compact item' })).toHaveCSS('height', '44px')
+    await expect(page.getByRole('menuitem', { name: 'Compact item' })).toHaveCSS('height', '32px')
   })
 })
 
@@ -465,16 +489,6 @@ test('badge and actions share text edges in either direction', async ({ page }) 
   await tab.close()
 })
 
-test('the not-found action navigates through the router without a reload', async ({ page }) => {
-  await page.goto('/missing-page')
-  const home = page.getByRole('link', { name: 'Back home' })
-  await expect(home).toHaveAttribute('href', '/')
-  await page.locator('html').evaluate((el) => el.setAttribute('data-route-test', 'ready'))
-  await home.press('Enter')
-  await expect(page).toHaveURL(/\/$/)
-  await expect(page.locator('html')).toHaveAttribute('data-route-test', 'ready')
-})
-
 test('a mixed checkbox resolves to a checked form value with Space', async ({ page }) => {
   const form = page.getByTestId('details')
   const box = form.getByRole('checkbox', { name: 'All files' })
@@ -500,6 +514,7 @@ test('highlighted code stays text and supports manual copy', async ({ page }) =>
   await copy.press('Enter')
   await expect(form.getByRole('status')).toHaveText('Copied')
   expect(await page.evaluate('window.copied')).toBe(source)
+  await expect(form.getByRole('status')).toBeEmpty()
   await page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: undefined })")
   await copy.press('Enter')
   await expect(form.getByRole('status')).toHaveText('Selected')
@@ -512,10 +527,13 @@ test('date picker moves across leap day and commits only on selection', async ({
   const form = page.getByTestId('details')
   const trigger = form.getByRole('button', { name: /Due date,/ })
   const field = form.locator('input[name=due]')
-  await trigger.press('Enter')
+  await trigger.press('Space')
   const calendar = page.getByRole('dialog', { name: 'Due date' })
+  await expect(calendar).toHaveCSS('width', '234px')
+  await expect(calendar.locator('[data-date="2024-01-31"]')).toHaveCSS('width', '30px')
   await expect(calendar.locator('[data-date="2024-01-31"]')).toBeFocused()
-  await expect(calendar.locator('[data-date="2023-12-31"]')).toBeDisabled()
+  await expect(calendar.locator('[data-date="2023-12-31"]')).toHaveCount(0)
+  await expect(calendar.locator('[data-date="2024-01-01"]')).toBeEnabled()
   await expect(calendar.getByRole('button', { name: 'Today' })).toBeDisabled()
   await page.keyboard.press('PageDown')
   await expect(calendar.locator('[data-date="2024-02-29"]')).toBeFocused()
@@ -524,7 +542,7 @@ test('date picker moves across leap day and commits only on selection', async ({
   await expect(field).toHaveValue('2024-02-29')
   await expect(trigger).toBeFocused()
   await page.evaluate("document.documentElement.style.fontSize = '200%'")
-  await trigger.press('Enter')
+  await trigger.press('ArrowDown')
   const leapDay = calendar.locator('[data-date="2024-02-29"]')
   await expect(leapDay).toBeFocused()
   await expect(leapDay).toBeInViewport({ ratio: 1 })

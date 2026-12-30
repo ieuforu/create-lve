@@ -89,8 +89,7 @@
   --mint-alpha-20: color-mix(in srgb, var(--mint-ink) 20%, transparent);
   --mint-alpha-25: color-mix(in srgb, var(--mint-ink) 25%, transparent);
   --mint-alpha-30: color-mix(in srgb, var(--mint-ink) 30%, transparent);
-  --mint-alpha-55: color-mix(in srgb, var(--mint-ink) 55%, transparent);
-  --mint-alpha-60: color-mix(in srgb, var(--mint-ink) 60%, transparent);
+  --mint-alpha-50: color-mix(in srgb, var(--mint-ink) 50%, transparent);
 
   --background: light-dark(var(--mint-gray-50), var(--mint-gray-900));
   --card: light-dark(var(--mint-gray-0), var(--mint-gray-800));
@@ -115,9 +114,10 @@
   --muted-foreground: light-dark(var(--mint-gray-500), var(--mint-gray-300));
   --border: light-dark(var(--mint-alpha-10), var(--mint-alpha-12));
   --input: light-dark(var(--mint-alpha-16), var(--mint-alpha-25));
-  --input-hover: light-dark(var(--mint-alpha-20), var(--mint-alpha-30));
-  --input-focus: light-dark(var(--mint-alpha-55), var(--mint-alpha-60));
-  --choice-edge: light-dark(#888, #949494);
+  --input-hover: light-dark(var(--mint-alpha-25), var(--mint-alpha-30));
+  --input-focus: var(--mint-alpha-50);
+  --input-invalid: light-dark(#e02e2a, #ba2623);
+  --choice-edge: var(--input);
 
   --outline-hover: light-dark(var(--mint-alpha-02), var(--mint-alpha-04));
   --outline-active: light-dark(var(--mint-alpha-04), var(--mint-alpha-06));
@@ -151,7 +151,7 @@
   --elevation-input: 0 0 transparent;
   --elevation-card: var(--elevation-control);
   --overlay-edge: 1px;
-  --overlay-line: light-dark(var(--mint-alpha-08), var(--mint-alpha-10));
+  --overlay-line: light-dark(rgb(0 0 0 / 8%), var(--mint-alpha-10));
   --overlay-shadow: light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 20%));
   --elevation-overlay:
     0 10px 15px -3px var(--overlay-shadow), 0 4px 6px -4px var(--overlay-shadow),
@@ -161,28 +161,31 @@
 @media (min-resolution: 2dppx) {
   :root {
     --overlay-edge: 0.5px;
-    --overlay-line: var(--border);
+    --overlay-line: light-dark(rgb(0 0 0 / 10%), var(--mint-alpha-12));
   }
 }
 
 :root,
 [data-density='default'] {
-  --control-sm: calc(8 * var(--spacing));
-  --control-md: calc(9 * var(--spacing));
-  --control-lg: calc(10 * var(--spacing));
+  /* Match the Apps SDK UI sm/md/lg scale without fixing the height of wrapped labels. */
+  --control-sm: calc(7 * var(--spacing));
+  --control-md: calc(8 * var(--spacing));
+  --control-lg: calc(9 * var(--spacing));
   --control-padding: calc(4 * var(--spacing));
-  --control-padding-y-sm: var(--spacing);
-  --control-padding-y-lg: calc(2 * var(--spacing));
+  --control-padding-y-sm: calc(0.5 * var(--spacing));
+  --control-padding-y: var(--spacing);
+  --control-padding-y-lg: calc(1.5 * var(--spacing));
 }
 
 /* Compact regions never reduce touch targets on coarse pointers. */
 @media (pointer: fine) {
   [data-density='compact'] {
-    --control-sm: calc(7 * var(--spacing));
-    --control-md: calc(8 * var(--spacing));
-    --control-lg: calc(9 * var(--spacing));
+    --control-sm: calc(6 * var(--spacing));
+    --control-md: calc(7 * var(--spacing));
+    --control-lg: calc(8 * var(--spacing));
     --control-padding: calc(3 * var(--spacing));
-    --control-padding-y-sm: calc(0.5 * var(--spacing));
+    --control-padding-y-sm: 0px;
+    --control-padding-y: calc(0.5 * var(--spacing));
     --control-padding-y-lg: var(--spacing);
   }
 }
@@ -229,6 +232,7 @@
   --color-input: var(--input);
   --color-input-hover: var(--input-hover);
   --color-input-focus: var(--input-focus);
+  --color-input-invalid: var(--input-invalid);
   --color-soft: var(--soft);
   --color-choice-edge: var(--choice-edge);
   --color-ring: var(--ring);

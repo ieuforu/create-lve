@@ -19,6 +19,6 @@ it('keeps badge variants and the decorative dot out of the status label', () => 
   rerender(<Badge role="status">Published</Badge>)
   expect(status.querySelector('[aria-hidden=true]')).toBeNull()
   expect(status.className).toBe(
-    badgeVariants({ variant: 'secondary', size: 'md', pill: false, align: 'box' }),
+    badgeVariants({ variant: 'secondary', size: 'sm', pill: false, align: 'box' }),
   )
 })

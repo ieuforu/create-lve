@@ -24,6 +24,7 @@ it('submits a civil date, leaves invalid values blank and excludes disabled cont
   const form = () => new FormData(container.querySelector('form')!)
   expect(form().get('due')).toBe('2024-02-29')
   expect(screen.getByRole('button')).toHaveAccessibleName('Deadline, February 29, 2024')
+  expect(screen.getByRole('button')).toHaveTextContent('02/29/24')
   rerender(
     <form>
       <DatePicker {...props} value="2024-01-30" triggerShowIcon={false} />
@@ -31,7 +32,7 @@ it('submits a civil date, leaves invalid values blank and excludes disabled cont
   )
   expect(form().get('due')).toBe('')
   expect(screen.getByRole('button')).toHaveAccessibleName('Deadline, Select date')
-  expect(screen.getByRole('button').querySelector('svg')).toBeNull()
+  expect(screen.getByRole('button').querySelector('[data-icon=calendar]')).toBeNull()
   rerender(
     <form>
       <DatePicker {...props} max="2024-01-31" />
@@ -56,16 +57,34 @@ it('keeps one calendar tab stop, crosses months and commits only an enabled day'
   const grid = await screen.findByRole('grid')
   const cell = (date: string) =>
     grid.querySelector<HTMLButtonElement>('[data-date="' + date + '"]')!
-  expect(grid.querySelectorAll('[data-date]')).toHaveLength(42)
+  expect(grid.querySelectorAll('[data-date]')).toHaveLength(29)
+  expect(grid.querySelectorAll('tbody tr')).toHaveLength(5)
+  expect(cell('2024-03-01')).toBeNull()
   expect(grid.querySelectorAll('[tabindex="0"]')).toHaveLength(1)
   expect(cell('2024-02-26')).toBeDisabled()
   await waitFor(() => expect(cell('2024-02-29')).toHaveFocus())
   fireEvent.keyDown(cell('2024-02-29'), { key: 'ArrowRight' })
   expect(grid).toHaveAccessibleName('March 2024')
+  expect(grid.querySelectorAll('tbody tr')).toHaveLength(6)
   expect(cell('2024-03-01')).toHaveFocus()
   fireEvent.keyDown(cell('2024-03-01'), { key: 'PageDown' })
   expect(cell('2024-03-02')).toHaveFocus()
   expect(change).not.toHaveBeenCalled()
   fireEvent.click(cell('2024-03-02'))
   expect(change).toHaveBeenCalledWith('2024-03-02')
+})
+
+it('clears through an independent button and opens the calendar with an arrow', async () => {
+  const change = vi.fn()
+  render(<DatePicker label="Due" value="2024-02-29" clearable onValueChange={change} />)
+  const opener = screen.getByRole('button', { name: /^Due,/ })
+  fireEvent.click(screen.getByRole('button', { name: 'Clear current value' }))
+  expect(change).toHaveBeenCalledExactlyOnceWith('')
+  expect(opener).toHaveFocus()
+  expect(screen.queryByRole('grid')).toBeNull()
+  fireEvent.keyDown(opener, { key: 'ArrowUp' })
+  await screen.findByRole('grid')
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'February 29, 2024' })).toHaveFocus(),
+  )
 })

@@ -1,14 +1,14 @@
 // Shared by Button, Input and SelectTrigger. Let wrapped labels grow.
 export const controlSizes = {
-  sm: 'min-h-(--control-sm) py-(--control-padding-y-sm) text-(length:--text-compact)/4.5',
-  default: 'min-h-(--control-md) py-1 text-sm/5',
-  lg: 'min-h-(--control-lg) py-(--control-padding-y-lg) text-(length:--text-body)/5.5',
+  sm: 'min-h-(--control-sm) py-(--control-padding-y-sm) text-sm/5',
+  default: 'min-h-(--control-md) py-(--control-padding-y) text-sm/5',
+  lg: 'min-h-(--control-lg) py-(--control-padding-y-lg) text-sm/5',
 } as const
 
 export const buttonSizes = {
-  sm: [controlSizes.sm, '[--button-gutter:calc(var(--control-padding)-var(--spacing))]'],
+  sm: [controlSizes.sm, 'gap-1 [--button-gutter:calc(var(--control-padding)-0.75*var(--spacing))]'],
   default: [controlSizes.default, '[--button-gutter:var(--control-padding)]'],
-  lg: [controlSizes.lg, '[--button-gutter:calc(var(--control-padding)+var(--spacing))]'],
+  lg: [controlSizes.lg, '[--button-gutter:var(--control-padding)]'],
 } satisfies Record<keyof typeof controlSizes, string[]>
 
 export const iconButtonSizes = {
@@ -23,7 +23,7 @@ export const iconButtonSizes = {
 export const fieldBase = [
   'w-full min-w-0 border tracking-normal text-foreground motion-reduce:transition-none',
   'disabled:bg-muted/70 disabled:text-muted-foreground data-disabled:bg-muted/70 data-disabled:text-muted-foreground',
-  'aria-invalid:border-destructive data-invalid:border-destructive',
+  'aria-invalid:border-input-invalid data-invalid:border-input-invalid',
 ]
 
 export const fieldVariants = {

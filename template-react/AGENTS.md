@@ -200,8 +200,8 @@ Selectors must return primitives or existing references. Update state immutably;
   for behavior that depends on viewport width. It reads `--breakpoint-*` from
   `src/styles.css`.
 - Wrap dense toolbars in `<Density value="compact">` from `#/components/ui/density`.
-  On fine pointers this reduces control minimum heights to 28/32/36px and
-  button padding to 8/12/16px. Use `items-center` for mixed-size flex rows.
+  On fine pointers this reduces control minimum heights to 24/28/32px and
+  button padding to 9/12/12px. Use `items-center` for mixed-size flex rows.
   Nested `value="default"` restores normal sizing. Use the wrapper for portal
   inheritance. Global notifications follow the Toaster's scope.
 - Reuse Tailwind's type scale. For intermediate steps use
@@ -225,14 +225,14 @@ Selectors must return primitives or existing references. Update state immutably;
   `--layer-toast`. Pass collision options via `positionerProps`. Preserve the
   primitive's focus management and check Escape returns to the correct opener.
 - Share `src/components/ui/controlSizes.ts` across Button, Input and SelectTrigger.
-  At default density, `sm`, `default` and `lg` have minimum heights of 32/36/40px.
-  Button uses 12/16/20px horizontal padding and a 6px icon gap. Select aligns
-  its label to the same inset. Input text starts at 10/12/16px including the border.
+  At default density, `sm`, `default` and `lg` have minimum heights of 28/32/36px.
+  Pill buttons use 13/16/16px horizontal padding and a 4/6/6px icon gap. Select aligns
+  its label to the same inset. Input text starts at 10/12/12px including the border.
   Horizontal segmented tabs include the track padding in their height.
   Allow wrapped labels and larger text to expand controls.
 - Use `rounded-sm` through `rounded-2xl` for 4/8/12/16/20px corners. Use
   `rounded-full` for pills, circles, segmented tabs and primary actions.
-  Select triggers are pills. Inputs use 8px corners, increasing to 12px for `lg`.
+  Select triggers are pills. Inputs use 8px corners.
 - For [concentric corners](https://developer.apple.com/documentation/swiftui/edge/corner/style/concentric)
   on closely nested surfaces with equal insets, use
   `inner radius = max(0, outer radius − inset)`. Include layout borders in
