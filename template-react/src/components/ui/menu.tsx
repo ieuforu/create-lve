@@ -33,7 +33,7 @@ export function MenuContent({
   ...props
 }: MenuContentProps) {
   const baseClass =
-    'max-h-(--available-height) min-w-44 overflow-y-auto wrap-anywhere max-w-(--available-width) rounded-lg bg-popover p-1 text-popover-foreground shadow-overlay inset-ring inset-ring-border outline-none'
+    'max-h-(--available-height) min-w-44 overflow-y-auto wrap-anywhere max-w-(--available-width) rounded-lg bg-popover p-1.5 text-popover-foreground shadow-overlay forced-colors:outline outline-none'
 
   return (
     <MenuPrimitive.Portal {...usePortalScope()}>
@@ -57,7 +57,7 @@ export function MenuContent({
 }
 
 const menuItemVariants = cva(
-  'flex min-h-(--control-md) cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-1 text-sm pointer-coarse:min-h-11 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)',
+  'flex min-h-(--control-md) cursor-pointer items-center justify-between gap-1.5 rounded-[calc(var(--radius-lg)-1.5*var(--spacing))] px-2 py-1.5 text-sm pointer-coarse:min-h-11 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)',
   {
     variants: {
       variant: {
@@ -87,7 +87,7 @@ export function MenuItem({ className, variant = 'default', ...props }: MenuItemP
 }
 
 export function MenuGroupLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props) {
-  const baseClass = cn(typography.caption, 'px-3 py-1 text-muted-foreground')
+  const baseClass = cn(typography.caption, 'px-2 py-1.5 text-muted-foreground')
   return (
     <MenuPrimitive.GroupLabel
       data-slot="menu-group-label"
@@ -98,7 +98,7 @@ export function MenuGroupLabel({ className, ...props }: MenuPrimitive.GroupLabel
 }
 
 export function MenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  const baseClass = 'mx-2 my-1 h-px bg-border'
+  const baseClass = '-mx-1.5 my-1.5 h-px bg-border'
   return (
     <MenuPrimitive.Separator
       data-slot="menu-separator"

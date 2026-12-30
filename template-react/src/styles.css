@@ -47,28 +47,41 @@
   --duration-toast-slide: 260ms;
   --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Mint surfaces and ink */
+  /* Apps SDK UI 0.2.2, mapped to Mint roles. See THIRD_PARTY_NOTICES.md. */
   --radius: 0.5rem;
-  --background: light-dark(#fafafa, #111112);
-  --card: light-dark(#fff, #242426);
-  --popover: var(--card);
-  --muted: light-dark(#f1f1f2, #1c1c1e);
-  --secondary: light-dark(#e7e7e8, #313135);
-  --accent: light-dark(#eeeef0, #38383d);
-  --foreground: light-dark(#19191b, #f4f4f5);
+  --background: light-dark(#f9f9f9, #181818);
+  --card: light-dark(#fff, #212121);
+  --popover: light-dark(#fff, #303030);
+  --muted: light-dark(#f3f3f3, #161616);
+  --secondary: light-dark(#ededed, #303030);
+  --accent: light-dark(rgb(13 13 13 / 8%), rgb(255 255 255 / 10%));
+  --foreground: light-dark(#0d0d0d, #fff);
+  --accent-foreground: var(--foreground);
+  --segment-track: light-dark(#ededed, #0d0d0d);
+  --segment-thumb: light-dark(#fff, #303030);
+  --switch-track: light-dark(#dfdfdf, #414141);
+  --switch-hover: light-dark(#cdcdcd, #4f4f4f);
+  --switch-checked: light-dark(#181818, #0285ff);
+  --duration-switch: 250ms;
+  --ease-switch: cubic-bezier(0.65, 0, 0.35, 1);
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --secondary-foreground: var(--foreground);
-  --accent-foreground: var(--foreground);
-  --muted-foreground: light-dark(#69696e, #acacb0);
-  --border: light-dark(#00000012, #ffffff17);
-  --input: light-dark(#00000024, #ffffff2b);
+  --muted-foreground: light-dark(#5d5d5d, #afafaf);
+  --border: light-dark(rgb(13 13 13 / 10%), rgb(255 255 255 / 12%));
+  --input: light-dark(rgb(13 13 13 / 16%), rgb(255 255 255 / 25%));
+  --input-hover: light-dark(rgb(13 13 13 / 20%), rgb(255 255 255 / 30%));
+  --input-focus: light-dark(rgb(13 13 13 / 55%), rgb(255 255 255 / 60%));
+  --choice-edge: light-dark(#888, #949494);
 
-  /* Ink actions, blue selection and keyboard focus */
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --primary-hover: light-dark(#303034, #e6e6e8);
-  --brand: light-dark(#087bb9, #55befe);
+  --primary: light-dark(#181818, #f3f3f3);
+  --primary-foreground: light-dark(#fff, #0d0d0d);
+  --primary-hover: light-dark(#303030, #ededed);
+  --primary-active: light-dark(#414141, #dcdcdc);
+  --soft: light-dark(rgb(13 13 13 / 8%), rgb(255 255 255 / 12%));
+  --soft-hover: light-dark(rgb(13 13 13 / 12%), rgb(255 255 255 / 16%));
+  --soft-active: light-dark(rgb(13 13 13 / 16%), rgb(255 255 255 / 20%));
+  --brand: light-dark(#0169cc, #0285ff);
   --brand-foreground: light-dark(#fff, #0b1b25);
   --brand-soft: light-dark(#e1f2fd, #11334b);
   --brand-text: light-dark(#00699e, #61c8ff);
@@ -82,13 +95,23 @@
   --success-soft: light-dark(#e8f7ee, #17382b);
 
   /* Only floating surfaces cast a broad shadow. */
-  --elevation-control: 0 1px 2px #00000008, 0 2px 8px #00000004;
-  --elevation-primary: inset 0 1px 0 #ffffff1c, 0 1px 2px #0000000d;
-  --elevation-input: inset 0 1px 2px light-dark(#00000004, #00000014);
-  --elevation-card: 0 1px 2px light-dark(#00000003, #00000024);
+  --elevation-control: 0 1px 2px -1px light-dark(#00000014, #0003);
+  --elevation-primary: 0 0 transparent;
+  --elevation-input: 0 0 transparent;
+  --elevation-card: var(--elevation-control);
+  --overlay-edge: 1px;
+  --overlay-line: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+  --overlay-shadow: light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 20%));
   --elevation-overlay:
-    0 1px 2px light-dark(#00000008, #00000033), 0 4px 12px light-dark(#00000006, #00000026),
-    0 12px 32px -12px light-dark(#0000001a, #00000066);
+    0 10px 15px -3px var(--overlay-shadow), 0 4px 6px -4px var(--overlay-shadow),
+    0 0 0 var(--overlay-edge) var(--overlay-line);
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --overlay-edge: 0.5px;
+    --overlay-line: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  }
 }
 
 :root,
@@ -153,6 +176,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-hover: var(--input-hover);
+  --color-input-focus: var(--input-focus);
+  --color-soft: var(--soft);
+  --color-choice-edge: var(--choice-edge);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);

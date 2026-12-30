@@ -1,28 +1,31 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { Children, type ReactNode } from 'react'
 
 import { cn } from '#/lib/utils'
 
-import { controlSizes, iconButtonSizes } from './controlSizes'
+import styles from './button.module.css'
+import { buttonSizes, iconButtonSizes } from './controlSizes'
 import { mergeClassName } from './mergeClassName'
 
 const baseButtonVariants = cva(
-  'inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center border border-transparent leading-snug font-medium tracking-[-0.015em] wrap-anywhere transition-[color,background-color,border-color,box-shadow,scale] motion-reduce:transition-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:not-disabled:not-data-disabled:active:scale-[0.98] disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled)',
+  [
+    styles.button,
+    'relative inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center gap-1.5 leading-snug font-medium tracking-normal wrap-anywhere select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled) forced-colors:border',
+  ],
   {
     variants: {
       variant: {
-        default:
-          'rounded-full bg-primary text-primary-foreground shadow-primary not-data-disabled:hover:bg-primary-hover',
-        secondary:
-          'rounded-lg bg-secondary text-secondary-foreground not-data-disabled:hover:bg-accent',
-        outline:
-          'rounded-full border-border bg-card text-foreground shadow-control not-data-disabled:hover:bg-accent aria-pressed:border-brand/20 aria-pressed:bg-brand-soft aria-pressed:text-brand-text aria-pressed:shadow-none aria-pressed:not-data-disabled:hover:bg-brand-soft',
-        ghost:
-          'rounded-full text-muted-foreground not-data-disabled:hover:bg-accent not-data-disabled:hover:text-foreground',
-        destructive:
-          'rounded-full bg-destructive text-destructive-foreground shadow-control not-data-disabled:hover:bg-destructive/90',
+        default: [styles.solid, 'rounded-full text-primary-foreground'],
+        secondary: [styles.soft, 'rounded-lg text-foreground'],
+        outline: [styles.outline, 'rounded-full text-foreground aria-pressed:text-brand-text'],
+        ghost: [
+          styles.ghost,
+          'rounded-full text-muted-foreground not-data-disabled:hover:text-foreground aria-expanded:text-foreground',
+        ],
+        destructive: [styles.destructive, 'rounded-full text-destructive-foreground'],
       },
-      size: controlSizes,
+      size: buttonSizes,
     },
     defaultVariants: {
       variant: 'default',
@@ -46,6 +49,31 @@ export interface ButtonProps extends ButtonPrimitive.Props, ButtonVariantProps {
   loading?: boolean
 }
 
+// Keep adjacent text (e.g. a label and count) together as one flex item.
+// An element sibling lets CSS distinguish a leading icon from a trailing one.
+function buttonLabel(children: ReactNode) {
+  if (!Array.isArray(children)) return children
+  const parts: ReactNode[] = []
+  for (const child of Children.toArray(children)) {
+    const last = parts.at(-1)
+    if (typeof child === 'string' || typeof child === 'number') {
+      if (typeof last === 'string') parts[parts.length - 1] = last + child
+      else parts.push(String(child))
+    } else parts.push(child)
+  }
+  return Children.map(parts, (part) =>
+    typeof part === 'string' && part.trim() ? <span>{part}</span> : part,
+  )
+}
+
+// Apps SDK UI's press curve keeps the travel small on wide buttons.
+function pressScale(width: number) {
+  if (width <= 80) return 0.96
+  if (width <= 150) return 0.97
+  if (width <= 220) return 0.98
+  return width > 600 ? 0.995 : 0.985
+}
+
 export function Button({
   className,
   variant = 'default',
@@ -53,24 +81,27 @@ export function Button({
   loading,
   disabled,
   focusableWhenDisabled,
+  onPointerEnter,
   children,
   ...props
 }: ButtonProps) {
+  const label = buttonLabel(children)
   return (
     <ButtonPrimitive
       data-slot="button"
       {...props}
+      onPointerEnter={(event) => {
+        const target = event.currentTarget
+        target.style.setProperty('--button-press-scale', String(pressScale(target.offsetWidth)))
+        onPointerEnter?.(event)
+      }}
       disabled={loading || disabled}
       focusableWhenDisabled={focusableWhenDisabled ?? (loading && !disabled)}
       aria-busy={loading || props['aria-busy']}
-      className={mergeClassName(
-        className,
-        baseButtonVariants({ variant, size }),
-        loading && 'relative',
-      )}
+      className={mergeClassName(className, baseButtonVariants({ variant, size }))}
     >
       {loading === undefined ? (
-        children
+        label
       ) : (
         <>
           <span
@@ -79,7 +110,7 @@ export function Button({
               loading && 'opacity-0',
             )}
           >
-            {children}
+            {label}
           </span>
           {loading && (
             <span
@@ -112,7 +143,7 @@ export function IconButton({
       className={mergeClassName(
         className,
         iconButtonSizes[size ?? 'default'],
-        '[&_svg]:size-(--icon-size)',
+        '[--button-icon-size:var(--icon-size)]',
       )}
       {...props}
     />

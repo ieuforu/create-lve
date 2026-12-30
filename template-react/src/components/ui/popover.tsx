@@ -32,7 +32,7 @@ export function PopoverContent({
   ...props
 }: PopoverContentProps) {
   const baseClass =
-    'max-h-(--available-height) w-80 max-w-(--available-width) overflow-y-auto rounded-2xl wrap-anywhere border border-border bg-popover p-4 text-popover-foreground shadow-overlay outline-none'
+    'max-h-(--available-height) w-80 max-w-(--available-width) overflow-y-auto rounded-lg wrap-anywhere forced-colors:border bg-popover p-4 text-popover-foreground shadow-overlay outline-none'
 
   return (
     <PopoverPrimitive.Portal {...usePortalScope()}>

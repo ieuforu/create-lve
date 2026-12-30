@@ -76,7 +76,7 @@ function ToastList() {
             swipeDirection={['right', 'down']}
             className={cn(
               styles.root,
-              'rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay',
+              'rounded-xl forced-colors:border bg-popover p-4 text-popover-foreground shadow-overlay',
             )}
           >
             <ToastPrimitive.Content className="flex items-start gap-3">

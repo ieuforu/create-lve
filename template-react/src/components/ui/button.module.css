@@ -1,0 +1,101 @@
+/* Adapted from Apps SDK UI Button. The hit area and label stay still on press. */
+.button {
+  --button-fill: transparent;
+  isolation: isolate;
+  transition: color var(--default-transition-duration) ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: var(--button-fill);
+    transition:
+      background-color var(--default-transition-duration) ease,
+      box-shadow var(--default-transition-duration) ease,
+      transform var(--default-transition-duration) ease;
+  }
+
+  &:where([aria-expanded='true'], [data-popup-open])::before {
+    background-color: var(--button-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:where(:not(:disabled, [data-disabled])):hover::before {
+      background-color: var(--button-hover);
+    }
+  }
+
+  &:where(:not(:disabled, [data-disabled])):active::before {
+    background-color: var(--button-active);
+    transform: scale(var(--button-press-scale, 0.98));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::before {
+      transition: none;
+    }
+    &:active::before {
+      transform: none;
+    }
+  }
+
+  & svg:where(:not([data-no-autosize])) {
+    flex-shrink: 0;
+    width: var(--button-icon-size, 1.125rem);
+    height: var(--button-icon-size, 1.125rem);
+
+    &:first-child:not(:only-child) {
+      margin-inline-start: -1px;
+    }
+
+    &:last-child:not(:only-child) {
+      margin-inline-end: -1px;
+    }
+  }
+}
+
+.solid {
+  --button-fill: var(--primary);
+  --button-hover: var(--primary-hover);
+  --button-active: var(--primary-active);
+}
+
+.soft {
+  --button-fill: var(--soft);
+  --button-hover: var(--soft-hover);
+  --button-active: var(--soft-active);
+}
+
+.outline {
+  --button-hover: light-dark(rgb(13 13 13 / 2%), rgb(255 255 255 / 4%));
+  --button-active: light-dark(rgb(13 13 13 / 4%), rgb(255 255 255 / 6%));
+
+  &::before {
+    box-shadow: inset 0 0 0 1px var(--input);
+  }
+
+  &:is(:hover, [aria-expanded='true']):not(:disabled, [data-disabled])::before {
+    box-shadow: inset 0 0 0 1px var(--input-hover);
+  }
+
+  &[aria-pressed='true'] {
+    --button-fill: var(--brand-soft);
+    --button-hover: var(--brand-soft);
+    --button-active: var(--brand-soft);
+  }
+}
+
+.ghost {
+  --button-hover: var(--soft);
+  --button-active: var(--soft-hover);
+}
+
+.destructive {
+  --button-fill: var(--destructive);
+  --button-hover: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
+  --button-active: color-mix(in oklab, var(--destructive) 80%, var(--foreground));
+}
