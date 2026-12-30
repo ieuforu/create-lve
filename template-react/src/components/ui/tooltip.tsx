@@ -31,7 +31,7 @@ export function TooltipContent({
   ...props
 }: TooltipContentProps) {
   const baseClass =
-    'max-w-[min(18.75rem,var(--available-width))] rounded-md wrap-anywhere bg-popover px-3 py-2 text-sm leading-[1.45] text-popover-foreground shadow-overlay forced-colors:border'
+    'max-w-[min(18.75rem,var(--available-width))] rounded-md wrap-anywhere bg-popover px-3 py-2 text-sm/5 text-popover-foreground shadow-overlay forced-colors:border'
 
   return (
     <TooltipPrimitive.Portal {...usePortalScope()}>

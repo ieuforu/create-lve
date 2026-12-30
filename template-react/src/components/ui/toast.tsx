@@ -88,7 +88,9 @@ function ToastList() {
                   </ToastPrimitive.Title>
                 ) : null}
                 {item.description != null && item.description !== '' ? (
-                  <ToastPrimitive.Description className="text-(length:--text-compact) leading-relaxed text-muted-foreground">
+                  <ToastPrimitive.Description
+                    className={cn(typography.description, 'text-muted-foreground')}
+                  >
                     {item.description}
                   </ToastPrimitive.Description>
                 ) : null}

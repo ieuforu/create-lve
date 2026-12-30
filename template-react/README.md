@@ -169,8 +169,27 @@ import { cn } from '#/lib/utils'
 ```
 
 Use `value="default"` inside a compact scope to restore regular controls.
-Typography roles are plain class strings. Use `heading`, `title`, `subtitle`,
-`body`, `description`, `label`, `caption` and `code` on semantic elements.
+
+Typography roles pair size with line height in rem. Choose the HTML heading
+level from the document structure. Use `cn` to add color or alignment.
+
+| Role          | Size / line height at 16px root | Weight |
+| ------------- | ------------------------------- | ------ |
+| `heading`     | 24 / 28                         | 600    |
+| `title`       | 18 / 26                         | 600    |
+| `subtitle`    | 16 / 24                         | 600    |
+| `body`        | 16 / 24                         | 400    |
+| `description` | 14 / 20                         | 400    |
+| `label`       | 14 / 20                         | 500    |
+| `caption`     | 12 / 18                         | 400    |
+| `code`        | 13 / 20                         | 400    |
+
+Keep normal letter spacing for mixed scripts. Set `lang` on the page or
+passage so the browser can apply language-specific line breaks. Density
+changes control padding and minimum heights independently of text size.
+For buttons and fields the three steps are 13 / 18, 14 / 20 and 15 / 22.
+The large control keeps the `--text-body` token. Editable inputs use 16 / 24
+on coarse pointers.
 
 ## Toolbars
 

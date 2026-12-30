@@ -11,7 +11,7 @@ import { mergeClassName } from './mergeClassName'
 const baseButtonVariants = cva(
   [
     styles.button,
-    'relative inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center gap-1.5 leading-snug font-medium tracking-normal wrap-anywhere select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled) forced-colors:border',
+    'relative inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center gap-1.5 font-medium tracking-normal wrap-anywhere select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled) forced-colors:border',
   ],
   {
     variants: {

@@ -1,8 +1,8 @@
 // Shared by Button, Input and SelectTrigger. Let wrapped labels grow.
 export const controlSizes = {
-  sm: 'min-h-(--control-sm) py-(--control-padding-y-sm) text-(length:--text-compact)',
-  default: 'min-h-(--control-md) py-1 text-sm',
-  lg: 'min-h-(--control-lg) py-(--control-padding-y-lg) text-(length:--text-body)',
+  sm: 'min-h-(--control-sm) py-(--control-padding-y-sm) text-(length:--text-compact)/4.5',
+  default: 'min-h-(--control-md) py-1 text-sm/5',
+  lg: 'min-h-(--control-lg) py-(--control-padding-y-lg) text-(length:--text-body)/5.5',
 } as const
 
 export const buttonSizes = {

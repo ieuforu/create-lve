@@ -5,6 +5,36 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/contracts')
 })
 
+test('type roles retain their size, leading and weight with a color utility and larger text', async ({
+  page,
+}) => {
+  const sample = page.getByTestId('type-scale')
+  for (const scale of [1, 1.25]) {
+    await page.evaluate(`document.documentElement.style.fontSize = "${scale * 100}%"`)
+    for (const [role, size, line, weight] of [
+      ['heading', 24, 28, 600],
+      ['title', 18, 26, 600],
+      ['subtitle', 16, 24, 600],
+      ['body', 16, 24, 400],
+      ['description', 14, 20, 400],
+      ['label', 14, 20, 500],
+      ['caption', 12, 18, 400],
+      ['code', 13, 20, 400],
+    ] as const) {
+      const text = sample.locator('[data-type="' + role + '"]')
+      await expect(text).toHaveCSS('font-size', scale * size + 'px')
+      await expect(text).toHaveCSS('line-height', scale * line + 'px')
+      await expect(text).toHaveCSS('font-weight', String(weight))
+      await expect(text).toHaveCSS('letter-spacing', 'normal')
+    }
+    expect(
+      await page.evaluate(
+        `[...document.querySelectorAll('[data-type]')].every(el => el.scrollWidth <= el.clientWidth)`,
+      ),
+    ).toBe(true)
+  }
+})
+
 test('busy action keeps its name, focus and width and ignores repeat activation', async ({
   page,
 }) => {
@@ -29,19 +59,25 @@ for (const colorScheme of ['light', 'dark'] as const) {
     async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       await page.setViewportSize({ width: 320, height: 760 })
-      for (const [size, px] of [
-        ['sm', 32],
-        ['default', 36],
-        ['lg', 40],
+      for (const [size, px, line] of [
+        ['sm', 32, 18],
+        ['default', 36, 20],
+        ['lg', 40, 22],
       ] as const) {
         const row = page.getByTestId(size)
+        await expect(page.getByRole('button', { name: 'Compact ' + size })).toHaveCSS(
+          'line-height',
+          line + 'px',
+        )
         const icon = row.getByRole('button', { name: 'Add ' + size })
         await expect(icon).toHaveCSS('width', px + 'px')
         await expect(icon).toHaveCSS('height', px + 'px')
         await expect(icon.locator('svg')).toHaveCSS('width', '16px')
         for (const role of ['textbox', 'combobox'] as const) {
-          await expect(row.getByRole(role)).toHaveCSS('min-height', px + 'px')
           const field = row.getByRole(role)
+          await expect(field).toHaveCSS('min-height', px + 'px')
+          await expect(field).toHaveCSS('line-height', line + 'px')
+          await expect(field).toHaveCSS('height', px + 'px')
           if (role === 'textbox') {
             await expect(field).toHaveCSS('border-radius', size === 'lg' ? '12px' : '8px')
             const inset = { sm: 10, default: 12, lg: 16 }[size]
@@ -184,7 +220,7 @@ test('compact sizing is local, resets in a nested region and crosses a menu port
   await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCSS('height', '36px')
   await expect(page.getByLabel('Compact input')).toHaveCSS('min-height', '32px')
   const body = page.getByText('Compact region')
-  await expect(body).toHaveCSS('font-size', '15px')
+  await expect(body).toHaveCSS('font-size', '16px')
   await expect(body).toHaveClass(/text-muted-foreground/)
   await page.getByRole('button', { name: 'Compact menu' }).click()
   await expect(page.getByRole('menuitem', { name: 'Compact item' })).toHaveCSS('height', '32px')
@@ -221,6 +257,11 @@ test.describe('touch sizing', () => {
   test('short viewports keep the dialog footer reachable and touch targets large', async ({
     page,
   }) => {
+    for (const size of ['sm', 'default', 'lg']) {
+      const input = page.getByLabel('Name ' + size)
+      await expect(input).toHaveCSS('font-size', '16px')
+      await expect(input).toHaveCSS('line-height', '24px')
+    }
     const tabs = page.getByRole('tablist', { name: 'Workspace sections' })
     await expect(tabs.getByRole('tab', { name: 'Settings' })).toHaveCSS('height', '44px')
     await page.setViewportSize({ width: 320, height: 320 })
@@ -265,6 +306,10 @@ test('only the button surface responds to pressure and icons align with labels',
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await add.hover()
   const before = await icon.boundingBox()
+  const label = await add.locator('span').boundingBox()
+  if (!before || !label) throw new Error('Expected a visible button icon and label')
+  expect(label.height).toBe(20)
+  expect(label.y + label.height / 2).toBe(before.y + before.height / 2)
   await page.mouse.down()
   await expect.poll(surface).toMatch(/^matrix\(0\.97,/)
   expect(await icon.boundingBox()).toEqual(before)

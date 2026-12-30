@@ -163,6 +163,13 @@ export function MintChecks() {
           </Menu>
         </ThemeScope>
       </ThemeScope>
+      <div data-testid="type-scale" lang="zh-CN" className="grid max-w-60">
+        {Object.entries(typography).map(([role, style]) => (
+          <p key={role} data-type={role} className={cn(style, 'text-muted-foreground')}>
+            本周完成 12 次 Build，等待发布。
+          </p>
+        ))}
+      </div>
       <ResponsiveChecks />
       <Segments name="Period" />
       <Segments name="Small period" size="sm" />
