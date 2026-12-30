@@ -169,3 +169,28 @@ it('opens absolute web links in a protected tab unless the caller opts out', () 
   expect(link).toHaveAttribute('target', '_self')
   expect(link).not.toHaveAttribute('rel')
 })
+
+it('defaults to three lines and clamps malformed row counts', () => {
+  const { rerender } = render(<Textarea />)
+  const field = screen.getByRole('textbox')
+  expect(field).toHaveAttribute('rows', '3')
+  rerender(<Textarea rows={Infinity} autoResize maxRows={1} />)
+  expect(field).toHaveAttribute('rows', '3')
+  expect(field.style.minHeight).toContain('3lh')
+  expect(field.style.maxHeight).toContain('3lh')
+})
+
+it('keeps optical alignment and shape on the field surface with and without adornments', () => {
+  const { rerender } = render(<Input pill opticallyAlign="end" gutterSize="xs" />)
+  const plain = screen.getByRole('textbox')
+  expect(plain).toHaveClass('rounded-full', '-me-(--field-gutter)', '[--field-gutter:0.5rem]')
+  expect(plain).not.toHaveAttribute('gutterSize')
+  rerender(<Input startAdornment="From" opticallyAlign="start" gutterSize="lg" />)
+  const adorned = screen.getByRole('textbox')
+  expect(adorned.parentElement).toHaveClass(
+    'rounded-md',
+    '-ms-(--field-gutter)',
+    '[--field-gutter:0.875rem]',
+  )
+  expect(adorned).not.toHaveClass('-ms-(--field-gutter)')
+})

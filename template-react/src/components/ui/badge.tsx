@@ -2,11 +2,14 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
+import { inlineLabel } from './inlineLabel'
+import { Spinner } from './spinner'
 import styles from './statusTone.module.css'
 
 const baseBadgeVariants = cva(
   [
     'inline-flex min-w-0 max-w-full items-center justify-center gap-1 rounded-sm px-(--badge-inset) align-middle font-semibold wrap-anywhere forced-colors:outline',
+    '[&>svg:first-child:not(:only-child)]:-ms-px [&>svg:last-child:not(:only-child)]:-me-px',
     '[&>svg]:shrink-0 [&>svg:not([data-no-autosize])]:size-(--badge-icon-size)',
   ],
   {
@@ -71,6 +74,8 @@ const dotVariants = cva('size-1.5 shrink-0 rounded-full', {
 
 export interface BadgeProps extends ComponentProps<'span'>, BadgeVariantProps {
   dot?: boolean
+  /** Replace the status dot with a spinner while keeping the label readable. */
+  loading?: boolean
 }
 
 export function Badge({
@@ -80,6 +85,7 @@ export function Badge({
   align,
   pill,
   dot = false,
+  loading = false,
   children,
   ...props
 }: BadgeProps) {
@@ -89,9 +95,14 @@ export function Badge({
       data-variant={variant}
       className={badgeVariants({ variant, size, align, pill, className })}
       {...props}
+      aria-busy={loading || props['aria-busy']}
     >
-      {dot && <span aria-hidden="true" className={dotVariants({ variant })} />}
-      {children}
+      {loading ? (
+        <Spinner size={size === 'lg' ? 14 : 12} className="me-0.5" />
+      ) : dot ? (
+        <span aria-hidden="true" className={dotVariants({ variant })} />
+      ) : null}
+      {inlineLabel(children)}
     </span>
   )
 }

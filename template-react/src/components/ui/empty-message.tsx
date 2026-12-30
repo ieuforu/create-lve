@@ -5,6 +5,10 @@ import { typography } from './typography'
 
 export interface EmptyMessageProps {
   title?: string
+  tone?: 'neutral' | 'warning' | 'danger'
+  iconSize?: 'sm' | 'md'
+  /** Use absolute only inside a positioned, otherwise empty container. */
+  fill?: 'none' | 'static' | 'absolute'
   description?: string
   /** Decorative. Put interactive elements in actions. */
   icon?: ReactNode
@@ -12,12 +16,26 @@ export interface EmptyMessageProps {
   className?: string
 }
 
-export function EmptyMessage({ title, description, icon, actions, className }: EmptyMessageProps) {
+export function EmptyMessage({
+  title,
+  description,
+  icon,
+  actions,
+  className,
+  tone = 'neutral',
+  iconSize = 'md',
+  fill = 'none',
+}: EmptyMessageProps) {
   return (
     <div
       data-slot="empty-message"
+      data-tone={tone}
       className={cn(
         'flex min-w-0 flex-col items-center justify-center py-6 text-center text-balance wrap-anywhere text-foreground',
+        fill === 'static' && 'size-full',
+        fill === 'absolute' && 'absolute inset-0 overflow-auto',
+        tone === 'warning' && 'text-warning',
+        tone === 'danger' && 'text-destructive',
         className,
       )}
     >
@@ -25,7 +43,15 @@ export function EmptyMessage({ title, description, icon, actions, className }: E
         <div
           data-slot="empty-message-icon"
           aria-hidden="true"
-          className="mb-3 grid size-10 shrink-0 place-items-center rounded-lg bg-soft text-muted-foreground"
+          className={cn(
+            'mb-3 grid shrink-0 place-items-center rounded-md',
+            iconSize === 'sm'
+              ? 'size-8 [&>svg:not([data-no-autosize])]:size-5'
+              : 'size-10 [&>svg:not([data-no-autosize])]:size-6',
+            tone === 'neutral' && 'bg-soft text-muted-foreground',
+            tone === 'warning' && 'bg-warning-soft',
+            tone === 'danger' && 'bg-destructive-soft',
+          )}
         >
           {icon}
         </div>
@@ -41,7 +67,7 @@ export function EmptyMessage({ title, description, icon, actions, className }: E
           className={cn(
             typography.description,
             'm-0 max-w-[min(100%,40ch)] text-balance text-muted-foreground',
-            title && 'mt-1',
+            title && 'mt-1.5',
           )}
         >
           {description}

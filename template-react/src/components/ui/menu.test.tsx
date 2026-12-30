@@ -3,7 +3,11 @@ import { expect, it, vi } from 'vitest'
 
 import {
   Menu,
+  MenuCheckboxItem,
   MenuContent,
+  MenuLinkItem,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuItem,
   MenuSub,
   MenuSubContent,
@@ -70,4 +74,41 @@ it('preserves the change callback and restores keyboard focus styling after a po
   expect(info).toHaveAttribute('data-popup-pointer-return')
   fireEvent.keyDown(info, { key: 'Tab' })
   expect(info).not.toHaveAttribute('data-popup-pointer-return')
+})
+
+it('skips disabled items in mixed menus and keeps multi-choice menus open on request', async () => {
+  const onChoice = vi.fn()
+  render(
+    <Menu>
+      <MenuTrigger>Settings</MenuTrigger>
+      <MenuContent>
+        <MenuLinkItem href="https://example.org" rel="opener">
+          Help
+        </MenuLinkItem>
+        <MenuItem disabled>Locked</MenuItem>
+        <MenuCheckboxItem closeOnClick={false}>Preview</MenuCheckboxItem>
+        <MenuRadioGroup defaultValue="light" onValueChange={onChoice}>
+          <MenuRadioItem value="light">Light</MenuRadioItem>
+          <MenuRadioItem value="dark">Dark</MenuRadioItem>
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>,
+  )
+  const trigger = screen.getByRole('button', { name: 'Settings' })
+  fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+  const help = await screen.findByRole('menuitem', { name: 'Help' })
+  await waitFor(() => expect(help).toHaveFocus())
+  expect(help).toHaveAttribute('target', '_blank')
+  expect(help).toHaveAttribute('rel', 'noopener noreferrer')
+  fireEvent.keyDown(help, { key: 'ArrowDown' })
+  const preview = screen.getByRole('menuitemcheckbox', { name: 'Preview' })
+  await waitFor(() => expect(preview).toHaveFocus())
+  fireEvent.click(preview)
+  expect(preview).toBeChecked()
+  fireEvent.keyDown(preview, { key: 'ArrowUp' })
+  await waitFor(() => expect(help).toHaveFocus())
+  expect(screen.getByRole('menuitemradio', { name: 'Light' })).toBeChecked()
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Dark' }))
+  expect(onChoice).toHaveBeenCalledWith('dark', expect.anything())
+  await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
 })

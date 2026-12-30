@@ -1,13 +1,21 @@
 const readForm = (page) =>
   page.locator('form').evaluate((form) => Object.fromEntries(new FormData(form)))
 const selected = (control) =>
-  control.evaluate((el) => el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed'))
+  control.evaluate((el) => {
+    if (el instanceof HTMLInputElement) return el.indeterminate ? 'mixed' : String(el.checked)
+    return el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed')
+  })
 const focused = (control) => control.evaluate((el) => el === document.activeElement)
 // Radix single toggles expose radio/checked. Base UI exposes button/pressed.
 const option = (page, name) =>
   page.getByRole('radio', { name }).or(page.getByRole('button', { name }))
 const handle = (page) => page.getByRole('slider')
-const level = (page) => handle(page).getAttribute('aria-valuenow')
+const level = (page) =>
+  handle(page).evaluate((el) =>
+    el instanceof HTMLInputElement && el.type === 'range'
+      ? el.value
+      : el.getAttribute('aria-valuenow'),
+  )
 async function labelClick(page, name) {
   const label = page.locator('label').filter({ hasText: name })
   // Real pointer input also reaches disabled labels, unlike locator.click().
@@ -180,16 +188,17 @@ export const cases = [
     fixture: 'levels',
     name: 'Slider • drag from halfway to three quarters',
     dark: true,
-    async run(page) {
-      const thumb = page.locator('[data-slot=slider-thumb], [role=slider]')
+    async run(page, side) {
+      // At the initial midpoint the native range thumb is centered within the input.
+      const selector =
+        side === 'solid' ? 'input[type=range]' : '[data-slot=slider-thumb], [role=slider]'
+      const thumb = page.locator(selector)
       // Radix measures the thumb after mounting and positions it on the next frame.
-      await page.waitForFunction(() => {
+      await page.waitForFunction((selector) => {
         const stage = document.getElementById('stage').getBoundingClientRect()
-        const handle = document
-          .querySelector('[data-slot=slider-thumb], [role=slider]')
-          .getBoundingClientRect()
+        const handle = document.querySelector(selector).getBoundingClientRect()
         return Math.abs(stage.x + stage.width / 2 - handle.x - handle.width / 2) < 1
-      })
+      }, selector)
       const { x, y, width, height } = await thumb.boundingBox()
       const travel = await page.locator('#stage').evaluate((el) => el.clientWidth)
       await page.mouse.move(x + width / 2, y + height / 2)

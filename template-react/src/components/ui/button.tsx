@@ -1,11 +1,13 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Children, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
+import type { ComponentProps, MouseEvent } from 'react'
 
 import { cn } from '#/lib/utils'
 
 import styles from './button.module.css'
 import { buttonSizes, iconButtonSizes } from './controlSizes'
+import { Spinner } from './spinner'
+import { inlineLabel } from './inlineLabel'
 import { isExternalHref, newTabRel } from './linkTarget'
 import { mergeClassName } from './mergeClassName'
 
@@ -72,23 +74,6 @@ export interface ButtonProps extends ButtonPrimitive.Props, ButtonAppearance {
   loading?: boolean
 }
 
-// Keep adjacent text (e.g. a label and count) together as one flex item.
-// An element sibling lets CSS distinguish a leading icon from a trailing one.
-function buttonLabel(children: ReactNode) {
-  if (!Array.isArray(children)) return children
-  const parts: ReactNode[] = []
-  for (const child of Children.toArray(children)) {
-    const last = parts.at(-1)
-    if (typeof child === 'string' || typeof child === 'number') {
-      if (typeof last === 'string') parts[parts.length - 1] = last + child
-      else parts.push(String(child))
-    } else parts.push(child)
-  }
-  return Children.map(parts, (part) =>
-    typeof part === 'string' && part.trim() ? <span>{part}</span> : part,
-  )
-}
-
 // Apps SDK UI's press curve keeps the travel small on wide buttons.
 function pressScale(width: number) {
   if (width <= 80) return 0.96
@@ -115,7 +100,7 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const label = buttonLabel(children)
+  const label = inlineLabel(children)
   return (
     <ButtonPrimitive
       data-slot="button"
@@ -126,6 +111,7 @@ export function Button({
       }}
       disabled={loading || disabled}
       focusableWhenDisabled={focusableWhenDisabled ?? (loading && !disabled)}
+      data-loading={loading || undefined}
       aria-busy={loading || props['aria-busy']}
       className={mergeClassName(
         className,
@@ -139,18 +125,12 @@ export function Button({
           <span
             className={cn(
               'inline-flex min-w-0 items-center justify-center gap-[inherit]',
-              loading && 'opacity-0',
+              styles.label,
             )}
           >
             {label}
           </span>
-          {loading && (
-            <span
-              aria-hidden="true"
-              data-slot="spinner"
-              className="absolute size-(--icon-size) rounded-full border-2 border-current border-e-transparent motion-safe:animate-spin"
-            />
-          )}
+          <Spinner className={styles.loader} />
         </>
       )}
     </ButtonPrimitive>
@@ -206,7 +186,7 @@ export function ButtonLink({
       }}
       className={buttonVariants({ variant, size, pill, block, opticallyAlign, className })}
     >
-      {buttonLabel(children)}
+      {inlineLabel(children)}
     </a>
   )
 }

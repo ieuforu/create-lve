@@ -1,4 +1,4 @@
-import { day, dayKey, firstDay, lastDay, parseDay } from './calendar'
+import { day, dayKey, firstDay, lastDay, monthStart, moveMonth, parseDay } from './calendar'
 import { CalendarField, dateCaption, type DatePickerProps } from './date-picker'
 
 export interface DateRange {
@@ -15,6 +15,8 @@ export interface DateRangePickerProps extends Omit<DatePickerProps, 'value' | 'o
   allowReverse?: boolean
   /** Dismiss the calendar after choosing a range or shortcut. */
   closeOnSelect?: boolean
+  /** Step through entire months directly from the trigger, clipped to min and max. */
+  triggerStepperUnit?: 'month'
   shortcuts?: readonly (DateRange & { label: string })[]
 }
 
@@ -33,6 +35,7 @@ export function DateRangePicker({
   maxRangeDays,
   allowReverse = false,
   closeOnSelect = false,
+  triggerStepperUnit,
   shortcuts,
   placeholder = 'Select dates',
   ...props
@@ -56,7 +59,23 @@ export function DateRangePicker({
     return { start, end }
   }
 
+  function monthRange(month: number) {
+    const start = Math.max(from, month)
+    const end = Math.min(to, moveMonth(month, 1) - day)
+    if (start <= end && end - start <= span) return { start, end }
+  }
+
   const selection = parse(value)
+  const month = triggerStepperUnit && selection ? monthStart(selection.start) : undefined
+  const fullMonth = month !== undefined ? monthRange(month) : undefined
+  const stepper =
+    month !== undefined &&
+    fullMonth &&
+    selection &&
+    selection.start === fullMonth.start &&
+    selection.end === fullMonth.end
+      ? { previous: monthRange(moveMonth(month, -1)), next: monthRange(moveMonth(month, 1)) }
+      : undefined
   const presets = shortcuts?.map((item) => ({ label: item.label, dates: parse(item) }))
   const selectedPreset =
     selection &&
@@ -83,6 +102,7 @@ export function DateRangePicker({
         allowReverse,
         closeOnSelect,
         shortcuts: presets,
+        stepper,
       }}
       onSelect={(start, end) =>
         onValueChange(

@@ -1,6 +1,7 @@
 import type { PopoverRootActions } from '@base-ui/react/popover'
 import { useLayoutEffect, useRef, useState, type AriaAttributes } from 'react'
 
+import { useBreakpoint } from '#/lib/useBreakpoint'
 import { cn } from '#/lib/utils'
 import { Button, IconButton } from './button'
 import {
@@ -84,6 +85,8 @@ export function DatePicker({
   )
 }
 
+type Interval = { start: number; end: number }
+
 interface FieldProps extends Omit<
   DatePickerProps,
   'value' | 'onValueChange' | 'min' | 'max' | 'placeholder'
@@ -99,7 +102,8 @@ interface FieldProps extends Omit<
     span: number
     allowReverse: boolean
     closeOnSelect: boolean
-    shortcuts?: { label: string; dates?: { start: number; end: number } }[]
+    stepper?: { previous?: Interval; next?: Interval }
+    shortcuts?: { label: string; dates?: Interval }[]
   }
 }
 
@@ -157,7 +161,30 @@ export function CalendarField({
     setCursor(time)
   }
 
-  const showClear = clearable && !unavailable && selected !== undefined
+  const stepper = range?.stepper
+  const monthCaption = stepper && selected !== undefined ? monthLabel.format(selected) : undefined
+  const showClear = clearable && !stepper && !unavailable && selected !== undefined
+  function stepButton(direction: 'previous' | 'next') {
+    const dates = stepper?.[direction]
+    const back = direction === 'previous'
+    return (
+      <IconButton
+        type="button"
+        size="sm"
+        aria-label={back ? 'Select previous month' : 'Select next month'}
+        disabled={unavailable || !dates}
+        focusableWhenDisabled={!unavailable}
+        className={cn('absolute z-10 size-6 text-muted-foreground', back ? 'start-1' : 'end-1')}
+        onClick={() => {
+          if (!dates) return
+          actions.current?.close()
+          onSelect(dates.start, dates.end)
+        }}
+      >
+        <Icon name={back ? 'chevronLeft' : 'chevronRight'} size={16} className="rtl:rotate-180" />
+      </IconButton>
+    )
+  }
   const trigger = (
     <PopoverTrigger
       {...aria}
@@ -180,18 +207,21 @@ export function CalendarField({
       id={id}
       disabled={unavailable}
       data-slot={range ? 'date-range-picker-trigger' : 'date-picker-trigger'}
-      aria-label={label + ', ' + dateLabel}
+      aria-label={label + ', ' + (monthCaption ?? dateLabel)}
       className={cn(
         fieldBase,
         fieldVariants.outline,
         controlSizes.default,
         'group/select inline-flex cursor-pointer items-center gap-2 rounded-full ps-[calc(4*var(--spacing)-1px)] pe-[calc(3.5*var(--spacing)-1px)] text-start font-medium tabular-nums transition-colors select-none focus-visible:outline-2 data-pointer:focus-visible:outline-none focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:focus-visible:outline-input-invalid',
         selected === undefined && 'text-muted-foreground',
+        stepper && 'px-8 text-center',
       )}
     >
-      {triggerShowIcon && <Icon name="calendar" size={18} className="-ms-1 shrink-0" />}
-      <span className={cn('min-w-0 flex-1 wrap-anywhere', showClear && 'pe-6')}>{caption}</span>
-      <SelectIndicator />
+      {!stepper && triggerShowIcon && <Icon name="calendar" size={18} className="-ms-1 shrink-0" />}
+      <span className={cn('min-w-0 flex-1 wrap-anywhere', showClear && 'pe-6')}>
+        {monthCaption ?? caption}
+      </span>
+      {!stepper && <SelectIndicator />}
     </PopoverTrigger>
   )
 
@@ -207,9 +237,11 @@ export function CalendarField({
         setCursor(selected ?? now)
       }}
     >
-      {clearable ? (
+      {clearable || range ? (
         <span className="relative inline-flex w-full min-w-0 items-center">
+          {stepper && stepButton('previous')}
           {trigger}
+          {stepper && stepButton('next')}
           {showClear && (
             <IconButton
               type="button"
@@ -253,12 +285,13 @@ export function CalendarField({
         finalFocus={!pointer}
         className={cn(
           styles.calendar,
-          'w-[min(14.625rem,100dvw-16px)] rounded-lg px-3 pt-2.5 pb-3 tabular-nums',
+          'w-(--calendar-width) rounded-lg px-3 pt-2.5 pb-3 tabular-nums',
         )}
       >
         <Calendar
           from={lower}
           to={upper}
+          max={to}
           today={today}
           showFooter={!!range || !clearable || (today >= lower && today <= upper)}
           selected={selected}
@@ -278,6 +311,7 @@ export function CalendarField({
 interface CalendarProps {
   from: number
   to: number
+  max: number
   today: number
   showFooter: boolean
   selected?: number
@@ -293,6 +327,7 @@ interface CalendarProps {
 function Calendar({
   from,
   to,
+  max,
   today,
   showFooter,
   selected,
@@ -309,55 +344,70 @@ function Calendar({
   const low =
     anchor === undefined ? selected : range?.allowReverse ? Math.min(anchor, preview) : anchor
   const high = anchor === undefined ? (range?.end ?? selected) : Math.max(anchor, preview)
-  const month = monthStart(cursor)
-  const start = weekStart(month)
-  const nextMonth = moveMonth(month, 1)
-  const weeks = Math.ceil((nextMonth - start) / (7 * day))
-  const heading = monthLabel.format(cursor)
+  const paired = useBreakpoint('phone') && !!range
+  const sidebar = useBreakpoint('md') && !!range?.shortcuts?.length
+  // Moving between visible dates must not advance the viewport. Only the
+  // absolute maximum can shift the initial pair, never a draft's day limit.
+  const [cursorOnRight, setCursorOnRight] = useState(false)
+  const currentMonth = monthStart(cursor)
+  const left =
+    paired && (cursorOnRight || currentMonth === monthStart(max))
+      ? Math.max(firstDay, moveMonth(currentMonth, -1))
+      : currentMonth
+  const second = moveMonth(left, 1)
+  const afterLast = paired ? moveMonth(second, 1) : second
+  const months = paired ? [left, second] : [left]
   const focusAfterMove = useRef(false)
+  const dayFocused = useRef(false)
+  const grids = useRef<HTMLDivElement>(null)
+  const prior = useRef({ left, paired })
+
   useLayoutEffect(() => {
-    if (focusAfterMove.current) active.current?.focus()
+    const previous = prior.current
+    prior.current = { left, paired }
+    if (focusAfterMove.current || (paired !== previous.paired && dayFocused.current))
+      active.current?.focus()
     focusAfterMove.current = false
-  }, [cursor, active, anchor])
+    const node = grids.current
+    if (
+      !node?.animate ||
+      left === previous.left ||
+      paired !== previous.paired ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    )
+      return
+    // Move only the live grids. A reversal cancels the previous animation
+    // without mounting stale dates, duplicate tab stops or an exiting grid.
+    const slide = node.animate(
+      [
+        { transform: 'translateX(' + (left > previous.left ? 12 : -12) + 'px)', opacity: 0.6 },
+        { transform: 'translateX(0)', opacity: 1 },
+      ],
+      {
+        duration: 250,
+        easing: getComputedStyle(node).getPropertyValue('--ease-emphasized').trim() || 'ease-out',
+      },
+    )
+    return () => slide.cancel()
+  }, [cursor, active, anchor, left, paired])
 
   function changeMonth(delta: number) {
-    const target = moveMonth(cursor, delta)
-    // Keep focus in the popup when the boundary disables the pressed arrow.
-    focusAfterMove.current = monthStart(target) === monthStart(delta < 0 ? from : to)
-    setCursor(target)
+    setHover(undefined)
+    setCursorOnRight(paired && currentMonth === second)
+    // Keep focus inside the popup if the pressed arrow becomes disabled.
+    focusAfterMove.current = delta < 0 ? moveMonth(left, -1) <= from : moveMonth(afterLast, 1) > to
+    setCursor(moveMonth(cursor, delta))
   }
 
-  return (
-    <div dir="ltr" className="@container">
-      <div className="-mx-0.5 mb-1.5 flex min-h-7 items-center justify-between gap-1">
-        <IconButton
-          size="sm"
-          aria-label="Previous month"
-          className="data-disabled:text-foreground"
-          disabled={month <= from}
-          onClick={() => changeMonth(-1)}
-        >
-          <Icon name="chevronLeft" />
-        </IconButton>
-        <div
-          aria-live="polite"
-          className="text-center text-(length:--text-compact) leading-snug font-semibold"
-        >
-          {heading}
-        </div>
-        <IconButton
-          size="sm"
-          aria-label="Next month"
-          className="data-disabled:text-foreground"
-          disabled={nextMonth > to}
-          onClick={() => changeMonth(1)}
-        >
-          <Icon name="chevronRight" />
-        </IconButton>
-      </div>
+  function renderGrid(month: number, index: number) {
+    const start = weekStart(month)
+    const nextMonth = moveMonth(month, 1)
+    const weeks = Math.ceil((nextMonth - start) / (7 * day))
+    return (
       <table
+        key={index}
         role="grid"
-        aria-label={heading}
+        aria-label={monthLabel.format(month)}
         aria-multiselectable={range ? true : undefined}
         onPointerLeave={() => setHover(undefined)}
         onKeyDownCapture={() => setHover(undefined)}
@@ -372,7 +422,7 @@ function Calendar({
                 abbr={name}
                 className={cn(
                   typography.caption,
-                  'h-8 pb-0.5 text-[min(.75rem,5dvw)] leading-none tracking-normal whitespace-nowrap text-muted-foreground',
+                  'text-[min(.75rem,5dvw)] leading-none tracking-normal whitespace-nowrap text-muted-foreground',
                 )}
               >
                 {name[0]}
@@ -399,6 +449,10 @@ function Calendar({
                     className={cn(
                       inside && low !== high && 'bg-soft forced-colors:underline',
                       time === low && 'rounded-l-full',
+                      !chosen && i === 0 && 'rounded-l-sm',
+                      !chosen && i === 6 && 'rounded-r-sm',
+                      inside && time === month && low < time && styles.continuedStart,
+                      inside && time === nextMonth - day && high > time && styles.continuedEnd,
                       time === high && 'rounded-r-full',
                     )}
                   >
@@ -428,6 +482,7 @@ function Calendar({
                       }
                       onClick={() => {
                         if (range) {
+                          setCursorOnRight(paired && time >= second)
                           focusAfterMove.current = true
                           setHover(undefined)
                         }
@@ -440,6 +495,7 @@ function Calendar({
                         const target = Math.min(to, Math.max(from, next))
                         if (target === cursor) return
                         focusAfterMove.current = true
+                        setCursorOnRight(paired && target >= second)
                         setCursor(target)
                       }}
                     >
@@ -452,18 +508,79 @@ function Calendar({
           ))}
         </tbody>
       </table>
+    )
+  }
+
+  return (
+    <div
+      dir="ltr"
+      className={styles.layout}
+      data-paired={paired || undefined}
+      data-sidebar={sidebar || undefined}
+      onFocusCapture={(event) => {
+        dayFocused.current = event.target.hasAttribute('data-date')
+      }}
+    >
+      <div className="min-w-0 @container">
+        <div className="relative mb-1.5">
+          <IconButton
+            size="sm"
+            aria-label="Previous month"
+            className="absolute top-1/2 -left-0.5 -translate-y-1/2 data-disabled:text-foreground"
+            disabled={left <= from}
+            onClick={() => changeMonth(-1)}
+          >
+            <Icon name="chevronLeft" />
+          </IconButton>
+          <div aria-live="polite" aria-atomic="true" className={styles.columns}>
+            {months.map((month) => (
+              <div
+                key={month}
+                className="flex min-h-7 items-center justify-center px-6 text-center text-(length:--text-compact) leading-snug font-semibold"
+              >
+                {monthLabel.format(month)}
+              </div>
+            ))}
+          </div>
+          <IconButton
+            size="sm"
+            aria-label="Next month"
+            className="absolute top-1/2 -right-0.5 -translate-y-1/2 data-disabled:text-foreground"
+            disabled={afterLast > to}
+            onClick={() => changeMonth(1)}
+          >
+            <Icon name="chevronRight" />
+          </IconButton>
+        </div>
+        <div ref={grids} className={styles.columns}>
+          {months.map(renderGrid)}
+        </div>
+      </div>
       {!!range?.shortcuts?.length && (
-        <div className="flex flex-wrap items-center gap-1 pt-1">
+        <div className={styles.shortcuts}>
           {range.shortcuts.map(({ label, dates }) => (
             <Button
               key={label}
-              size="sm"
-              variant="secondary"
+              size={sidebar ? 'default' : 'sm'}
+              variant={sidebar ? 'ghost' : 'secondary'}
+              pill={!sidebar}
+              className={
+                sidebar
+                  ? 'justify-between text-start text-foreground aria-pressed:bg-soft'
+                  : undefined
+              }
               disabled={!dates}
               aria-pressed={!!dates && dates.start === selected && dates.end === range.end}
-              onClick={() => dates && commit(dates.start, dates.end)}
+              onClick={() => {
+                if (!dates) return
+                setCursorOnRight(paired && monthStart(dates.start) === second)
+                commit(dates.start, dates.end)
+              }}
             >
               {label}
+              {sidebar && dates && dates.start === selected && dates.end === range.end && (
+                <Icon name="check" size={16} />
+              )}
             </Button>
           ))}
         </div>

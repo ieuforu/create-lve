@@ -84,6 +84,13 @@ export function tagKey(
       target.click()
       return true
     }
+    // Home and End remain native text-editing commands in the draft.
+    if (key === 'Home' || key === 'End') {
+      const buttons = input.closest('[data-tag-input]')?.querySelectorAll('button')
+      if (!buttons?.length) return false
+      buttons[key === 'Home' ? 0 : buttons.length - 1]?.focus()
+      return true
+    }
     if (key === 'Escape') {
       input.focus()
       return true

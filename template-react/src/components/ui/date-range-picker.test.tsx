@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
 import { DateRangePicker } from './date-range-picker'
@@ -154,4 +154,77 @@ it('restarts an earlier draft, then keeps the calendar open for another range', 
   expect(cell('2024-02-23')).toHaveFocus()
   fireEvent.keyDown(cell('2024-02-23'), { key: 'ArrowRight' })
   expect(cell('2024-02-24')).toHaveFocus()
+})
+
+it('keeps one calendar tab stop and the same draft while crossing grids and resizing', async () => {
+  const root = document.documentElement.style
+  root.setProperty('--breakpoint-phone', '36rem')
+  const media = Object.assign(new EventTarget(), { matches: true })
+  vi.stubGlobal('matchMedia', (query: string) =>
+    query === '(min-width: 36rem)' ? media : Object.assign(new EventTarget(), { matches: false }),
+  )
+  const changed = vi.fn()
+  try {
+    render(
+      <DateRangePicker
+        {...field}
+        value={{ start: '2024-03-01', end: '2024-03-02' }}
+        maxRangeDays={2}
+        onValueChange={changed}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button'))
+    const feb = await screen.findByRole('grid', { name: 'February 2024' })
+    expect(screen.getByRole('grid', { name: 'March 2024' })).toBeInTheDocument()
+    const first = screen.getByRole('button', { name: 'February 29, 2024' })
+    const next = screen.getByRole('button', { name: 'March 1, 2024' })
+    await waitFor(() => expect(next).toHaveFocus())
+    fireEvent.keyDown(next, { key: 'ArrowLeft' })
+    expect(first).toHaveFocus()
+    fireEvent.click(first)
+    expect(screen.getByRole('button', { name: 'March 2, 2024' })).toBeDisabled()
+    fireEvent.keyDown(first, { key: 'ArrowRight' })
+    expect(next).toHaveFocus()
+    expect(feb).toHaveAccessibleName('February 2024')
+    expect(document.querySelectorAll('[data-date][tabindex="0"]')).toHaveLength(1)
+    act(() => {
+      media.matches = false
+      media.dispatchEvent(new Event('change'))
+    })
+    expect(screen.getByRole('grid')).toHaveAccessibleName('March 2024')
+    expect(cell('2024-03-01')).toHaveFocus()
+    fireEvent.click(cell('2024-03-01'))
+    expect(changed).toHaveBeenCalledExactlyOnceWith({ start: '2024-02-29', end: '2024-03-01' })
+  } finally {
+    vi.unstubAllGlobals()
+    root.removeProperty('--breakpoint-phone')
+  }
+})
+
+it('steps by whole months without opening, respecting bounds and the inclusive cap', () => {
+  const change = vi.fn()
+  const props = {
+    label: 'Trip',
+    min: '2024-01-20',
+    max: '2024-03-30',
+    triggerStepperUnit: 'month' as const,
+    value: { start: '2024-02-01', end: '2024-02-29' },
+    onValueChange: change,
+  }
+  const view = render(<DateRangePicker {...props} />)
+  const next = screen.getByRole('button', { name: 'Select next month' })
+  const trigger = screen.getByRole('button', { name: 'Trip, February 2024' })
+  expect(trigger).toHaveTextContent('February 2024')
+  fireEvent.click(screen.getByRole('button', { name: 'Select previous month' }))
+  expect(change).toHaveBeenCalledExactlyOnceWith({ start: '2024-01-20', end: '2024-01-31' })
+  fireEvent.click(next)
+  expect(change).toHaveBeenLastCalledWith({ start: '2024-03-01', end: '2024-03-30' })
+  view.rerender(<DateRangePicker {...props} maxRangeDays={29} />)
+  expect(next).toHaveAttribute('aria-disabled', 'true')
+  fireEvent.click(next)
+  expect(change).toHaveBeenCalledTimes(2)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  view.rerender(<DateRangePicker {...props} value={value} />)
+  expect(screen.getByRole('button')).toBe(trigger)
+  expect(trigger).toHaveTextContent('02/28/24 - 03/01/24')
 })

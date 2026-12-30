@@ -163,18 +163,22 @@ keyboard focus while preventing repeat activation.
 ### Fields and feedback
 
 - Use `Input` with `startAdornment` or `endAdornment` for icons and units. Clicking a gutter places the caret at that edge. Use `autoSelect` on `Input` or `Textarea` for inline renaming. Bind `value` and pass `onClear={() => setQuery('')}` for a clear action. A controlled `SelectTrigger` can use `onClear={() => setValue(null)}`. Use `clearLabel` to localize the action.
-- Use `<Textarea rows={3} autoResize maxRows={7} />` for notes. Extra lines scroll within the field. Without `autoResize` users can drag the bottom edge.
-- Use `TagInput` with `label`, `value` and `onValueChange` for free-form strings. Enter, commas, Space and Tab commit tags. Use `allowSpaces` for typed phrases. Multiline pastes skip duplicates and preserve excess text when `maxTags` is reached. An empty Backspace focuses the last tag before deleting it on the next press.
+- Use `<Textarea autoResize maxRows={7} />` for notes. The default height is three rows. Extra lines scroll within the field. Without `autoResize` users can drag the bottom edge.
+- Use `TagInput` with `label`, `value` and `onValueChange` for free-form strings. Enter, commas, Space and Tab commit tags. Use `allowSpaces` for typed phrases. Multiline pastes skip duplicates and preserve excess text when `maxTags` is reached. An empty Backspace focuses the last tag before deleting it on the next press. Use `validator` and `invalidLabel` to flag invalid tags without discarding them.
 - Use `SegmentedControl` for one value from short `{ value, label, disabled? }` options. Supply `label`, `value` and `onValueChange`. Arrows move focus, Space or Enter selects. Use `activation="automatic"` for radio-style selection on focus. Use `block` for equal segments across the container. Use `Tabs` for content panels.
-- Use `Slider` with a visible `label`, numeric `value` and `onValueChange`. Optional `marks` show reference points. Use `step` to control increments. Shift uses `largeStep` (ten steps by default). The numeric value updates after a 250 ms pause or on blur. A custom `formatValue` displays read-only text.
-- Use `EmptyMessage` with a recovery action for empty results. Use `Skeleton` while content loads, `Spinner` for an indeterminate wait and `Progress` for measured work. Keep the loading region labelled.
+- Use `Slider` with a visible `label`, numeric `value` and `onValueChange`. Use `unit="%"` to label the value and `resetValue` to offer a reset action. Optional `marks` show reference points. Use `step` to control increments. Shift uses `largeStep` (ten steps by default). The numeric value updates after a 250 ms pause or on blur. A custom `formatValue` displays read-only text.
+- Use `EmptyMessage` with a recovery action for empty results. Use `Skeleton` while content loads, `Spinner` for an indeterminate wait and `Progress` for measured work. Use `LoadingDots` beside a status message. For `CircularProgress`, supply a `label` and omit `value` until progress is measurable.
 - Use `TextLink` in prose. Inside a menu, group `MenuSubTrigger` and `MenuSubContent` within `MenuSub`. Menus skip disabled actions on arrow navigation and allow outside clicks by default. Use `modal` to block those clicks. Popovers initially focus the panel unless you supply `initialFocus`. Group nearby hints in `TooltipProvider`. Keep essential information visible outside tooltips.
 
 ### Selection, code and dates
 
+For mutually exclusive options, `RadioGroup` lays out choices horizontally by default. Set `orientation="vertical"` for a list.
+
 Use a labelled `Checkbox` for each option. For a group, derive `checked` from all options and `indeterminate` from a partial selection. Update the children in `onCheckedChange`. Only checked fields submit.
 
 Open a closed `Select`, `DatePicker` or `DateRangePicker` with Space or an up/down arrow. Enter confirms inside the popup. Typing on a closed select leaves its value unchanged. Search is enabled above 15 initial `items`. Set `searchable` explicitly for asynchronous or JSX-only lists. Localize `searchLabel` and `emptyMessage` on `SelectContent`.
+
+Use `<CopyButton aria-label="Copy link" copyValue={url} />` for a standalone action. `CopyTooltip` wraps non-interactive content in a button. Both come from `#/components/ui/copy-tooltip`.
 
 Pass raw text to `CodeBlock`. Repeated clicks during copy confirmation are ignored. A language enables lazy highlighting, with plain text as the fallback. Use `wrap` for long lines or `copyable={false}` to hide the copy action. If clipboard access fails, the source is selected for manual copying.
 
@@ -207,6 +211,14 @@ function DueDate() {
 
 For an interval, import `DateRangePicker` and `type DateRange` from `#/components/ui/date-range-picker`. Use `DateRange | undefined` for the controlled value. The first date starts a preview. An earlier second date restarts the preview. Choose the same or a later date to commit `{ start, end }` and keep the calendar open. Use `allowReverse` to accept reversed endpoints and `closeOnSelect` to dismiss on commit. Escape cancels a draft and Clear returns `undefined`. A `maxRangeDays` limit includes both endpoints. Each shortcut supplies `label`, `start` and `end`. Read both dates in order with `formData.getAll(name)`.
 
+The range picker shows two months from 576px and moves shortcuts to a side column from 768px. Set `triggerStepperUnit="month"` to step through months from the trigger.
+
+### Layout transitions
+
+Import `AnimateLayout` and `AnimateLayoutGroup` from `#/components/ui/animate-layout`.
+Use `<AnimateLayout open={expanded} returnFocusRef={triggerRef}>` to preserve a draft across collapses. Put padding on the child. Closed content is inert but its fields still submit. Disable fields to omit them.
+For a reorderable list, pass stable keyed children directly to `<AnimateLayoutGroup as="ul">` in reading order. Both respect reduced motion.
+
 ### Inline notices and avatars
 
 Import `Alert` and `Avatar` from `#/components/ui/alert` and
@@ -238,7 +250,7 @@ tones are `neutral`, `info`, `success`, `warning` and `danger`.
 in pixels (default 1.75rem). While loading or on failure it shows a supplied
 `icon`, a positive `overflowCount` or a single initial, in that order. Set `initialsCount={2}` to show two initials. Give counts a
 full label such as `<Avatar name="1,200 more members" overflowCount={1200} />`.
-Set `decorative` when adjacent text already gives the same information.
+Set `decorative` when adjacent text already gives the same information. Wrap avatars in `<AvatarGroup aria-label="Reviewers" size={36}>` from the same module to stack them at a shared diameter.
 
 ## Appearance
 

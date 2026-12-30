@@ -40,6 +40,14 @@
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
 
+  /* Truncate plain units without clipping interactive controls or their focus rings. */
+  &:not(:has(*)) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   &:first-child {
     margin-inline-start: var(--adornment-offset, -2px);
   }

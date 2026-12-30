@@ -54,6 +54,8 @@
   --duration-quick: 140ms;
   --duration-dialog: 160ms;
   --duration-indicator: 180ms;
+  --duration-progress: 300ms;
+  --duration-loading-delay: 100ms;
   --duration-toast-fade: 220ms;
   --duration-toast-slide: 260ms;
   --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
@@ -141,6 +143,9 @@
   --destructive-soft: light-dark(#fff2f2, #422627);
   --warning: light-dark(#945000, #ffbe6e);
   --warning-soft: light-dark(#fff4e3, #422f1e);
+  /* An arc is drawn on its own track. Keep text contrast independent. */
+  --progress-arc: #00a240;
+  --progress-track: light-dark(#deede9, rgb(4 184 76 / 15%));
   --success: light-dark(#107548, #54d298);
   --success-foreground: light-dark(#fff, #041d14);
   --success-soft: light-dark(#e8f7ee, #17382b);

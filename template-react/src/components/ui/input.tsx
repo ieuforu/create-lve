@@ -13,7 +13,7 @@ import { mergeClassName } from './mergeClassName'
 const baseInputVariants = cva(
   [
     fieldBase,
-    'flex transition-[border-color,box-shadow,background-color] pointer-coarse:py-0 pointer-coarse:text-base/5 placeholder:text-muted-foreground',
+    'flex rounded-md px-[calc(var(--field-gutter)-1px)] transition-[border-color,box-shadow,background-color] pointer-coarse:py-0 pointer-coarse:text-base/5 placeholder:text-muted-foreground',
     'disabled:cursor-not-allowed disabled:border-input data-disabled:cursor-not-allowed data-disabled:border-input',
     // Show the editing border for pointer and keyboard focus alike.
     'outline-none focus:border-input-focus forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-1',
@@ -22,20 +22,19 @@ const baseInputVariants = cva(
   ],
   {
     variants: {
-      // Include the 1px border in the text inset.
       size: {
-        sm: [
-          controlSizes.sm,
-          '[--field-height:var(--control-sm)] rounded-md px-[calc(2.5*var(--spacing)-1px)]',
-        ],
-        default: [
-          controlSizes.default,
-          '[--field-height:var(--control-md)] rounded-md px-[calc(3*var(--spacing)-1px)]',
-        ],
-        lg: [
-          controlSizes.lg,
-          '[--field-height:var(--control-lg)] rounded-md px-[calc(3*var(--spacing)-1px)]',
-        ],
+        sm: [controlSizes.sm, '[--field-height:var(--control-sm)]'],
+        default: [controlSizes.default, '[--field-height:var(--control-md)]'],
+        lg: [controlSizes.lg, '[--field-height:var(--control-lg)]'],
+      },
+      // The text inset includes the 1px border. Keep it independent of height.
+      gutterSize: {
+        '2xs': '[--field-gutter:0.375rem]',
+        xs: '[--field-gutter:0.5rem]',
+        sm: '[--field-gutter:0.625rem]',
+        md: '[--field-gutter:0.75rem]',
+        lg: '[--field-gutter:0.875rem]',
+        xl: '[--field-gutter:1rem]',
       },
       variant: fieldVariants,
       font: {
@@ -57,14 +56,26 @@ export function inputVariants({
   size,
   variant,
   font,
+  gutterSize,
   className,
 }: InputVariantProps & { className?: string } = {}) {
-  return cn(baseInputVariants({ size, font, variant }), className)
+  return cn(
+    baseInputVariants({
+      size,
+      font,
+      variant,
+      gutterSize: gutterSize ?? (size === 'sm' ? 'sm' : 'md'),
+    }),
+    className,
+  )
 }
 
 export interface InputProps extends Omit<InputPrimitive.Props, 'size'>, InputVariantProps {
   /** Select existing text on mount or when this option becomes enabled. */
   autoSelect?: boolean
+  pill?: boolean
+  /** Hang the field gutter outside its text column. Leave space on that edge. */
+  opticallyAlign?: 'start' | 'end'
   startAdornment?: ReactNode
   endAdornment?: ReactNode
   /** Pass a controlled value and reset it in this callback. */
@@ -95,6 +106,14 @@ export function useAutoSelect<T extends HTMLElement>(ref: Ref<T> | undefined, en
     }
   }, [enabled, target])
   return enabled && typeof ref === 'function' ? attach : (ref ?? field)
+}
+
+function adornment(content: ReactNode) {
+  return (
+    <span className={styles.adornment} title={typeof content === 'string' ? content : undefined}>
+      {content}
+    </span>
+  )
 }
 
 function focusField(control: Element) {
@@ -130,6 +149,9 @@ export function Input({
   size = 'default',
   variant,
   font = 'sans',
+  gutterSize,
+  pill,
+  opticallyAlign,
   autoSelect,
   ref,
   startAdornment,
@@ -140,7 +162,12 @@ export function Input({
 }: InputProps) {
   const fieldRef = useAutoSelect(ref, autoSelect)
   const adorned = startAdornment != null || endAdornment != null || !!onClear
-  const appearance = inputVariants({ size, font, variant })
+  const appearance = cn(
+    inputVariants({ size, font, variant, gutterSize }),
+    pill && 'rounded-full',
+    opticallyAlign === 'start' && '-ms-(--field-gutter)',
+    opticallyAlign === 'end' && '-me-(--field-gutter)',
+  )
   const field = (
     <InputPrimitive
       ref={fieldRef}
@@ -177,12 +204,15 @@ export function Input({
         if (input) selectEdge(input, event.clientX, event.detail)
       }}
     >
-      {startAdornment != null && <span className={styles.adornment}>{startAdornment}</span>}
+      {startAdornment != null && adornment(startAdornment)}
       {field}
       {onClear && (
         <span
           data-slot="input-clear"
-          className={cn('-my-px flex size-6 shrink-0', endAdornment == null && '-me-1.5')}
+          className={cn(
+            '-my-px flex size-6 shrink-0',
+            endAdornment == null && 'me-[calc(0.375rem-var(--field-gutter))]',
+          )}
         >
           {showClear && (
             <IconButton
@@ -201,7 +231,7 @@ export function Input({
           )}
         </span>
       )}
-      {endAdornment != null && <span className={styles.adornment}>{endAdornment}</span>}
+      {endAdornment != null && adornment(endAdornment)}
     </span>
   )
 }

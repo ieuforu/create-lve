@@ -1,7 +1,61 @@
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar'
-import type { ReactNode } from 'react'
+import {
+  Children,
+  createContext,
+  isValidElement,
+  useContext,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 
 import { cn } from '#/lib/utils'
+
+const AvatarSize = createContext<number | undefined>(undefined)
+
+function validSize(size?: number) {
+  return size && size > 0 && Number.isFinite(size) ? size : undefined
+}
+
+export interface AvatarGroupProps extends ComponentProps<'span'> {
+  /** Which end of the group paints on top. The reading order stays the same. */
+  stack?: 'start' | 'end'
+  /** Default diameter in pixels. An individual avatar may override it. */
+  size?: number
+}
+
+export function AvatarGroup({
+  stack = 'start',
+  size,
+  className,
+  children,
+  ...props
+}: AvatarGroupProps) {
+  return (
+    <span
+      role="group"
+      data-slot="avatar-group"
+      data-stack={stack}
+      className={cn('isolate inline-flex items-center align-middle', className)}
+      {...props}
+    >
+      <AvatarSize value={size}>
+        {Children.map(children, (child, index) =>
+          isValidElement(child) ? (
+            <span
+              className={cn(
+                'inline-flex shrink-0 rounded-full ring-card not-first:-ms-2',
+                stack === 'start' ? 'not-last:ring-3' : 'not-first:ring-3',
+              )}
+              style={{ zIndex: stack === 'start' ? -index : index }}
+            >
+              {child}
+            </span>
+          ) : null,
+        )}
+      </AvatarSize>
+    </span>
+  )
+}
 
 export interface AvatarProps {
   /** Accessible name, including the full count for an overflow avatar. */
@@ -41,7 +95,8 @@ export function Avatar({
   overflowCount = 0,
   initialsCount = 1,
 }: AvatarProps) {
-  const diameter = size && size > 0 && Number.isFinite(size) ? size : undefined
+  const groupSize = useContext(AvatarSize)
+  const diameter = validSize(size) ?? validSize(groupSize)
   const count =
     !icon && Number.isSafeInteger(overflowCount) && overflowCount > 0
       ? '+' + compact.format(overflowCount).toLowerCase()

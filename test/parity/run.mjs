@@ -29,8 +29,17 @@ const arg = (name) =>
     ?.slice(name.length + 3)
 const suites = ['fields', 'choices', 'overlays', 'dates', 'actions', 'select', 'tags']
 const selected = process.argv.slice(2).filter((x) => !x.startsWith('--'))
-const groups = selected.length ? selected : suites
+const screens = arg('screens')
+if (screens && selected.length) throw new Error('Screenshots use a fixed set of groups')
+const groups = screens
+  ? ['visual', 'dates', 'choices', 'select']
+  : selected.length
+    ? selected
+    : suites
 const engines = arg('engine') ? [arg('engine')] : ['chromium', 'webkit']
+const includeSolid = process.argv.includes('--solid')
+const emspace = resolve(process.env.PARITY_EMSPACE || join(here, '../../../emspace'))
+const sides = includeSolid ? ['official', 'mint', 'solid'] : ['official', 'mint']
 const reference = resolve(process.env.PARITY_REFERENCE || join(here, 'node_modules'))
 const source = resolve(process.env.PARITY_SOURCE || join(template, 'src'))
 if (!engines.every((name) => ['chromium', 'webkit'].includes(name))) {
@@ -43,7 +52,7 @@ const version = JSON.parse(
 ).version
 if (version !== '0.2.2') throw new Error('Expected @openai/apps-sdk-ui 0.2.2')
 const checks = []
-for (const group of groups) {
+for (const group of screens ? [] : groups) {
   if (!suites.includes(group)) throw new Error('Invalid group ' + group)
   const { cases } = await import('./' + group + '/checks.mjs')
   for (const item of cases) {
@@ -60,14 +69,15 @@ for (const group of groups) {
 const temp = await mkdtemp(join(tmpdir(), 'mint-parity-'))
 const servers = {}
 async function serve(side) {
+  const isSolid = side === 'solid'
   const root = join(temp, side)
   await mkdir(root)
   await symlink(
-    side === 'official' ? reference : join(template, 'node_modules'),
+    side === 'official' ? reference : join(isSolid ? emspace : template, 'node_modules'),
     join(root, 'node_modules'),
     'dir',
   )
-  await symlink(source, join(root, 'ui-src'), 'dir')
+  if (side === 'mint') await symlink(source, join(root, 'ui-src'), 'dir')
   for (const group of groups) {
     await mkdir(join(root, group))
     for (const file of await readdir(join(here, group))) {
@@ -75,8 +85,9 @@ async function serve(side) {
         await copyFile(join(here, group, file), join(root, group, file))
     }
   }
-  const css =
-    side === 'official'
+  const css = isSolid
+    ? '@import "emspace/styles.css";'
+    : side === 'official'
       ? '@import "tailwindcss" source(none);\n@import "@openai/apps-sdk-ui/css";\n@source "./node_modules/@openai/apps-sdk-ui";'
       : '@import "./ui-src/styles.css";\n@source "./ui-src/components/ui";'
   await writeFile(
@@ -90,7 +101,7 @@ async function serve(side) {
   await writeFile(
     join(root, 'main.jsx'),
     `import './main.css'
- import {createRoot} from 'react-dom/client'
+ ${isSolid ? "import {render} from '@solidjs/web'" : "import {createRoot} from 'react-dom/client'"}
  ${groups.map((g, i) => 'import {fixtures as f' + i + "} from './" + g + '/' + side + ".jsx'").join('\n')}
  const fixtures={${groups.map((g, i) => g + ':f' + i).join(',')}}
  const params=new URLSearchParams(location.search)
@@ -99,18 +110,40 @@ async function serve(side) {
  document.documentElement.classList.add(mode)
  const Fixture=fixtures[params.get('group')][params.get('fixture')]
  window.events=[]
- createRoot(document.getElementById('stage')).render(<Fixture record={v=>window.events.push(v)}/>)`,
+ const record=v=>window.events.push(v)
+ const stage=document.getElementById('stage')
+ ${isSolid ? 'render(()=><Fixture record={record}/>,stage)' : 'createRoot(stage).render(<Fixture record={record}/>)'}`,
   )
+  const client = join(emspace, 'packages/ui/dist/client')
+  const solidPlugin =
+    isSolid &&
+    (
+      await import(
+        pathToFileURL(createRequire(join(emspace, 'package.json')).resolve('@solidjs/vite-plugin'))
+      )
+    ).default
   const config = {
     root,
     configFile: false,
     logLevel: 'error',
-    resolve: { alias: { '#': source }, dedupe: ['react', 'react-dom'] },
+    resolve: isSolid
+      ? {
+          alias: [
+            { find: /^emspace$/, replacement: join(client, 'entry.js') },
+            { find: 'emspace/styles.css', replacement: join(client, 'styles.css') },
+          ],
+          dedupe: ['solid-js', '@solidjs/web'],
+        }
+      : { alias: { '#': source }, dedupe: ['react', 'react-dom'] },
   }
+  // Match template-react/vite.config.ts so Vite preserves nested light-dark() colors.
   await build({
     ...config,
-    plugins: [react(), tailwind()],
-    build: { target: 'es2022', reportCompressedSize: false },
+    plugins: isSolid ? [solidPlugin()] : [react(), tailwind()],
+    build: {
+      target: ['chrome123', 'edge123', 'firefox124', 'safari17.5', 'ios17.5'],
+      reportCompressedSize: false,
+    },
   })
   const server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0, open: false } })
   servers[side] = server
@@ -147,18 +180,32 @@ async function runOne(browser, side, check) {
 }
 const results = []
 try {
-  await serve('official')
-  await serve('mint')
+  for (const side of sides) await serve(side)
   for (const engine of engines) {
     const browser = await { chromium, webkit }[engine].launch()
     try {
+      if (screens) {
+        const { screenshots } = await import('./visual/screens.mjs')
+        await screenshots(browser, servers, screens)
+      }
       for (const check of checks) {
         const { group, name, touch, dark } = check
-        const [official, mint] = await Promise.all(
-          ['official', 'mint'].map((side) => runOne(browser, side, check)),
+        const [official, mint, solid] = await Promise.all(
+          sides.map((side) => runOne(browser, side, check)),
         )
         const pass = !official.error && !mint.error && isDeepStrictEqual(official.value, mint.value)
-        results.push({ engine, group, name, touch, dark, official, mint, pass })
+        const solidPass = !solid
+          ? undefined
+          : !official.error && !solid.error && isDeepStrictEqual(official.value, solid.value)
+        results.push({ engine, group, name, touch, dark, official, mint, pass, solid, solidPass })
+        if (solid)
+          console.log(
+            engine,
+            group,
+            solidPass ? 'SOLID-PASS' : 'SOLID-DIFF',
+            name,
+            ...(solidPass ? [] : [JSON.stringify({ official, solid })]),
+          )
         console.log(
           engine,
           group,
@@ -175,18 +222,28 @@ try {
   await Promise.all(Object.values(servers).map((s) => s.close()))
   await rm(temp, { recursive: true, force: true })
 }
-for (const engine of engines) {
-  const count = results.filter((x) => x.engine === engine && x.pass).length
-  console.log(engine, count + '/' + checks.length, ((100 * count) / checks.length).toFixed(1) + '%')
+if (!screens) {
+  const targets = includeSolid
+    ? [
+        ['Mint', 'pass'],
+        ['Emspace', 'solidPass'],
+      ]
+    : [['Mint', 'pass']]
+  const matchCount = (rows, key) => rows.filter((row) => row[key]).length
+  for (const [label, key] of targets) {
+    for (const engine of engines) {
+      const rows = results.filter((row) => row.engine === engine)
+      const count = matchCount(rows, key)
+      console.log(
+        engine,
+        label,
+        count + '/' + rows.length,
+        ((100 * count) / rows.length).toFixed(1) + '%',
+      )
+      if (rows.length === 0 || count < rows.length * 0.9) process.exitCode = 1
+    }
+    console.log(label, matchCount(results, key) + '/' + results.length, 'matched')
+  }
+  if (arg('out')) await writeFile(arg('out'), JSON.stringify({ version, results }, null, 2) + '\n')
+  if (results.some((row) => sides.some((side) => row[side].error))) process.exitCode = 1
 }
-const matched = results.filter((x) => x.pass).length
-if (arg('out')) await writeFile(arg('out'), JSON.stringify({ version, results }, null, 2) + '\n')
-console.log(matched + '/' + results.length, 'matched')
-if (
-  !results.length ||
-  results.some((x) => x.official.error || x.mint.error) ||
-  engines.some(
-    (engine) => results.filter((x) => x.engine === engine && x.pass).length < checks.length * 0.9,
-  )
-)
-  process.exitCode = 1

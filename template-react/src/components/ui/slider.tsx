@@ -1,7 +1,14 @@
 import { Slider as SliderPrimitive } from '@base-ui/react/slider'
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { cn } from '#/lib/utils'
+import { IconButton } from './button'
+import { Icon } from './icon'
 import { typography } from './typography'
+
+export interface SliderMark {
+  value: number
+  label: string
+}
 
 export interface SliderProps extends Pick<
   SliderPrimitive.Root.Props<number>,
@@ -18,7 +25,11 @@ export interface SliderProps extends Pick<
   | 'onValueCommitted'
 > {
   label: string
-  marks?: readonly number[]
+  marks?: readonly (number | SliderMark)[]
+  unit?: string
+  prefixUnit?: string
+  resetValue?: number
+  resetTooltip?: string
   showValue?: boolean
   formatValue?: (value: number) => string
   className?: string
@@ -33,6 +44,7 @@ function NumericValue({
   value,
   disabled,
   largeStep,
+  units,
 }: {
   label: string
   commit: (next: number) => void
@@ -40,6 +52,7 @@ function NumericValue({
   value: number
   disabled: boolean
   largeStep: number
+  units: string
 }) {
   const [draft, setDraft] = useState<string | null>(null)
   const update = useEffectEvent((next: number) => {
@@ -56,9 +69,10 @@ function NumericValue({
       type="text"
       inputMode="decimal"
       aria-label={label + ' value'}
+      aria-description={units || undefined}
       value={draft ?? value}
       disabled={disabled}
-      className="field-sizing-content min-w-6 max-w-full rounded-sm bg-transparent text-end tabular-nums outline-none hover:bg-soft focus:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:text-base"
+      className="field-sizing-content min-w-[1ch] max-w-full bg-transparent text-(length:--text-compact)/5 text-end text-foreground tabular-nums outline-none pointer-coarse:text-base"
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => setDraft(event.currentTarget.value)}
       onBlur={(event) => {
@@ -87,9 +101,59 @@ function NumericValue({
   )
 }
 
+// Keep labels inside the control. Hide the row if labels would overlap,
+// but keep measuring intrinsic widths so a wider viewport brings it back.
+function MarkLabels({ marks, min, max }: { marks: SliderMark[]; min: number; max: number }) {
+  const row = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = row.current
+    if (!el) return
+    const labels = Array.from(el.querySelectorAll('span'))
+    const position = () => {
+      const width = el.clientWidth
+      const sizes = labels.map((node) => node.getBoundingClientRect().width)
+      let end = -16
+      let fits = true
+      labels.forEach((node, i) => {
+        const center = width * ((Number(node.dataset.value) - min) / (max - min))
+        const size = sizes[i]!
+        const left = Math.max(0, Math.min(center - size / 2, width - size))
+        if (left < end + 16 || size > width) fits = false
+        end = left + size
+        node.style.insetInlineStart = left + 'px'
+      })
+      el.style.visibility = fits ? 'visible' : 'hidden'
+      el.style.height = fits ? '' : '0'
+    }
+    position()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(position)
+    observer.observe(el)
+    labels.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [marks, min, max])
+  return (
+    <div
+      ref={row}
+      aria-hidden="true"
+      className="relative mx-2.5 h-5 overflow-clip text-xs/5 text-muted-foreground"
+    >
+      {marks.map(({ value, label }) => (
+        <span key={value} data-value={value} className="absolute whitespace-nowrap">
+          {label}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 export function Slider({
   label,
   marks,
+  unit,
+  prefixUnit,
+  resetValue,
+  resetTooltip = 'Reset to default',
   min = 0,
   max = 100,
   step = 1,
@@ -107,8 +171,21 @@ export function Slider({
     input.dispatchEvent(new Event('input', { bubbles: true }))
   }
 
-  const ticks =
-    marks && max > min ? [...new Set(marks)].filter((mark) => mark >= min && mark <= max) : []
+  const ticks = new Map<number, string>()
+  if (max > min)
+    for (const mark of marks ?? []) {
+      const { value, label } = typeof mark === 'number' ? { value: mark, label: '' } : mark
+      if (value >= min && value <= max) ticks.set(value, label)
+    }
+  const labels = Array.from(ticks, ([value, label]) => ({ value, label }))
+    .filter((mark) => mark.label)
+    .sort((a, b) => a.value - b.value)
+  const describe = (value: number) => {
+    const text =
+      formatValue?.(value) ??
+      [prefixUnit, value, unit].filter((part) => part !== undefined).join(' ')
+    return ticks.get(value) ? text + ', ' + ticks.get(value) : text
+  }
   return (
     <SliderPrimitive.Root<number>
       {...props}
@@ -125,27 +202,51 @@ export function Slider({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 wrap-anywhere">
         <SliderPrimitive.Label className={typography.label}>{label}</SliderPrimitive.Label>
-        {showValue && (
+        {(showValue || resetValue !== undefined) && (
           <SliderPrimitive.Value
             className={cn(
               typography.description,
-              'min-w-0 max-w-full text-muted-foreground tabular-nums',
+              'inline-flex items-center gap-1 min-w-0 max-w-full text-muted-foreground tabular-nums',
             )}
           >
-            {(_, values) =>
-              formatValue ? (
-                formatValue(values[0] ?? min)
-              ) : (
-                <NumericValue
-                  label={label}
-                  range={range}
-                  commit={commit}
-                  value={values[0] ?? min}
-                  disabled={!!props.disabled}
-                  largeStep={largeStep}
-                />
-              )
-            }
+            {(_, [value = min]) => (
+              <>
+                {resetValue !== undefined && (
+                  <IconButton
+                    size="sm"
+                    type="button"
+                    title={resetTooltip}
+                    aria-label={resetTooltip}
+                    disabled={props.disabled}
+                    className={value === resetValue || props.disabled ? 'invisible' : undefined}
+                    onClick={() => {
+                      range.current?.focus({ preventScroll: true })
+                      commit(resetValue)
+                    }}
+                  >
+                    <Icon name="rotateCcw" size={14} />
+                  </IconButton>
+                )}
+                {showValue &&
+                  (formatValue ? (
+                    formatValue(value)
+                  ) : (
+                    <label className="inline-flex min-w-0 max-w-full cursor-text items-baseline gap-0.5 rounded-sm px-1 text-xs text-muted-foreground group-hover/slider:inset-ring group-hover/slider:inset-ring-input focus-within:inset-ring focus-within:inset-ring-input-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+                      {prefixUnit && <span className="select-none">{prefixUnit}</span>}
+                      <NumericValue
+                        label={label}
+                        range={range}
+                        commit={commit}
+                        value={value}
+                        units={[prefixUnit, unit].filter(Boolean).join(' ')}
+                        disabled={!!props.disabled}
+                        largeStep={largeStep}
+                      />
+                      {unit && <span className="select-none">{unit}</span>}
+                    </label>
+                  ))}
+              </>
+            )}
           </SliderPrimitive.Value>
         )}
       </div>
@@ -155,7 +256,7 @@ export function Slider({
       >
         <SliderPrimitive.Track className="h-1 w-full rounded-full bg-(--switch-track) forced-colors:bg-[GrayText] forced-colors:forced-color-adjust-none">
           <SliderPrimitive.Indicator className="rounded-full bg-primary forced-colors:bg-[Highlight]" />
-          {ticks.map((mark) => (
+          {Array.from(ticks.keys(), (mark) => (
             <span
               key={mark}
               aria-hidden="true"
@@ -167,11 +268,16 @@ export function Slider({
           <SliderPrimitive.Thumb
             inputRef={range}
             data-slot="slider-thumb"
-            getAriaValueText={formatValue ? (_, value) => formatValue(value) : undefined}
-            className="size-5 rounded-full border-2 border-background bg-primary shadow-sm has-focus-visible:outline-2 group-data-pointer/slider:has-focus-visible:outline-none has-focus-visible:outline-offset-2 has-focus-visible:outline-ring motion-safe:transition-transform motion-safe:duration-(--duration-indicator) motion-safe:ease-(--ease-emphasized) motion-safe:data-dragging:scale-110 forced-colors:border-[Canvas] forced-colors:bg-[Highlight] forced-colors:has-focus-visible:outline-[CanvasText]"
+            getAriaValueText={
+              formatValue || unit || prefixUnit || labels.length
+                ? (_, value) => describe(value)
+                : undefined
+            }
+            className="grid size-6 cursor-grab place-items-center rounded-full before:size-3.5 before:rounded-full before:border-2 before:border-primary before:bg-card has-focus-visible:outline-2 group-data-pointer/slider:has-focus-visible:outline-none has-focus-visible:outline-offset-2 has-focus-visible:outline-ring motion-safe:before:transition-transform motion-safe:before:duration-(--duration-indicator) motion-safe:before:ease-(--ease-emphasized) motion-safe:data-dragging:before:scale-110 data-disabled:cursor-not-allowed forced-colors:before:border-[Highlight] forced-colors:before:bg-[Canvas] forced-colors:has-focus-visible:outline-[CanvasText]"
           />
         </SliderPrimitive.Track>
       </SliderPrimitive.Control>
+      {labels.length > 0 && <MarkLabels marks={labels} min={min} max={max} />}
     </SliderPrimitive.Root>
   )
 }

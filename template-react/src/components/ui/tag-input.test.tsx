@@ -126,3 +126,49 @@ test('chip clicks and vertical arrows move focus, leaving the group commits the 
   fireEvent.blur(document.activeElement!)
   expect(values()).toEqual(['Red', 'Blue', 'Green'])
 })
+
+test('flags invalid tags without dropping them and announces the reason on removal controls', () => {
+  const tags = ['owner@example.org', 'missing-domain']
+  const props = {
+    label: 'People',
+    name: 'users',
+    value: tags,
+    onValueChange: vi.fn(),
+    invalidLabel: (tag: string) => 'Check address ' + tag,
+  }
+  const { getByRole, rerender } = render(
+    <form>
+      <TagInput {...props} validator={(tag) => tag.includes('@')} />
+    </form>,
+  )
+  const editor = getByRole('textbox')
+  const valid = getByRole('button', { name: 'Remove owner@example.org' })
+  const invalid = getByRole('button', { name: 'Remove missing-domain' })
+  expect(editor).toHaveAttribute('aria-invalid', 'true')
+  expect(valid).not.toHaveAttribute('aria-describedby')
+  expect(invalid).toHaveAccessibleDescription('Check address missing-domain')
+  expect(invalid.closest('[data-tag]')).toHaveAttribute('data-invalid')
+  expect(new FormData(editor.closest('form')!).getAll('users')).toEqual(tags)
+  rerender(
+    <form>
+      <TagInput {...props} validator={() => true} />
+    </form>,
+  )
+  expect(editor).not.toHaveAttribute('aria-invalid')
+  expect(invalid).not.toHaveAttribute('aria-describedby')
+  expect(props.onValueChange).not.toHaveBeenCalled()
+})
+
+test('Home and End move between tags without hijacking native editing keys', () => {
+  const { input, key, getByRole } = setup()
+  fireEvent.input(input, { target: { value: 'Green,Blue' } })
+  key('Enter')
+  expect(fireEvent.keyDown(input, { key: 'Home' })).toBe(true)
+  key('Backspace')
+  key('Home')
+  expect(getByRole('button', { name: 'Remove Red' })).toHaveFocus()
+  key('End')
+  expect(getByRole('button', { name: 'Remove Blue' })).toHaveFocus()
+  key('Escape')
+  expect(input).toHaveFocus()
+})

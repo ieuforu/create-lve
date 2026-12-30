@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react'
 import { cn } from '#/lib/utils'
 
 import { Icon } from './icon'
+import { isExternalHref, newTabRel } from './linkTarget'
 import { usePopupFocus } from './popupFocus'
 import { usePortalScope } from './theme-scope'
 import { mergeClassName } from './mergeClassName'
@@ -126,6 +127,102 @@ export function MenuItem({ className, variant = 'default', ...props }: MenuItemP
       className={mergeClassName(className, menuItemVariants({ variant }))}
       {...props}
     />
+  )
+}
+
+export interface MenuLinkItemProps extends MenuPrimitive.LinkItem.Props {
+  href: string
+  external?: boolean
+}
+
+export function MenuLinkItem({
+  href,
+  external = isExternalHref(href),
+  target = external ? '_blank' : undefined,
+  rel,
+  className,
+  ...props
+}: MenuLinkItemProps) {
+  return (
+    <MenuPrimitive.LinkItem
+      data-slot="menu-link-item"
+      href={href}
+      target={target}
+      rel={target?.toLowerCase() === '_blank' ? newTabRel(rel) : rel}
+      closeOnClick
+      className={mergeClassName(className, menuItemVariants())}
+      {...props}
+    />
+  )
+}
+
+type IndicatorPosition = 'start' | 'end'
+
+const indicatorClass =
+  'grid size-4 shrink-0 place-items-center rounded-full border border-choice-edge text-primary-foreground data-unchecked:*:invisible data-checked:border-primary data-checked:bg-primary motion-safe:transition-colors forced-colors:border-[ButtonText] forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText] forced-colors:forced-color-adjust-none'
+
+export const MenuRadioGroup = MenuPrimitive.RadioGroup
+
+export interface MenuRadioItemProps extends MenuPrimitive.RadioItem.Props {
+  indicatorPosition?: IndicatorPosition
+}
+
+export function MenuRadioItem({
+  indicatorPosition = 'end',
+  children,
+  className,
+  ...props
+}: MenuRadioItemProps) {
+  return (
+    <MenuPrimitive.RadioItem
+      data-slot="menu-radio-item"
+      closeOnClick
+      className={mergeClassName(className, menuItemVariants(), 'gap-2')}
+      {...props}
+    >
+      <MenuPrimitive.RadioItemIndicator
+        keepMounted
+        className={cn(indicatorClass, indicatorPosition === 'end' && 'order-last ms-auto')}
+      >
+        <span className="size-1.5 rounded-full bg-current" />
+      </MenuPrimitive.RadioItemIndicator>
+      {children}
+    </MenuPrimitive.RadioItem>
+  )
+}
+
+export interface MenuCheckboxItemProps extends MenuPrimitive.CheckboxItem.Props {
+  indicatorPosition?: IndicatorPosition
+  indicatorVariant?: 'solid' | 'ghost'
+}
+
+export function MenuCheckboxItem({
+  indicatorPosition = 'end',
+  indicatorVariant = 'solid',
+  children,
+  className,
+  ...props
+}: MenuCheckboxItemProps) {
+  return (
+    <MenuPrimitive.CheckboxItem
+      data-slot="menu-checkbox-item"
+      closeOnClick
+      className={mergeClassName(className, menuItemVariants(), 'gap-2')}
+      {...props}
+    >
+      <MenuPrimitive.CheckboxItemIndicator
+        keepMounted
+        className={cn(
+          indicatorVariant === 'solid'
+            ? indicatorClass
+            : 'grid size-4 shrink-0 place-items-center data-unchecked:*:invisible',
+          indicatorPosition === 'end' && 'order-last ms-auto',
+        )}
+      >
+        <Icon name="check" size={14} weight="bold" />
+      </MenuPrimitive.CheckboxItemIndicator>
+      {children}
+    </MenuPrimitive.CheckboxItem>
   )
 }
 

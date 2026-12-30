@@ -11,6 +11,10 @@ async function open(page, action = 'click') {
   await option(page, 'Main').waitFor()
   await page.waitForFunction(() => {
     const focus = document.activeElement
+    // Emspace keeps the input focused and points to the active option in the popup.
+    if (focus?.matches('#stage input[role=combobox][aria-expanded=true]')) {
+      return document.getElementById(focus.getAttribute('aria-activedescendant'))?.role === 'option'
+    }
     return focus !== document.body && !document.querySelector('#stage').contains(focus)
   })
 }
@@ -88,6 +92,14 @@ export const cases = [
     fixture: 'select',
     name: 'SelectControl • Enter on the closed trigger',
     async run(page) {
+      // Record an implicit submit without navigating the fixture away.
+      const form = page.locator('#stage form')
+      await form.evaluate((el) => {
+        el.addEventListener('submit', (event) => {
+          event.preventDefault()
+          el.dataset.submitted = 'true'
+        })
+      })
       await trigger(page).press('Enter')
       await page.evaluate(
         () =>
@@ -98,15 +110,22 @@ export const cases = [
       return {
         expanded: (await trigger(page).getAttribute('aria-expanded')) === 'true',
         visible: await option(page, 'Main').isVisible(),
+        submitted: (await form.getAttribute('data-submitted')) === 'true',
       }
     },
   },
   {
     fixture: 'select',
     name: 'SelectControl • clear without opening and show the placeholder',
-    async run(page) {
+    async run(page, side) {
       await page.getByRole('button', { name: /^Clear/ }).click()
-      return { placeholder: await trigger(page).innerText(), ...(await result(page, true)) }
+      const placeholder =
+        side === 'solid'
+          ? await trigger(page).evaluate((el) =>
+              el.matches(':placeholder-shown') ? el.placeholder : el.value,
+            )
+          : await trigger(page).innerText()
+      return { placeholder, ...(await result(page, true)) }
     },
   },
   {

@@ -17,8 +17,9 @@ export function Textarea({
   autoSelect,
   autoResize,
   maxRows = 10,
-  rows = 4,
+  rows = 3,
   size,
+  gutterSize,
   variant,
   font,
   className,
@@ -26,7 +27,7 @@ export function Textarea({
   ...props
 }: TextareaProps) {
   const fieldRef = useAutoSelect(ref, autoSelect)
-  const minimum = Number.isFinite(rows) ? Math.max(1, Math.floor(rows)) : 4
+  const minimum = Number.isFinite(rows) ? Math.max(1, Math.floor(rows)) : 3
   const maximum = Math.max(minimum, Number.isFinite(maxRows) ? Math.floor(maxRows) : 10)
   return (
     <textarea
@@ -35,8 +36,8 @@ export function Textarea({
       data-slot="textarea"
       rows={minimum}
       className={cn(
-        inputVariants({ size, variant, font }),
-        'block',
+        inputVariants({ size, variant, font, gutterSize }),
+        'block wrap-anywhere',
         styles.textarea,
         autoResize ? 'field-sizing-content resize-none overflow-y-auto' : 'resize-y',
         className,

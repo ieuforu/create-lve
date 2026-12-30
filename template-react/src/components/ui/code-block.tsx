@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 
 import { cn } from '#/lib/utils'
-import { IconButton } from './button'
-import { Icon } from './icon'
-import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
+import { CopyButton } from './copy-tooltip'
 import { typography } from './typography'
 
 export interface CodeBlockProps {
@@ -77,61 +75,6 @@ function useSyntax(target: RefObject<HTMLElement | null>, enabled: boolean) {
   return syntax
 }
 
-function CopyCode({ code, target }: { code: string; target: RefObject<HTMLElement | null> }) {
-  const [feedback, setFeedback] = useState<{ source: string; message: string }>()
-  const status = feedback?.source === code ? feedback.message : ''
-  const pending = useRef<{ source: string } | undefined>(undefined)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(
-    () => () => {
-      pending.current = undefined
-      window.clearTimeout(timer.current)
-    },
-    [],
-  )
-
-  async function copy() {
-    if (status === 'Copied' || pending.current?.source === code) return
-    const request = { source: code }
-    pending.current = request
-    let message = 'Copied'
-    try {
-      await navigator.clipboard.writeText(code)
-    } catch {
-      message = 'Selected'
-    }
-    if (pending.current !== request) return
-    pending.current = undefined
-    // A delayed result must never affect a newer snippet.
-    const node = target.current
-    if (!node || node.textContent !== code) return
-    if (message === 'Selected') {
-      const selection = node.ownerDocument.getSelection()
-      selection?.selectAllChildren(node)
-      if (!selection) message = 'Select code'
-    }
-    window.clearTimeout(timer.current)
-    setFeedback({ source: code, message })
-    timer.current = window.setTimeout(() => setFeedback(undefined), 1300)
-  }
-
-  return (
-    <>
-      <span role="status" className="max-w-1/2 shrink-0 truncate">
-        {status}
-      </span>
-      <Tooltip disabled={!!status || !code}>
-        <TooltipTrigger
-          render={<IconButton size="sm" aria-label="Copy code" onClick={copy} disabled={!code} />}
-        >
-          <Icon name={status === 'Copied' ? 'check' : 'copy'} />
-        </TooltipTrigger>
-        <TooltipContent>Copy to clipboard</TooltipContent>
-      </Tooltip>
-    </>
-  )
-}
-
 export function CodeBlock({
   children,
   language,
@@ -174,7 +117,14 @@ export function CodeBlock({
           <span title={label} className="min-w-0 grow truncate">
             {label}
           </span>
-          {copyable && <CopyCode code={children} target={target} />}
+          {copyable && (
+            <CopyButton
+              size="sm"
+              aria-label="Copy code"
+              copyValue={children}
+              selectionTarget={target}
+            />
+          )}
         </div>
       )}
       <pre

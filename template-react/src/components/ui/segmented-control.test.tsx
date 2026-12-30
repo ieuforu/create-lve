@@ -96,3 +96,21 @@ it('keeps the manually activated segment selected on repeat clicks and submits o
   )
   expect(new FormData(container.querySelector('form')!).has('period')).toBe(false)
 })
+
+it('names icon-only segments and excludes decorative icons from visible labels', () => {
+  render(
+    <SegmentedControl
+      label="Mode"
+      options={[
+        { value: 'icon', label: 'Archive', icon: <svg aria-label="folder" />, iconOnly: true },
+        { value: 'text', label: 'All items', icon: <svg aria-label="grid" /> },
+        { value: 'fallback', label: 'Other', iconOnly: true },
+      ]}
+      value="icon"
+      onValueChange={vi.fn()}
+    />,
+  )
+  expect(screen.getByRole('button', { name: 'Archive' })).toHaveTextContent('')
+  expect(screen.getByRole('button', { name: 'All items' })).toHaveTextContent('All items')
+  expect(screen.getByRole('button', { name: 'Other' })).toHaveTextContent('Other')
+})

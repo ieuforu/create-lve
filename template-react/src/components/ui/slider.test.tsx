@@ -91,3 +91,32 @@ it('honors a canceled numeric change', () => {
   expect(field).toHaveValue('3')
   expect(screen.getByRole('slider')).toHaveValue('3')
 })
+
+it('keeps units out of form data and resets through the same range control', () => {
+  const change = vi.fn()
+  render(
+    <form>
+      <Slider
+        label="Duration"
+        name="duration"
+        min={0}
+        max={100}
+        defaultValue={65}
+        unit="ms"
+        resetValue={50}
+        marks={[{ value: 50, label: 'Medium' }, 0, 100]}
+        onValueChange={change}
+      />
+    </form>,
+  )
+  const range = screen.getByRole('slider', { name: 'Duration' })
+  const editor = screen.getByRole('textbox', { name: 'Duration value' })
+  expect(editor).toHaveAccessibleDescription('ms')
+  expect(range).toHaveAttribute('aria-valuetext', '65 ms')
+  fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }))
+  expect(change).toHaveBeenCalledTimes(1)
+  expect(range).toHaveFocus()
+  expect(range).toHaveAttribute('aria-valuetext', '50 ms, Medium')
+  expect(editor).toHaveValue('50')
+  expect(new FormData(range.closest('form')!).getAll('duration')).toEqual(['50'])
+})

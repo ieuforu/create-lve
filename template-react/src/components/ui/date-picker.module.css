@@ -1,5 +1,6 @@
 /* Keep all seven columns usable when the root font grows on a narrow screen. */
 .calendar {
+  --calendar-width: min(14.625rem, 100dvw - 16px);
   --spacing: min(0.25rem, 1.25dvw);
   --control-sm: calc(7 * var(--spacing));
   --control-padding: calc(4 * var(--spacing));
@@ -13,10 +14,77 @@
 }
 
 /* A 30px day target separated by a 2px gutter, including on range rows. */
-.calendar tbody tr + tr {
-  border-top: calc(0.5 * var(--spacing)) solid transparent;
+.calendar table {
+  border-collapse: separate;
+  border-spacing: 0 calc(0.5 * var(--spacing));
+  margin-block: calc(-0.5 * var(--spacing));
 }
 
-.calendar td {
-  background-clip: padding-box;
+.calendar th {
+  height: calc(7.5 * var(--spacing));
+  padding-bottom: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: min(2rem, 5.75dvw);
+}
+
+.calendar:has([data-paired]) {
+  --calendar-width: min(29.75rem, 100dvw - 16px);
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+  padding-top: var(--spacing);
+}
+
+.calendar:has([data-sidebar]) {
+  --calendar-width: min(39.125rem, 100dvw - 16px);
+}
+
+.layout[data-sidebar] {
+  grid-template-columns: min(9.375rem, 25%) minmax(0, 1fr);
+}
+
+.layout[data-sidebar] .shortcuts {
+  grid-area: 1 / 1 / 3 / 2;
+  flex-flow: column;
+  margin: calc(-2.5 * var(--spacing)) calc(3 * var(--spacing)) calc(-3 * var(--spacing))
+    calc(-3 * var(--spacing));
+  border-right: 1px solid var(--border);
+  padding: calc(2 * var(--spacing));
+}
+
+/* Show that a selected interval continues beyond this month's grid. */
+.continuedStart,
+.continuedEnd {
+  position: relative;
+}
+.continuedStart::before,
+.continuedEnd::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: min(50%, calc(3 * var(--spacing)));
+  background-color: inherit;
+  pointer-events: none;
+}
+.continuedStart::before {
+  right: 100%;
+  mask-image: linear-gradient(to right, transparent, black);
+}
+.continuedEnd::after {
+  left: 100%;
+  mask-image: linear-gradient(to left, transparent, black);
 }

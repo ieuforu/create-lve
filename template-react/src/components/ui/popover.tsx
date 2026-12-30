@@ -51,7 +51,7 @@ export function PopoverContent({
     [ref],
   )
   const baseClass =
-    'max-h-(--available-height) w-80 max-w-(--available-width) overflow-y-auto overscroll-contain scroll-py-2 rounded-lg wrap-anywhere forced-colors:border bg-popover p-4 text-popover-foreground shadow-overlay outline-none'
+    'max-h-(--available-height) w-[18.75rem] max-w-(--available-width) overflow-y-auto overscroll-contain scroll-py-2 rounded-lg wrap-anywhere forced-colors:border bg-popover p-4 text-popover-foreground shadow-overlay outline-none'
 
   return (
     <PopoverPrimitive.Portal {...usePortalScope()}>

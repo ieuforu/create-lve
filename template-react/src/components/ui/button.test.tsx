@@ -124,3 +124,24 @@ it('keeps full-width buttons inside their container and preserves square icon bu
   expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('p-0')
   expect(buttonVariants({ opticallyAlign: 'end' })).toContain('-me-(--button-gutter)')
 })
+
+it('keeps one pending action and restores its original focusable label on reversal', () => {
+  const submit = vi.fn()
+  const view = (loading: boolean) => (
+    <Button onClick={submit} loading={loading}>
+      Sync
+    </Button>
+  )
+  const { rerender } = render(view(false))
+  const action = screen.getByRole('button', { name: 'Sync' })
+  action.focus()
+  rerender(view(true))
+  expect(action).toHaveAttribute('aria-busy', 'true')
+  fireEvent.click(action)
+  expect(submit).not.toHaveBeenCalled()
+  rerender(view(false))
+  expect(screen.getByRole('button', { name: 'Sync' })).toHaveFocus()
+  expect(action).not.toHaveAttribute('data-loading')
+  fireEvent.click(action)
+  expect(submit).toHaveBeenCalledOnce()
+})

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { Avatar } from './avatar'
+import { Avatar, AvatarGroup } from './avatar'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -50,4 +50,46 @@ it('recognizes a complete image even when the load event fired before mount', ()
   vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(128)
   render(<Avatar name="Ada" src="/cached.jpg" />)
   expect(screen.getByRole('img', { name: 'Ada' })).toHaveTextContent(/^$/)
+})
+
+it('keeps reading order, names and fallbacks stable when the visual stack flips', () => {
+  const group = (stack: 'start' | 'end') => (
+    <AvatarGroup aria-label="Reviewers" size={36} stack={stack} dir="rtl">
+      <Avatar name="林晓" />
+      {null}
+      <Avatar name="Ana" src="/missing.jpg" size={32} />
+      <Avatar name="8 more" overflowCount={8} />
+    </AvatarGroup>
+  )
+  const { rerender } = render(group('start'))
+  const reviewers = screen.getByRole('group', { name: 'Reviewers' })
+  expect(reviewers).toHaveAttribute('dir', 'rtl')
+  const before = screen.getAllByRole('img')
+  const layer = (index: number) => Number(before[index]?.parentElement?.style.zIndex)
+  expect(layer(0)).toBeGreaterThan(layer(1))
+  expect(layer(1)).toBeGreaterThan(layer(2))
+  expect(before.map((item) => item.getAttribute('aria-label'))).toEqual(['林晓', 'Ana', '8 more'])
+  expect(before.map((item) => item.style.width)).toEqual(['36px', '32px', '36px'])
+  fireEvent.error(screen.getByAltText(''))
+  expect(reviewers).toHaveTextContent('林A+8')
+  rerender(group('end'))
+  expect(reviewers).toHaveAttribute('data-stack', 'end')
+  expect(layer(0)).toBeLessThan(layer(1))
+  expect(layer(1)).toBeLessThan(layer(2))
+  screen.getAllByRole('img').forEach((node, i) => expect(node).toBe(before[i]))
+})
+
+it('ignores invalid diameters and confines group sizing to descendants', () => {
+  render(
+    <>
+      <AvatarGroup size={42}>
+        <Avatar name="Member" size={-1} />
+      </AvatarGroup>
+      <AvatarGroup size={Infinity}>
+        <Avatar name="Guest" />
+      </AvatarGroup>
+      <Avatar name="Outside" />
+    </>,
+  )
+  expect(screen.getAllByRole('img').map((el) => el.style.height)).toEqual(['42px', '', ''])
 })

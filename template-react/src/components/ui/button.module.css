@@ -4,6 +4,12 @@
   isolation: isolate;
   transition: color var(--default-transition-duration) ease;
 
+  /* Pending actions keep their fill and focus. The label determines the width. */
+  &[data-loading]:not(:disabled) {
+    cursor: progress;
+    opacity: 1;
+  }
+
   &::before {
     content: '';
     position: absolute;
@@ -104,4 +110,50 @@
   --button-fill: var(--destructive);
   --button-hover: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
   --button-active: color-mix(in oklab, var(--destructive) 80%, var(--foreground));
+}
+
+/* Keep both layers mounted while loading is controlled, so a quick reversal
+   can resume from the current opacity without a timer or an extra render. */
+.loader {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.loader svg {
+  animation-play-state: paused;
+}
+
+.button[data-loading] > .loader {
+  visibility: visible;
+  opacity: 1;
+}
+
+.button[data-loading] > .loader svg {
+  animation-play-state: running;
+}
+
+.button[data-loading] > .label {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .label {
+    transition: opacity var(--default-transition-duration) ease var(--duration-loading-delay);
+  }
+
+  .loader {
+    transition:
+      opacity var(--default-transition-duration) ease,
+      visibility 0s var(--default-transition-duration);
+  }
+
+  .button[data-loading] > .label {
+    transition: opacity var(--duration-progress) ease;
+  }
+
+  .button[data-loading] > .loader {
+    transition: opacity var(--default-transition-duration) ease var(--duration-loading-delay);
+  }
 }

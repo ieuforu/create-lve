@@ -70,3 +70,19 @@ it('keeps the visible progress synchronized with its accessible value and units'
   expect(progress).toHaveAttribute('aria-valuenow', '0')
   expect(bar).toHaveStyle({ width: '0%' })
 })
+
+it('keeps empty-state recovery interactive when it fills a failed panel', () => {
+  const { container } = render(
+    <EmptyMessage
+      fill="absolute"
+      tone="warning"
+      iconSize="sm"
+      icon={<span />}
+      title="No connection"
+      actions={<button type="button">Retry</button>}
+    />,
+  )
+  expect(container.firstChild).toHaveClass('absolute', 'inset-0', 'text-warning')
+  expect(container.querySelector('[data-slot=empty-message-icon]')).toHaveClass('size-8')
+  expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled()
+})

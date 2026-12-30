@@ -25,7 +25,11 @@ const day = (page, side, month, date) =>
         .locator('[data-calendar]')
         .filter({ hasText: month + ' 2024' })
         .getByRole('button', { name: String(date), exact: true })
-    : panel(page).getByRole('button', { name: month + ' ' + date + ', 2024', exact: true })
+    : side === 'solid'
+      ? panel(page).getByRole('gridcell', {
+          name: new RegExp(', ' + month + ' ' + date + ', 2024$'),
+        })
+      : panel(page).getByRole('button', { name: month + ' ' + date + ', 2024', exact: true })
 const next = (page, side) =>
   side === 'official'
     ? panel(page).getByRole('button', { name: '', exact: true }).nth(1)
@@ -59,8 +63,11 @@ export const cases = [
   {
     fixture: 'due',
     name: 'DatePicker • Enter on the focused trigger',
-    async run(page) {
+    async run(page, side) {
       await opener(page).press('Enter')
+      // Wait for the lazy calendar to finish loading before reading the trigger.
+      if (side === 'solid')
+        await page.locator('#stage [aria-busy=true]').waitFor({ state: 'detached' })
       return outcome(page)
     },
   },

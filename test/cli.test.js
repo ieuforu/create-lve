@@ -178,7 +178,14 @@ test('the npm package contains required files without generated artifacts', () =
     '_gitignore',
     'oxlint-ds-plugin.mjs',
     'THIRD_PARTY_NOTICES.md',
+    'src/components/ui/animate-layout.module.css',
+    'src/components/ui/animate-layout.tsx',
     'src/components/ui/button.module.css',
+    'src/components/ui/circular-progress.tsx',
+    'src/components/ui/copy-tooltip.tsx',
+    'src/components/ui/date-range-picker.tsx',
+    'src/components/ui/loading-dots.module.css',
+    'src/components/ui/loading-dots.tsx',
     'src/components/ui/toast.tsx',
     'src/features/home/HomePage.tsx',
     'src/lib/theme.ts',
@@ -194,6 +201,9 @@ test('the npm package contains required files without generated artifacts', () =
   assert.equal(paths.has('template-react/components.json'), false)
   assert.equal(paths.has('template-react/src/styles/shadcn.css'), false)
   assert.equal(paths.has('template-react/src/routeTree.gen.ts'), false)
+  for (const file of paths) {
+    assert.doesNotMatch(file, /^(?:preview|test)\//)
+  }
   assert.equal(
     [...paths].some((file) => path.posix.basename(file) === 'pnpm-lock.yaml'),
     false,

@@ -82,6 +82,12 @@ project needs the same behavior.
 
 ## Current project summary
 
+The React starter includes responsive date pickers, tag editing, grouped avatars,
+copy feedback, progress indicators and layout transitions. See the
+[component guide](template-react/README.md#ui-and-tooling) for usage.
+The [optional Markdown example](preview/markdown/README.md) and
+[browser comparisons](test/parity/README.md) stay outside the npm package.
+
 Mint supports local compact regions with portal inheritance and shared typography roles.
 Mint shares control sizing, disabled opacity and overlay layers. The browser
 fixtures exercise loading buttons, named icon actions, nested focus recovery,

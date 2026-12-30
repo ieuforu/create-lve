@@ -1,7 +1,7 @@
 import { useDirection } from '@base-ui/react/direction-provider'
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 
 import { cn } from '#/lib/utils'
 
@@ -14,6 +14,7 @@ import itemStyles from './menuItem.module.css'
 import overlayStyles from './overlay.module.css'
 import { SelectIndicator } from './selectIndicator'
 import { skipDisabled } from './skipDisabled'
+import { Spinner } from './spinner'
 import { typography } from './typography'
 
 const SearchContext = createContext(false)
@@ -74,6 +75,8 @@ const selectTriggerVariants = cva(
         lg: [controlSizes.lg, 'ps-3.75 pe-3.25'],
       },
       variant: {
+        ghost:
+          'border-transparent bg-transparent not-data-disabled:hover:bg-soft data-popup-open:bg-soft active:bg-soft-active focus-visible:-outline-offset-1',
         outline: [fieldVariants.outline, 'focus-visible:-outline-offset-1'],
         soft: [
           fieldVariants.soft,
@@ -93,6 +96,21 @@ export interface SelectTriggerProps
   /** Reset the controlled value (usually to null) without opening the list. */
   onClear?: () => void
   clearLabel?: string
+  /** Keep the value and tab stop while options load. */
+  loading?: boolean
+  invalid?: boolean
+  /** Decorative leading content. */
+  startAdornment?: ReactNode
+  dropdownIconType?: 'dropdown' | 'chevronDown' | 'none'
+  pill?: boolean
+  block?: boolean
+  /** Hang the inline gutter outside the text column of a compact trigger. */
+  opticallyAlign?: 'start' | 'end'
+}
+
+function preventActivation(event: { preventDefault(): void; preventBaseUIHandler(): void }) {
+  event.preventDefault()
+  event.preventBaseUIHandler()
 }
 
 export function SelectTrigger({
@@ -100,6 +118,13 @@ export function SelectTrigger({
   size = 'default',
   variant,
   children,
+  loading,
+  invalid,
+  pill = true,
+  block = true,
+  startAdornment,
+  dropdownIconType = 'dropdown',
+  opticallyAlign,
   onClear,
   clearLabel = 'Clear selection',
   onFocus,
@@ -109,9 +134,25 @@ export function SelectTrigger({
   // A trigger reached by Tab can retain :focus-visible after a mouse selection.
   // Let Base UI restore focus and suppress only that pointer return.
   const [pointerReturn, setPointerReturn] = useState(false)
+  const small = size === 'sm'
+  const indicator = dropdownIconType !== 'none'
+  const inlineLayout =
+    !block &&
+    cn(
+      'w-fit max-w-full',
+      opticallyAlign === 'start' && (small ? '-ms-2.5' : '-ms-3'),
+      opticallyAlign === 'end' && (small ? '-me-2.5' : '-me-3'),
+    )
   const trigger = (
     <SelectPrimitive.Trigger
+      {...props}
       data-slot="select-trigger"
+      aria-invalid={invalid || props['aria-invalid']}
+      aria-busy={loading || props['aria-busy']}
+      aria-disabled={loading || props['aria-disabled']}
+      onPointerDown={loading ? preventActivation : props.onPointerDown}
+      onMouseDown={loading ? preventActivation : props.onMouseDown}
+      onClick={loading ? preventActivation : props.onClick}
       data-pointer-return={pointerReturn ? '' : undefined}
       onFocus={(event) => {
         setPointerReturn(!!event.relatedTarget?.closest?.('[data-pointer-list]'))
@@ -119,6 +160,11 @@ export function SelectTrigger({
       }}
       onKeyDown={(event) => {
         setPointerReturn(false)
+        if (loading) {
+          event.preventBaseUIHandler()
+          if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) event.preventDefault()
+          return
+        }
         onKeyDown?.(event)
         if (event.currentTarget.getAttribute('aria-expanded') === 'true') return
         // Only Space or an arrow opens a closed field. Typing outside the
@@ -131,51 +177,87 @@ export function SelectTrigger({
       className={mergeClassName(
         className,
         selectTriggerVariants({ size, variant }),
-        onClear && 'peer',
+        onClear ? 'peer' : inlineLayout,
+        !pill &&
+          (small
+            ? 'rounded-sm px-[calc(2.5*var(--spacing)-1px)]'
+            : 'rounded-md px-[calc(3*var(--spacing)-1px)]'),
+        loading && 'cursor-wait',
       )}
-      {...props}
     >
-      <span className="min-w-0 truncate text-start">{children}</span>
-      <SelectPrimitive.Icon
-        className={cn(
-          'shrink-0',
-          onClear &&
-            'ps-6 group-data-placeholder/select:ps-0 group-data-disabled/select:ps-0 group-data-readonly/select:ps-0',
-        )}
-        aria-hidden="true"
-      >
-        <SelectIndicator size={size ?? 'default'} />
-      </SelectPrimitive.Icon>
+      {startAdornment && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'grid shrink-0 place-items-center [&>svg]:size-full',
+            small ? 'size-4' : 'size-4.5',
+            pill ? (small ? '-ms-0.5' : '-ms-1') : '-ms-px',
+          )}
+        >
+          {startAdornment}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate text-start">{children}</span>
+      {(loading || indicator || onClear) && (
+        <SelectPrimitive.Icon
+          className={cn(
+            'relative inline-flex shrink-0 items-center',
+            onClear &&
+              (indicator || !loading) &&
+              'ps-6 group-data-placeholder/select:ps-0 group-data-disabled/select:ps-0 group-data-readonly/select:ps-0',
+            !indicator &&
+              !loading &&
+              'group-data-placeholder/select:hidden group-data-disabled/select:hidden group-data-readonly/select:hidden',
+          )}
+          aria-hidden="true"
+        >
+          {indicator && (
+            <SelectIndicator
+              size={size ?? 'default'}
+              chevron={dropdownIconType === 'chevronDown'}
+              className={loading ? 'invisible' : undefined}
+            />
+          )}
+          {loading && (
+            <Spinner size={small ? 14 : 16} className={indicator ? 'absolute end-0' : undefined} />
+          )}
+        </SelectPrimitive.Icon>
+      )}
     </SelectPrimitive.Trigger>
   )
   if (!onClear) return trigger
 
   // Keep the action outside the combobox so each can be reached with Tab.
   return (
-    <span className="relative inline-flex w-full min-w-0 items-center">
+    <span className={cn('relative inline-flex w-full min-w-0 items-center', inlineLayout)}>
       {trigger}
-      <IconButton
-        aria-label={clearLabel}
-        type="button"
-        size="sm"
-        className={cn(
-          'absolute peer-data-disabled:hidden peer-data-readonly:hidden peer-data-placeholder:hidden',
-          'size-6',
-          size === 'sm' ? 'end-5' : 'end-6',
-        )}
-        onClick={(event) => {
-          const control = event.currentTarget.previousElementSibling
-          if (
-            !(control instanceof HTMLElement) ||
-            control.matches('[data-disabled],[data-readonly],[data-placeholder]')
-          )
-            return
-          if (event.detail === 0) control.focus({ preventScroll: true })
-          onClear()
-        }}
-      >
-        <Icon name="close" size={16} />
-      </IconButton>
+      {!loading && (
+        <IconButton
+          aria-label={clearLabel}
+          type="button"
+          size="sm"
+          className={cn(
+            'absolute peer-data-disabled:hidden peer-data-readonly:hidden peer-data-placeholder:hidden',
+            'size-6',
+            !indicator ? 'end-1.5' : small ? 'end-5' : 'end-6',
+          )}
+          onClick={(event) => {
+            const control = event.currentTarget.previousElementSibling
+            if (
+              !(control instanceof HTMLElement) ||
+              control.matches('[data-disabled],[data-readonly],[data-placeholder]')
+            )
+              return
+            // The clear button disappears. Keep keyboard navigation on this field
+            // and suppress the keyboard ring for pointer activation only.
+            control.focus({ preventScroll: true })
+            setPointerReturn(event.detail > 0)
+            onClear()
+          }}
+        >
+          <Icon name="close" size={small ? 14 : 15} />
+        </IconButton>
+      )}
     </span>
   )
 }
@@ -238,6 +320,13 @@ export function SelectContent({
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
+                onKeyDown={(event) => {
+                  // The Enter that accepts an IME candidate must not also pick a result.
+                  if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
+                    event.preventBaseUIHandler()
+                    event.stopPropagation()
+                  }
+                }}
                 className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground pointer-coarse:text-base"
               />
             </div>
