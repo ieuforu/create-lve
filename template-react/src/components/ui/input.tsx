@@ -3,11 +3,19 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '#/lib/utils'
 
-import { controlSizes, fieldVariants } from './controlSizes'
+import { controlSizes, fieldBase, fieldVariants } from './controlSizes'
 import { mergeClassName } from './mergeClassName'
 
 const baseInputVariants = cva(
-  'flex w-full min-w-0 border tracking-normal text-foreground transition-[border-color,box-shadow,background-color] outline-none pointer-coarse:py-0 pointer-coarse:text-base/6 motion-reduce:transition-none placeholder:text-muted-foreground focus:border-input-focus disabled:cursor-not-allowed disabled:border-input disabled:bg-muted/70 disabled:text-muted-foreground data-disabled:cursor-not-allowed data-disabled:border-input data-disabled:bg-muted/70 data-disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:focus:border-destructive aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-destructive/18 data-invalid:border-destructive data-invalid:focus:border-destructive data-invalid:focus-visible:ring-2 data-invalid:focus-visible:ring-destructive/18 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-1',
+  [
+    fieldBase,
+    'flex transition-[border-color,box-shadow,background-color] pointer-coarse:py-0 pointer-coarse:text-base/6 placeholder:text-muted-foreground',
+    'disabled:cursor-not-allowed disabled:border-input data-disabled:cursor-not-allowed data-disabled:border-input',
+    // Show the editing border for pointer and keyboard focus alike.
+    'outline-none focus:border-input-focus forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-1',
+    'aria-invalid:focus:border-destructive aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-destructive/18',
+    'data-invalid:focus:border-destructive data-invalid:focus-visible:ring-2 data-invalid:focus-visible:ring-destructive/18',
+  ],
   {
     variants: {
       // Include the 1px border in the text inset.

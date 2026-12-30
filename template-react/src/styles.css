@@ -60,41 +60,79 @@
 
   /* Apps SDK UI 0.2.2, mapped to Mint roles. See THIRD_PARTY_NOTICES.md. */
   --radius: 0.5rem;
-  --background: light-dark(#f9f9f9, #181818);
-  --card: light-dark(#fff, #212121);
-  --popover: light-dark(#fff, #303030);
-  --muted: light-dark(#f3f3f3, #161616);
-  --secondary: light-dark(#ededed, #303030);
-  --accent: light-dark(rgb(13 13 13 / 8%), rgb(255 255 255 / 10%));
-  --foreground: light-dark(#0d0d0d, #fff);
+
+  /* Fixed grays run from paper to ink. Alpha steps follow the local color scheme. */
+  --mint-gray-0: #fff;
+  --mint-gray-50: #f9f9f9;
+  --mint-gray-75: #f3f3f3;
+  --mint-gray-100: #ededed;
+  --mint-gray-150: #dfdfdf;
+  --mint-gray-200: #cdcdcd;
+  --mint-gray-300: #afafaf;
+  --mint-gray-500: #5d5d5d;
+  --mint-gray-550: #4f4f4f;
+  --mint-gray-600: #414141;
+  --mint-gray-700: #303030;
+  --mint-gray-800: #212121;
+  --mint-gray-900: #181818;
+  --mint-gray-925: #161616;
+  --mint-gray-1000: #0d0d0d;
+
+  --mint-ink: light-dark(var(--mint-gray-1000), var(--mint-gray-0));
+  --mint-alpha-02: color-mix(in srgb, var(--mint-ink) 2%, transparent);
+  --mint-alpha-04: color-mix(in srgb, var(--mint-ink) 4%, transparent);
+  --mint-alpha-06: color-mix(in srgb, var(--mint-ink) 6%, transparent);
+  --mint-alpha-08: color-mix(in srgb, var(--mint-ink) 8%, transparent);
+  --mint-alpha-10: color-mix(in srgb, var(--mint-ink) 10%, transparent);
+  --mint-alpha-12: color-mix(in srgb, var(--mint-ink) 12%, transparent);
+  --mint-alpha-16: color-mix(in srgb, var(--mint-ink) 16%, transparent);
+  --mint-alpha-20: color-mix(in srgb, var(--mint-ink) 20%, transparent);
+  --mint-alpha-25: color-mix(in srgb, var(--mint-ink) 25%, transparent);
+  --mint-alpha-30: color-mix(in srgb, var(--mint-ink) 30%, transparent);
+  --mint-alpha-55: color-mix(in srgb, var(--mint-ink) 55%, transparent);
+  --mint-alpha-60: color-mix(in srgb, var(--mint-ink) 60%, transparent);
+
+  --background: light-dark(var(--mint-gray-50), var(--mint-gray-900));
+  --card: light-dark(var(--mint-gray-0), var(--mint-gray-800));
+  --popover: light-dark(var(--mint-gray-0), var(--mint-gray-700));
+  --muted: light-dark(var(--mint-gray-75), var(--mint-gray-925));
+  --secondary: light-dark(var(--mint-gray-100), var(--mint-gray-700));
+  --accent: light-dark(var(--mint-alpha-08), var(--mint-alpha-10));
+  --foreground: var(--mint-ink);
   --accent-foreground: var(--foreground);
-  --segment-track: light-dark(#ededed, #0d0d0d);
-  --segment-thumb: light-dark(#fff, #303030);
-  --switch-track: light-dark(#dfdfdf, #414141);
-  --switch-hover: light-dark(#cdcdcd, #4f4f4f);
-  --switch-checked: light-dark(#181818, #0285ff);
+
+  --segment-track: light-dark(var(--mint-gray-100), var(--mint-gray-1000));
+  --segment-thumb: light-dark(var(--mint-gray-0), var(--mint-gray-700));
+  --switch-track: light-dark(var(--mint-gray-150), var(--mint-gray-600));
+  --switch-hover: light-dark(var(--mint-gray-200), var(--mint-gray-550));
+  --switch-checked: light-dark(var(--mint-gray-900), #0285ff);
   --duration-switch: 250ms;
   --ease-switch: cubic-bezier(0.65, 0, 0.35, 1);
+
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --secondary-foreground: var(--foreground);
-  --muted-foreground: light-dark(#5d5d5d, #afafaf);
-  --border: light-dark(rgb(13 13 13 / 10%), rgb(255 255 255 / 12%));
-  --input: light-dark(rgb(13 13 13 / 16%), rgb(255 255 255 / 25%));
-  --input-hover: light-dark(rgb(13 13 13 / 20%), rgb(255 255 255 / 30%));
-  --input-focus: light-dark(rgb(13 13 13 / 55%), rgb(255 255 255 / 60%));
+  --muted-foreground: light-dark(var(--mint-gray-500), var(--mint-gray-300));
+  --border: light-dark(var(--mint-alpha-10), var(--mint-alpha-12));
+  --input: light-dark(var(--mint-alpha-16), var(--mint-alpha-25));
+  --input-hover: light-dark(var(--mint-alpha-20), var(--mint-alpha-30));
+  --input-focus: light-dark(var(--mint-alpha-55), var(--mint-alpha-60));
   --choice-edge: light-dark(#888, #949494);
 
-  --primary: light-dark(#181818, #f3f3f3);
-  --primary-foreground: light-dark(#fff, #0d0d0d);
-  --primary-hover: light-dark(#303030, #ededed);
-  --primary-active: light-dark(#414141, #dcdcdc);
-  --soft: light-dark(rgb(13 13 13 / 8%), rgb(255 255 255 / 12%));
-  --soft-hover: light-dark(rgb(13 13 13 / 12%), rgb(255 255 255 / 16%));
-  --soft-active: light-dark(rgb(13 13 13 / 16%), rgb(255 255 255 / 20%));
+  --outline-hover: light-dark(var(--mint-alpha-02), var(--mint-alpha-04));
+  --outline-active: light-dark(var(--mint-alpha-04), var(--mint-alpha-06));
+  --primary: light-dark(var(--mint-gray-900), var(--mint-gray-75));
+  --primary-foreground: light-dark(var(--mint-gray-0), var(--mint-gray-1000));
+  --primary-hover: light-dark(var(--mint-gray-700), var(--mint-gray-100));
+  --primary-active: light-dark(var(--mint-gray-600), #dcdcdc);
+  --soft: light-dark(var(--mint-alpha-08), var(--mint-alpha-12));
+  --soft-hover: light-dark(var(--mint-alpha-12), var(--mint-alpha-16));
+  --soft-active: light-dark(var(--mint-alpha-16), var(--mint-alpha-20));
   --brand: light-dark(#0169cc, #0285ff);
-  --brand-foreground: light-dark(#fff, #0b1b25);
+  --brand-foreground: light-dark(var(--mint-gray-0), #0b1b25);
   --brand-soft: light-dark(#e1f2fd, #11334b);
+  --brand-soft-hover: color-mix(in srgb, var(--brand-soft), var(--brand) 5%);
+  --brand-soft-active: color-mix(in srgb, var(--brand-soft), var(--brand) 10%);
   --brand-text: light-dark(#00699e, #61c8ff);
   --ring: var(--brand);
 
@@ -111,7 +149,7 @@
   --elevation-input: 0 0 transparent;
   --elevation-card: var(--elevation-control);
   --overlay-edge: 1px;
-  --overlay-line: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+  --overlay-line: light-dark(var(--mint-alpha-08), var(--mint-alpha-10));
   --overlay-shadow: light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 20%));
   --elevation-overlay:
     0 10px 15px -3px var(--overlay-shadow), 0 4px 6px -4px var(--overlay-shadow),
@@ -121,7 +159,7 @@
 @media (min-resolution: 2dppx) {
   :root {
     --overlay-edge: 0.5px;
-    --overlay-line: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+    --overlay-line: var(--border);
   }
 }
 

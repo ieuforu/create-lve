@@ -113,6 +113,13 @@ with paired chevrons. Its menu reserves a column for the selected mark.
 Horizontal segmented tabs align with the corresponding button height,
 including the 2px track inset.
 
+Import `Icon` from `#/components/ui/icon` for the bundled Emspace glyphs.
+An explicit size, as in `<Icon name="search" size={16} weight="medium" />`,
+keeps the glyph at that size inside a button. Otherwise the button chooses
+its size. Icons are decorative by default. Name an icon-only action on its
+button, and use `label` on a standalone icon with meaning. The SVG data
+ships with the app and works independently of Emspace.
+
 ## Appearance
 
 The page follows the system by default. Use `setTheme('light' | 'dark' | 'system')`
@@ -136,6 +143,25 @@ import { ThemeScope } from '#/components/ui/theme-scope'
 Use `getDocumentTheme()` from `#/lib/theme` for a snapshot and
 `useDocumentTheme()` from `#/lib/useDocumentTheme` for a live document value.
 Both return `light` or `dark`. For local styling, prefer semantic tokens.
+
+## Design tokens
+
+Choose semantic utilities such as `bg-card`, `text-foreground` and
+`border-border` in features. In `src/styles.css`, Mint builds these roles
+from fixed grays (`--mint-gray-*`) and translucent ink (`--mint-alpha-*`)
+that follows the local color scheme.
+
+For new primitives, map each interaction to a role. For example, a primary
+button uses `--primary`, `--primary-hover` and `--primary-active`. An outline
+toggle uses `aria-pressed` for its persistent selection. While selected,
+`--brand-soft-hover` and `--brand-soft-active` keep pointer feedback visible
+over `--brand-soft`.
+
+`Input` and `SelectTrigger` share `fieldBase` and `fieldVariants` in
+`src/components/ui/controlSizes.ts`. Both use `--input` and `--input-hover`
+for outline borders. An editable input shows `--input-focus` while editing.
+A select shows a `--ring` outline on keyboard focus. Pass `aria-invalid`
+to preserve the `--destructive` border through hover and focus.
 
 ## Responsive layout
 

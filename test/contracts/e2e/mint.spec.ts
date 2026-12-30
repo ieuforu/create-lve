@@ -104,12 +104,55 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(invalid).toHaveCSS('border-color', String(border))
       await invalid.click()
       await expect(invalid).toHaveCSS('border-color', String(border))
+      const trigger = page.getByRole('combobox', { name: 'Select sm' })
+      await trigger.hover()
+      await expect(trigger).toHaveCSS('border-color', String(border))
+      await page.keyboard.press('Tab')
+      await expect(trigger).toBeFocused()
+      await expect(trigger).toHaveCSS('outline-style', 'solid')
+      await expect(trigger).toHaveCSS('outline-color', String(border))
+      await trigger.press('Enter')
+      await expect(page.getByRole('listbox')).toBeVisible()
+      await expect(trigger).toHaveCSS('border-color', String(border))
+      await page.keyboard.press('Escape')
       const long = page.getByRole('button', { name: /VeryLong/ })
       expect((await long.boundingBox())?.height).toBeGreaterThan(36)
       expect(await page.evaluate('document.documentElement.scrollWidth')).toBeLessThanOrEqual(320)
     },
   )
 }
+
+test('selected outline actions keep distinct press feedback in nested themes unless disabled', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const fills = new Set<string>()
+  for (const scheme of ['dark', 'light']) {
+    const region = `[data-theme="${scheme}"] > [data-testid="selected-actions"]`
+    for (const state of ['enabled', 'disabled']) {
+      const selector = `${region} button:${state}`
+      const action = page.locator(selector)
+      const fill = () =>
+        page.evaluate<string>(
+          `getComputedStyle(document.querySelector('${selector}'), '::before').backgroundColor`,
+        )
+      await expect(action).toBeVisible()
+      const rest = await fill()
+      if (state === 'enabled') fills.add(rest)
+      // Disabled actions intentionally ignore pointer events. Move over the same bounds.
+      await action.hover({ force: state === 'disabled' })
+      const hover = await fill()
+      await page.mouse.down()
+      const active = await fill()
+      await page.mouse.move(0, 0)
+      await page.mouse.up()
+      expect(await fill()).toBe(rest)
+      await expect(action).toHaveAttribute('aria-pressed', 'true')
+      expect(new Set([rest, hover, active]).size).toBe(state === 'disabled' ? 1 : 3)
+    }
+  }
+  expect(fills.size).toBe(2)
+})
 
 test('segmented tracks align with buttons and follow keyboard selection', async ({ page }) => {
   for (const [name, height] of [
@@ -141,6 +184,11 @@ test('select keeps its position, aligns labels and distinguishes pointer and Tab
   await expect(menu).toBeVisible()
   expect(await select.boundingBox()).toEqual(before)
   const options = menu.getByRole('option')
+  const check = menu
+    .getByRole('option', { name: 'A', selected: true })
+    .locator('[data-icon="check"]')
+  await expect(check).toBeVisible()
+  await expect(check).toHaveAttribute('aria-hidden', 'true')
   const first = menu.getByText('A', { exact: true })
   const last = menu.getByText('B', { exact: true })
   expect((await first.boundingBox())?.x).toEqual((await last.boundingBox())?.x)
@@ -153,6 +201,15 @@ test('select keeps its position, aligns labels and distinguishes pointer and Tab
   await expect(select).toBeFocused()
   await expect(select).toHaveCSS('outline-style', 'solid')
   await expect(select).toHaveCSS('outline-width', '2px')
+  await select.click()
+  await options.first().click()
+  await expect(select).toBeFocused()
+  await expect(select).toHaveCSS('outline-style', 'none')
+  await page.keyboard.press('Enter')
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(select).toBeFocused()
+  await expect(select).toHaveCSS('outline-style', 'solid')
 })
 
 test('keyboard toggles, radio navigation and selection work without pointer input', async ({
@@ -184,6 +241,7 @@ test('nested overlay closes before dialog and both return focus', async ({ page 
   await expect(trigger).toBeFocused()
   const close = page.getByRole('button', { name: 'Close', exact: true })
   await expect(close).toHaveCSS('width', '36px')
+  await expect(close.locator('[data-icon="close"]')).toHaveAttribute('aria-hidden', 'true')
   await close.click()
   await expect(opener).toBeFocused()
 })
@@ -295,7 +353,8 @@ test('only the button surface responds to pressure and icons align with labels',
   page,
 }) => {
   const add = page.getByRole('button', { name: 'Add 2 files' })
-  const icon = add.locator('svg')
+  const icon = add.locator('[data-icon="plus"]')
+  await expect(icon).toHaveAttribute('aria-hidden', 'true')
   await expect(icon).toHaveCSS('width', '18px')
   await expect(icon).toHaveCSS('margin-inline-start', '-1px')
   await expect(icon).toHaveCSS('margin-inline-end', '0px')

@@ -17,6 +17,7 @@ import { typography } from '#/components/ui/typography'
 import { cn } from '#/lib/utils'
 import { Menu, MenuTrigger, MenuContent, MenuItem } from '#/components/ui/menu'
 import { Checkbox } from '#/components/ui/checkbox'
+import { Icon } from '#/components/ui/icon'
 import { Input } from '#/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '#/components/ui/radio-group'
 import {
@@ -41,6 +42,19 @@ function Segments({ name, size }: { name: string; size?: 'sm' }) {
         <TabsTrigger value="week">Week</TabsTrigger>
       </TabsList>
     </Tabs>
+  )
+}
+
+function SelectedActions() {
+  return (
+    <div data-testid="selected-actions" className="flex flex-wrap gap-2">
+      <Button variant="outline" aria-pressed="true">
+        Pinned
+      </Button>
+      <Button variant="outline" aria-pressed="true" disabled>
+        Locked
+      </Button>
+    </div>
   )
 }
 
@@ -90,18 +104,14 @@ export function MintChecks() {
         <output aria-label="Attempts">{attempts}</output>
         <Button disabled>Unavailable</Button>
         <Button variant="outline" data-testid="add-files">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path stroke="currentColor" d="M8 2v12M2 8h12" />
-          </svg>
+          <Icon name="plus" />
           Add {2} files
         </Button>
       </div>
       {(['sm', 'default', 'lg'] as const).map((size) => (
         <div key={size} data-testid={size} className="flex items-center gap-1">
           <IconButton size={size} aria-label={'Add ' + size}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path stroke="currentColor" d="M8 2v12M2 8h12" />
-            </svg>
+            <Icon name="plus" />
           </IconButton>
           <Input
             aria-label={'Name ' + size}
@@ -115,6 +125,7 @@ export function MintChecks() {
               size={size}
               variant={size === 'lg' ? 'soft' : 'outline'}
               aria-label={'Select ' + size}
+              aria-invalid={size === 'sm'}
             >
               <SelectValue />
             </SelectTrigger>
@@ -152,8 +163,10 @@ export function MintChecks() {
       <output aria-label="Document theme">{useDocumentTheme()}</output>
       <ThemeScope value="dark">
         <span className="hidden dark:inline">Dark section</span>
+        <SelectedActions />
         <ThemeScope value="light">
           <span className="dark:hidden">Light section</span>
+          <SelectedActions />
           <span className="hidden dark:inline">Wrong section</span>
           <Menu>
             <MenuTrigger render={<Button />}>Scoped menu</MenuTrigger>
