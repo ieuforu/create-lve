@@ -1,5 +1,8 @@
 export type ColorScheme = 'light' | 'dark'
 
+export type Theme = ColorScheme | 'system'
+
+export const darkQuery = '(prefers-color-scheme: dark)'
 const SCHEME_KEY = 'color-scheme'
 
 function parseColorScheme(value: string | null | undefined): ColorScheme | null {
@@ -15,12 +18,21 @@ export function getStoredScheme(): ColorScheme | null {
 }
 
 export function getRenderedScheme(): ColorScheme | null {
-  return parseColorScheme(
-    document.querySelector('meta[name="color-scheme"]')?.getAttribute('content'),
-  )
+  return parseColorScheme(document.documentElement.dataset.theme)
+}
+
+function getSystemScheme(): ColorScheme {
+  return window.matchMedia(darkQuery).matches ? 'dark' : 'light'
+}
+
+export function getDocumentTheme(): ColorScheme {
+  return getRenderedScheme() ?? getSystemScheme()
 }
 
 export function applySchemeMeta(scheme: ColorScheme | null) {
+  const root = document.documentElement
+  if (scheme) root.dataset.theme = scheme
+  else root.removeAttribute('data-theme')
   const meta = document.querySelector('meta[name="color-scheme"]')
   if (meta) {
     meta.setAttribute('content', scheme ?? 'light dark')
@@ -37,22 +49,18 @@ export function subscribeColorSchemeSync(): () => void {
   return () => window.removeEventListener('storage', onStorage)
 }
 
-export function toggleColorScheme() {
-  const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  const systemScheme: ColorScheme = systemDark ? 'dark' : 'light'
-  const currentRendered = getRenderedScheme() ?? getStoredScheme() ?? systemScheme
-  const target: ColorScheme = currentRendered === 'dark' ? 'light' : 'dark'
-  const nextStored = target === systemScheme ? null : target
-
+export function setTheme(theme: Theme) {
   try {
-    if (nextStored) {
-      localStorage.setItem(SCHEME_KEY, nextStored)
-    } else {
-      localStorage.removeItem(SCHEME_KEY)
-    }
+    if (theme === 'system') localStorage.removeItem(SCHEME_KEY)
+    else localStorage.setItem(SCHEME_KEY, theme)
   } catch {
     // Apply to current document even when storage is blocked.
   }
 
-  applySchemeMeta(nextStored)
+  applySchemeMeta(theme === 'system' ? null : theme)
+}
+
+export function toggleColorScheme() {
+  const target = getDocumentTheme() === 'dark' ? 'light' : 'dark'
+  setTheme(target === getSystemScheme() ? 'system' : target)
 }

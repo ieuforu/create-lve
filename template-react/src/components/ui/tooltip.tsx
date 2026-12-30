@@ -1,6 +1,6 @@
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 
-import { useDensity } from './density'
+import { usePortalScope } from './theme-scope'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 
@@ -34,7 +34,7 @@ export function TooltipContent({
     'max-w-[min(20rem,var(--available-width))] rounded-lg wrap-anywhere bg-primary px-3 py-2 text-(length:--text-compact) leading-snug font-medium text-primary-foreground shadow-control'
 
   return (
-    <TooltipPrimitive.Portal data-density={useDensity()}>
+    <TooltipPrimitive.Portal {...usePortalScope()}>
       <TooltipPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

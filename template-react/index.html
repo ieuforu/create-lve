@@ -14,6 +14,7 @@
       try {
         var s = localStorage.getItem('color-scheme')
         if (s === 'light' || s === 'dark') {
+          document.documentElement.dataset.theme = s
           document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', s)
         }
       } catch {}

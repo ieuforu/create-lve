@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '#/lib/utils'
 
-import { useDensity } from './density'
+import { usePortalScope } from './theme-scope'
 import { controlSizes } from './controlSizes'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
@@ -79,7 +79,7 @@ export function SelectContent({
     'max-h-[min(18rem,var(--available-height))] min-w-(--anchor-width) overflow-y-auto max-w-(--available-width) rounded-lg bg-popover p-1 text-popover-foreground shadow-overlay inset-ring inset-ring-border outline-none'
 
   return (
-    <SelectPrimitive.Portal data-density={useDensity()}>
+    <SelectPrimitive.Portal {...usePortalScope()}>
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
-import { useDensity } from './density'
+import { usePortalScope } from './theme-scope'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 import { typography } from './typography'
@@ -35,7 +35,7 @@ export function PopoverContent({
     'max-h-(--available-height) w-80 max-w-(--available-width) overflow-y-auto rounded-2xl wrap-anywhere border border-border bg-popover p-4 text-popover-foreground shadow-overlay outline-none'
 
   return (
-    <PopoverPrimitive.Portal data-density={useDensity()}>
+    <PopoverPrimitive.Portal {...usePortalScope()}>
       <PopoverPrimitive.Positioner
         side={side}
         align={align}

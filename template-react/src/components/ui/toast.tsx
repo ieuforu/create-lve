@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '#/lib/utils'
 
-import { useDensity } from './density'
+import { usePortalScope } from './theme-scope'
 import { CloseIcon, closeButtonClass } from './CloseIcon'
 import { buttonVariants } from './button'
 import styles from './toast.module.css'
@@ -66,7 +66,7 @@ function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager()
 
   return (
-    <ToastPrimitive.Portal data-density={useDensity()}>
+    <ToastPrimitive.Portal {...usePortalScope()}>
       <ToastPrimitive.Viewport data-slot="toast-viewport" className={styles.viewport}>
         {toasts.map((item) => (
           <ToastPrimitive.Root

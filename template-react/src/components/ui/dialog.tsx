@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
-import { useDensity } from './density'
+import { usePortalScope } from './theme-scope'
 import { CloseIcon, closeButtonClass } from './CloseIcon'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
@@ -43,7 +43,7 @@ export function DialogContent({
   ...props
 }: DialogContentProps) {
   return (
-    <DialogPrimitive.Portal data-density={useDensity()}>
+    <DialogPrimitive.Portal {...usePortalScope()}>
       <DialogPrimitive.Backdrop
         data-slot="dialog-backdrop"
         className={cn(

@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
-import { useDensity } from './density'
+import { usePortalScope } from './theme-scope'
 import { mergeClassName } from './mergeClassName'
 import overlayStyles from './overlay.module.css'
 import { typography } from './typography'
@@ -36,7 +36,7 @@ export function MenuContent({
     'max-h-(--available-height) min-w-44 overflow-y-auto wrap-anywhere max-w-(--available-width) rounded-lg bg-popover p-1 text-popover-foreground shadow-overlay inset-ring inset-ring-border outline-none'
 
   return (
-    <MenuPrimitive.Portal data-density={useDensity()}>
+    <MenuPrimitive.Portal {...usePortalScope()}>
       <MenuPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

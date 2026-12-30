@@ -1,34 +1,34 @@
 @import 'tailwindcss';
 
+/* Stop dark utilities at the next theme boundary, even inside a dark page. */
 @custom-variant dark {
-  &:where(
-    :root:has(> head > meta[name='color-scheme'][content='dark']),
-    :root:has(> head > meta[name='color-scheme'][content='dark']) *
-  ) {
+  @scope ([data-theme='dark']) to ([data-theme]) {
     @slot;
   }
-
   @media (prefers-color-scheme: dark) {
-    &:where(
-      :root:not(:has(> head > meta[name='color-scheme'][content='light'])),
-      :root:not(:has(> head > meta[name='color-scheme'][content='light'])) *
-    ) {
+    @scope (:root:not([data-theme])) to ([data-theme]) {
       @slot;
     }
   }
 }
 
-:root {
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:where([data-theme]) {
+  color: var(--foreground);
+}
+
+:where(:root) {
   color-scheme: light dark;
+}
 
-  &:has(> head > meta[name='color-scheme'][content='dark']) {
-    color-scheme: dark;
-  }
-
-  &:has(> head > meta[name='color-scheme'][content='light']) {
-    color-scheme: light;
-  }
-
+:root {
   /* Intermediate steps between Tailwind's xs, sm and base sizes. */
   --text-compact: 0.8125rem;
   --text-body: 0.9375rem;
