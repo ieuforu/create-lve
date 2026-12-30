@@ -32,7 +32,7 @@ state. Add a store only when the application develops a real cross-feature need.
 - Vite 8
 - TypeScript with `tsrs` for type checking
 - TanStack Router and Query
-- 14 owned Base UI (`@base-ui/react`) primitives, Mint `light-dark()` semantic tokens, Tailwind CSS v4, `cn`, and `cva`
+- Local Base UI (`@base-ui/react`) primitives, Mint `light-dark()` semantic tokens, Tailwind CSS v4, `cn`, and `cva`
 - Vitest, Testing Library, Oxlint (`ds/no-restyle`), and Oxfmt
 
 ## Commands
@@ -96,11 +96,59 @@ A failed panel can then retry without restarting the whole page.
 `pnpm typecheck` uses `tsrs` against the pinned TypeScript 7.1 baseline. Both
 `pnpm check` and `pnpm build` call it.
 
-`src/components/ui` ships 14 owned Base UI primitives driven by Mint
+`src/components/ui` ships local Base UI primitives driven by Mint
 `light-dark()` semantic tokens in `src/styles.css` and guarded by
 `ds/no-restyle` (`oxlint-ds-plugin.mjs`), so visual customization happens via
 CSS variables in `src/styles.css` or formal `cva` variants in
 `src/components/ui` without external CLI wrappers.
+
+Mint adapts [Apps SDK UI 0.2.2](./THIRD_PARTY_NOTICES.md) to Base UI.
+The template owns the styles and requires no SDK runtime. Buttons keep their
+labels still on press. Inline icons use 18px with a 1px optical adjustment
+at the ends. Use `data-no-autosize` on an SVG to keep its own size.
+`IconButton` keeps a 16px icon. `Input` and `SelectTrigger` support
+`variant="soft"` for filled fields and default to `outline`. An editable input
+has a rounded rectangle and a single focus border. A select uses a pill
+with paired chevrons. Its menu reserves a column for the selected mark.
+Horizontal segmented tabs align with the corresponding button height,
+including the 2px track inset.
+
+## Appearance
+
+The page follows the system by default. Use `setTheme('light' | 'dark' | 'system')`
+from `#/lib/theme` for an explicit preference. The starter button toggles the
+rendered scheme and resumes following the system when the two match.
+The inline script restores a saved preference before the app loads. Open tabs
+share changes through the storage event.
+
+For a local override, use `data-theme="light"` or `data-theme="dark"`. CSS
+tokens and Tailwind's `dark:` use the nearest scope. If the section opens
+portals, wrap it in `ThemeScope` so its popups inherit the same appearance.
+
+```tsx
+import { ThemeScope } from '#/components/ui/theme-scope'
+
+;<ThemeScope value="dark" className="bg-background p-4">
+  <ProjectSettings />
+</ThemeScope>
+```
+
+Use `getDocumentTheme()` from `#/lib/theme` for a snapshot and
+`useDocumentTheme()` from `#/lib/useDocumentTheme` for a live document value.
+Both return `light` or `dark`. For local styling, prefer semantic tokens.
+
+## Responsive layout
+
+Start with a single column and add space as the viewport grows, for example
+`grid gap-4 phone:grid-cols-2 lg:grid-cols-3`. Mint adds `xs` (23.75rem) and
+`phone` (36rem) below Tailwind's existing `sm` (40rem). The remaining sizes are
+`md`, `lg`, `xl` and `2xl`. All thresholds live in `src/styles.css`.
+
+For reusable layouts, use `@container` on a parent and container variants such
+as `@md:flex-row` on its children. Use `pointer-coarse:` for touch targets.
+When behavior depends on viewport width, `useBreakpoint('md')` from
+`#/lib/useBreakpoint` returns true at and above the Tailwind threshold.
+Server rendering and initial hydration use false.
 
 ## Compact regions and typography
 
@@ -123,3 +171,20 @@ import { cn } from '#/lib/utils'
 Use `value="default"` inside a compact scope to restore regular controls.
 Typography roles are plain class strings. Use `heading`, `title`, `subtitle`,
 `body`, `description`, `label`, `caption` and `code` on semantic elements.
+
+## Toolbars
+
+Use `Toolbar` with an accessible name for related commands. Tab enters the
+group once. Arrow keys move between buttons without activating them. A narrow
+toolbar reduces horizontal padding and wraps commands in their original order.
+
+```tsx
+import { Toolbar, ToolbarButton, ToolbarSeparator } from '#/components/ui/toolbar'
+
+;<Toolbar aria-label="Alignment">
+  <ToolbarButton onClick={alignLeft}>Align left</ToolbarButton>
+  <ToolbarButton onClick={center}>Center</ToolbarButton>
+  <ToolbarSeparator />
+  <ToolbarButton onClick={distribute}>Distribute</ToolbarButton>
+</Toolbar>
+```

@@ -101,3 +101,24 @@ test('a failed critical loader recovers in place without reloading the document'
   expect(documents).toBe(1)
   expect(attempts).toBe(2)
 })
+
+test('viewport behavior matches CSS and a narrow toolbar keeps focus when it wraps', async ({
+  page,
+}) => {
+  await page.goto('/contracts')
+  const toolbar = page.getByRole('toolbar', { name: 'Arrange' })
+  const first = toolbar.getByRole('button', { name: 'Align left' })
+  for (const width of [575, 576, 320]) {
+    await page.setViewportSize({ width, height: 740 })
+    await expect(page.getByLabel('Wide phone')).toHaveText(width >= 576 ? 'wide' : 'base')
+    await expect(page.getByText('Wide layout')).toBeVisible({ visible: width >= 576 })
+    await expect(first).toHaveCSS('padding-inline-start', width < 384 ? '12px' : '16px')
+  }
+  await first.press('ArrowRight')
+  await expect(toolbar.getByRole('button', { name: 'Center' })).toBeFocused()
+  await page.evaluate('document.querySelector("[role=toolbar]").style.width = "160px"')
+  await page.keyboard.press('ArrowRight')
+  const last = toolbar.getByRole('button', { name: 'Distribute' })
+  await expect(last).toBeFocused()
+  expect((await last.boundingBox())!.y).toBeGreaterThan((await first.boundingBox())!.y)
+})

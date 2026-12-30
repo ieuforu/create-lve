@@ -1,5 +1,17 @@
 import { useState } from 'react'
 import { Button, IconButton } from '#/components/ui/button'
+import { Card, CardHeader, CardTitle, CardDescription, CardAction } from '#/components/ui/card'
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogBody,
+  DialogFooter,
+  DialogClose,
+} from '#/components/ui/dialog'
 import { Density } from '#/components/ui/density'
 import { typography } from '#/components/ui/typography'
 import { cn } from '#/lib/utils'
@@ -15,8 +27,57 @@ import {
   SelectValue,
 } from '#/components/ui/select'
 import { Switch } from '#/components/ui/switch'
+import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs'
+import { ThemeScope } from '#/components/ui/theme-scope'
+import { useDocumentTheme } from '#/lib/useDocumentTheme'
 import { toast } from '#/components/ui/toast'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '#/components/ui/tooltip'
+
+function Segments({ name, size }: { name: string; size?: 'sm' }) {
+  return (
+    <Tabs defaultValue="day">
+      <TabsList aria-label={name} size={size}>
+        <TabsTrigger value="day">Day</TabsTrigger>
+        <TabsTrigger value="week">Week</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  )
+}
+
+function ResponsiveChecks() {
+  return (
+    <div data-testid="narrow-panel" className="grid w-60 max-w-full gap-2">
+      <Tabs defaultValue="settings">
+        <TabsList aria-label="Workspace sections">
+          <TabsTrigger value="settings">Settings</TabsTrigger>
+          <TabsTrigger value="access">Access</TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Card>
+        <CardHeader>
+          <CardTitle>ContinuousIntegrationPreferences</CardTitle>
+          <CardDescription>builds@example.local</CardDescription>
+          <CardAction>
+            <Dialog>
+              <DialogTrigger render={<Button />}>Inspect</DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Repository details</DialogTitle>
+                  <DialogDescription>continuous-integration@build.example.local</DialogDescription>
+                </DialogHeader>
+                <DialogBody>{'ContinuousIntegrationPreferences'.repeat(8)}</DialogBody>
+                <DialogFooter>
+                  <DialogClose render={<Button />}>Done</DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </CardAction>
+        </CardHeader>
+      </Card>
+    </div>
+  )
+}
 
 export function MintChecks() {
   const [attempts, setAttempts] = useState(0)
@@ -28,6 +89,12 @@ export function MintChecks() {
         </Button>
         <output aria-label="Attempts">{attempts}</output>
         <Button disabled>Unavailable</Button>
+        <Button variant="outline" data-testid="add-files">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path stroke="currentColor" d="M8 2v12M2 8h12" />
+          </svg>
+          Add {2} files
+        </Button>
       </div>
       {(['sm', 'default', 'lg'] as const).map((size) => (
         <div key={size} data-testid={size} className="flex items-center gap-1">
@@ -40,10 +107,15 @@ export function MintChecks() {
             aria-label={'Name ' + size}
             size={size}
             aria-invalid={size === 'sm'}
+            variant={size === 'lg' ? 'soft' : 'outline'}
             placeholder="Name"
           />
           <Select defaultValue="A">
-            <SelectTrigger size={size} aria-label={'Select ' + size}>
+            <SelectTrigger
+              size={size}
+              variant={size === 'lg' ? 'soft' : 'outline'}
+              aria-label={'Select ' + size}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -77,6 +149,23 @@ export function MintChecks() {
       </TooltipProvider>
       <Button onClick={() => toast.success('Saved')}>Notify</Button>
       <Button>VeryLongUnbrokenLabelForTestingResponsiveControlSizingAtNarrowWidths</Button>
+      <output aria-label="Document theme">{useDocumentTheme()}</output>
+      <ThemeScope value="dark">
+        <span className="hidden dark:inline">Dark section</span>
+        <ThemeScope value="light">
+          <span className="dark:hidden">Light section</span>
+          <span className="hidden dark:inline">Wrong section</span>
+          <Menu>
+            <MenuTrigger render={<Button />}>Scoped menu</MenuTrigger>
+            <MenuContent>
+              <MenuItem>Scoped item</MenuItem>
+            </MenuContent>
+          </Menu>
+        </ThemeScope>
+      </ThemeScope>
+      <ResponsiveChecks />
+      <Segments name="Period" />
+      <Segments name="Small period" size="sm" />
       <Density value="compact" className="grid gap-2" data-testid="compact">
         <p className={cn(typography.body, 'text-muted-foreground')}>Compact region</p>
         <div className="flex flex-wrap items-center gap-1">
@@ -87,6 +176,7 @@ export function MintChecks() {
           ))}
         </div>
         <Input aria-label="Compact input" />
+        <Segments name="Compact period" />
         <Menu>
           <MenuTrigger render={<Button />}>Compact menu</MenuTrigger>
           <MenuContent>

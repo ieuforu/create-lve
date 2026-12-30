@@ -5,6 +5,8 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle } from '#/components/
 import { Popover, PopoverTrigger, PopoverContent, PopoverTitle } from '#/components/ui/popover'
 import { Menu, MenuTrigger, MenuItem, MenuContent } from '#/components/ui/menu'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '#/components/ui/tabs'
+import { Toolbar, ToolbarButton, ToolbarSeparator } from '#/components/ui/toolbar'
+import { useBreakpoint } from '#/lib/useBreakpoint'
 import { MintChecks } from './MintChecks'
 import { titleQuery, panelQuery } from './queries'
 
@@ -64,6 +66,16 @@ export function ContractsPage() {
           </Tabs>
         )),
       )}
+      <div className="max-w-lg">
+        <output aria-label="Wide phone">{useBreakpoint('phone') ? 'wide' : 'base'}</output>
+        <span className="hidden phone:inline">Wide layout</span>
+        <Toolbar aria-label="Arrange">
+          <ToolbarButton>Align left</ToolbarButton>
+          <ToolbarButton>Center</ToolbarButton>
+          <ToolbarSeparator />
+          <ToolbarButton>Distribute</ToolbarButton>
+        </Toolbar>
+      </div>
       <MintChecks />
     </main>
   )
