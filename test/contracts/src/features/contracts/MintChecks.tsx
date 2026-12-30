@@ -19,6 +19,8 @@ import { Density } from '#/components/ui/density'
 import { typography } from '#/components/ui/typography'
 import { cn } from '#/lib/utils'
 import { Menu, MenuTrigger, MenuContent, MenuItem } from '#/components/ui/menu'
+import { CodeBlock } from '#/components/ui/code-block'
+import { DatePicker } from '#/components/ui/date-picker'
 import { Checkbox } from '#/components/ui/checkbox'
 import { Icon } from '#/components/ui/icon'
 import { Input } from '#/components/ui/input'
@@ -120,6 +122,30 @@ function NoticeChecks() {
         <Avatar name="1,200 more members" overflowCount={1200} size={40} />
       </div>
     </div>
+  )
+}
+
+function DetailChecks() {
+  const [due, setDue] = useState('2024-01-31')
+  const [mixed, setMixed] = useState(true)
+  return (
+    <form className="grid min-w-0 grid-cols-1 gap-3" data-testid="details">
+      <label className="flex items-center gap-2">
+        <Checkbox name="files" indeterminate={mixed} onCheckedChange={() => setMixed(false)} />
+        All files
+      </label>
+      <CodeBlock language="tsx" title="card.tsx">
+        {'const title = "<script>demo</script>"\n'}
+      </CodeBlock>
+      <DatePicker
+        name="due"
+        value={due}
+        onValueChange={setDue}
+        label="Due date"
+        min="2024-01-01"
+        max="2024-03-31"
+      />
+    </form>
   )
 }
 
@@ -238,6 +264,7 @@ export function MintChecks() {
         </Density>
       </Density>
       <NoticeChecks />
+      <DetailChecks />
       <div data-testid="actions" className="grid min-w-0 justify-items-start gap-2 px-5">
         <Badge variant="warning" size="lg" pill align="text">
           <Icon name="warning" /> In review

@@ -158,6 +158,39 @@ An explicit `target` wins. Disabled links have no destination or tab stop.
 For a pending action, `<Button loading={saving}>` keeps the label width and
 keyboard focus while preventing repeat activation.
 
+### Selection, code and dates
+
+Use a labelled `Checkbox` for each option. For a group, derive `checked` from all options and `indeterminate` from a partial selection. Update the children in `onCheckedChange`. Only checked fields submit.
+
+Pass raw text to `CodeBlock`. A language enables lazy highlighting, with plain text as the fallback. Use `wrap` for long lines or `copyable={false}` to hide the copy action. If clipboard access fails, the source is selected for manual copying.
+
+```tsx
+import { useState } from 'react'
+import { CodeBlock } from '#/components/ui/code-block'
+import { DatePicker } from '#/components/ui/date-picker'
+
+function DueDate() {
+  const [date, setDate] = useState('2024-01-31')
+  return (
+    <>
+      <DatePicker
+        label="Due date"
+        name="due"
+        value={date}
+        onValueChange={setDate}
+        min="2024-01-01"
+        max="2024-03-31"
+      />
+      <CodeBlock title="Payload" language="json">
+        {JSON.stringify({ due: date })}
+      </CodeBlock>
+    </>
+  )
+}
+```
+
+`DatePicker` takes calendar dates in `YYYY-MM-DD`. Clearing returns `''`. Invalid or out-of-range values appear empty. Reversed bounds disable the field. Set `triggerShowIcon={false}` to hide the icon. The English calendar starts on Sunday. Arrow keys move by day or week, Page Up and Page Down by month, and Shift with either by year. Enter commits and Escape cancels.
+
 ### Inline notices and avatars
 
 Import `Alert` and `Avatar` from `#/components/ui/alert` and

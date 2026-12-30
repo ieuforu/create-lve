@@ -216,7 +216,8 @@ test('keyboard toggles, radio navigation and selection work without pointer inpu
   page,
 }) => {
   for (const role of ['checkbox', 'switch'] as const) {
-    const control = page.getByRole(role)
+    const control =
+      role === 'checkbox' ? page.getByRole('checkbox', { name: 'Alerts' }) : page.getByRole(role)
     await control.press('Space')
     await expect(control).toBeChecked()
   }
@@ -472,4 +473,69 @@ test('the not-found action navigates through the router without a reload', async
   await home.press('Enter')
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('html')).toHaveAttribute('data-route-test', 'ready')
+})
+
+test('a mixed checkbox resolves to a checked form value with Space', async ({ page }) => {
+  const form = page.getByTestId('details')
+  const box = form.getByRole('checkbox', { name: 'All files' })
+  await expect(box).toHaveAttribute('aria-checked', 'mixed')
+  await expect(form.locator('input[name=files]')).not.toBeChecked()
+  await box.press('Space')
+  await expect(box).toBeChecked()
+  await expect(form.locator('input[name=files]')).toBeChecked()
+  await box.press('Space')
+  await expect(box).not.toBeChecked()
+})
+
+test('highlighted code stays text and supports manual copy', async ({ page }) => {
+  await page.evaluate(`Object.defineProperty(navigator, 'clipboard', {
+    configurable: true, value: { writeText: async text => { window.copied = text } }
+  })`)
+  const form = page.getByTestId('details')
+  const source = 'const title = "<script>demo</script>"\n'
+  await expect(form.locator('code [data-token=keyword]')).toHaveText('const')
+  expect(await form.locator('code').textContent()).toBe(source)
+  await expect(form.locator('script')).toHaveCount(0)
+  const copy = form.getByRole('button', { name: 'Copy code' })
+  await copy.press('Enter')
+  await expect(form.getByRole('status')).toHaveText('Copied')
+  expect(await page.evaluate('window.copied')).toBe(source)
+  await page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: undefined })")
+  await copy.press('Enter')
+  await expect(form.getByRole('status')).toHaveText('Selected')
+  // Chromium omits a trailing newline in the rendered Selection string.
+  expect(await page.evaluate('getSelection().getRangeAt(0).toString()')).toBe(source)
+})
+
+test('date picker moves across leap day and commits only on selection', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  const form = page.getByTestId('details')
+  const trigger = form.getByRole('button', { name: /Due date,/ })
+  const field = form.locator('input[name=due]')
+  await trigger.press('Enter')
+  const calendar = page.getByRole('dialog', { name: 'Due date' })
+  await expect(calendar.locator('[data-date="2024-01-31"]')).toBeFocused()
+  await expect(calendar.locator('[data-date="2023-12-31"]')).toBeDisabled()
+  await expect(calendar.getByRole('button', { name: 'Today' })).toBeDisabled()
+  await page.keyboard.press('PageDown')
+  await expect(calendar.locator('[data-date="2024-02-29"]')).toBeFocused()
+  await expect(field).toHaveValue('2024-01-31')
+  await page.keyboard.press('Enter')
+  await expect(field).toHaveValue('2024-02-29')
+  await expect(trigger).toBeFocused()
+  await page.evaluate("document.documentElement.style.fontSize = '200%'")
+  await trigger.press('Enter')
+  const leapDay = calendar.locator('[data-date="2024-02-29"]')
+  await expect(leapDay).toBeFocused()
+  await expect(leapDay).toBeInViewport({ ratio: 1 })
+  await expect(leapDay).toHaveCSS('outline-style', 'solid')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Escape')
+  await expect(field).toHaveValue('2024-02-29')
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(leapDay).toBeFocused()
+  await expect(leapDay).toHaveCSS('outline-style', 'none')
+  await calendar.getByRole('button', { name: 'Clear' }).click()
+  await expect(field).toHaveValue('')
 })
