@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Alert } from '#/components/ui/alert'
 import { Avatar } from '#/components/ui/avatar'
-import { Button, IconButton } from '#/components/ui/button'
+import { Badge } from '#/components/ui/badge'
+import { Button, ButtonLink, IconButton } from '#/components/ui/button'
 import { Card, CardHeader, CardTitle, CardDescription, CardAction } from '#/components/ui/card'
 import {
   Dialog,
@@ -237,6 +238,26 @@ export function MintChecks() {
         </Density>
       </Density>
       <NoticeChecks />
+      <div data-testid="actions" className="grid min-w-0 justify-items-start gap-2 px-5">
+        <Badge variant="warning" size="lg" pill align="text">
+          <Icon name="warning" /> In review
+        </Badge>
+        <Button variant="ghost" opticallyAlign="start">
+          Review
+        </Button>
+        <ButtonLink
+          variant="ghost"
+          opticallyAlign="end"
+          className="justify-self-end"
+          href="/"
+          external
+        >
+          View home <Icon name="externalLink" />
+        </ButtonLink>
+        <ButtonLink href="/" disabled block>
+          Unavailable link
+        </ButtonLink>
+      </div>
     </section>
   )
 }

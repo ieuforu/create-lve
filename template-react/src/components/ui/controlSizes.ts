@@ -6,15 +6,16 @@ export const controlSizes = {
 } as const
 
 export const buttonSizes = {
-  sm: [controlSizes.sm, 'px-[calc(var(--control-padding)-var(--spacing))]'],
-  default: [controlSizes.default, 'px-(--control-padding)'],
-  lg: [controlSizes.lg, 'px-[calc(var(--control-padding)+var(--spacing))]'],
+  sm: [controlSizes.sm, '[--button-gutter:calc(var(--control-padding)-var(--spacing))]'],
+  default: [controlSizes.default, '[--button-gutter:var(--control-padding)]'],
+  lg: [controlSizes.lg, '[--button-gutter:calc(var(--control-padding)+var(--spacing))]'],
 } satisfies Record<keyof typeof controlSizes, string[]>
 
 export const iconButtonSizes = {
-  sm: 'size-(--control-sm) shrink-0 p-0',
-  default: 'size-(--control-md) shrink-0 p-0',
-  lg: 'size-(--control-lg) shrink-0 p-0',
+  sm: 'size-(--control-sm) shrink-0 p-0 [--button-gutter:calc((var(--control-sm)-var(--icon-size))/2)]',
+  default:
+    'size-(--control-md) shrink-0 p-0 [--button-gutter:calc((var(--control-md)-var(--icon-size))/2)]',
+  lg: 'size-(--control-lg) shrink-0 p-0 [--button-gutter:calc((var(--control-lg)-var(--icon-size))/2)]',
 } satisfies Record<keyof typeof controlSizes, string>
 
 // Share surface and validation states across editable fields and popup triggers.

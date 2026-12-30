@@ -120,6 +120,44 @@ its size. Icons are decorative by default. Name an icon-only action on its
 button, and use `label` on a standalone icon with meaning. The SVG data
 ships with the app and works independently of Emspace.
 
+### Badges and actions
+
+Use `Badge` for a short status. Its `sm`, `md` and `lg` sizes reserve 16, 20
+and 24px at the default text size. Direct icons follow the badge size.
+Add `dot` for a status marker or `pill` for fully rounded ends. At a column
+edge, `align="text"` moves the leading padding into the gutter.
+
+Import `Button` and `ButtonLink` from `#/components/ui/button`. Use a button
+for an action and a link for a destination. Both accept `variant`, `size`,
+`pill` and `block`. A ghost action beside a text column can use
+`opticallyAlign="start"` or `"end"`. Leave room for the padding on that side.
+Full-width controls ignore optical alignment.
+
+```tsx
+import { createLink } from '@tanstack/react-router'
+import { ButtonLink } from '#/components/ui/button'
+
+const HomeLink = createLink(ButtonLink)
+
+export function Navigation() {
+  return (
+    <nav>
+      <HomeLink to="/" variant="outline">
+        Home
+      </HomeLink>
+      <ButtonLink href="/guide.pdf" external>
+        Read guide
+      </ButtonLink>
+    </nav>
+  )
+}
+```
+
+A plain `href` uses native navigation. Use `external` to request a new tab.
+An explicit `target` wins. Disabled links have no destination or tab stop.
+For a pending action, `<Button loading={saving}>` keeps the label width and
+keyboard focus while preventing repeat activation.
+
 ### Inline notices and avatars
 
 Import `Alert` and `Avatar` from `#/components/ui/alert` and

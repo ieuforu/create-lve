@@ -1,6 +1,6 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Children, type ReactNode } from 'react'
+import { Children, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 
 import { cn } from '#/lib/utils'
 
@@ -11,7 +11,7 @@ import { mergeClassName } from './mergeClassName'
 const baseButtonVariants = cva(
   [
     styles.button,
-    'relative inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center gap-1.5 font-medium tracking-normal wrap-anywhere select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled) forced-colors:border',
+    'relative inline-flex min-w-0 max-w-full cursor-pointer touch-manipulation items-center justify-center gap-1.5 px-(--button-gutter) text-center font-medium tracking-normal wrap-anywhere select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled) forced-colors:border',
   ],
   {
     variants: {
@@ -36,15 +36,34 @@ const baseButtonVariants = cva(
 
 export type ButtonVariantProps = VariantProps<typeof baseButtonVariants>
 
+interface ButtonAppearance extends ButtonVariantProps {
+  /** Override the variant’s default shape. */
+  pill?: boolean
+  block?: boolean
+  /** Hang the gutter outside a text column. Full-width actions keep both edges inside. */
+  opticallyAlign?: 'start' | 'end'
+}
+
 export function buttonVariants({
   variant,
   size,
+  pill,
+  block,
+  opticallyAlign,
   className,
-}: ButtonVariantProps & { className?: string } = {}) {
-  return cn(baseButtonVariants({ variant, size }), className)
+}: ButtonAppearance & { className?: string } = {}) {
+  return cn(
+    baseButtonVariants({ variant, size }),
+    pill === true && 'rounded-full',
+    pill === false && 'rounded-lg',
+    block && 'w-full',
+    !block && opticallyAlign === 'start' && '-ms-(--button-gutter)',
+    !block && opticallyAlign === 'end' && '-me-(--button-gutter)',
+    className,
+  )
 }
 
-export interface ButtonProps extends ButtonPrimitive.Props, ButtonVariantProps {
+export interface ButtonProps extends ButtonPrimitive.Props, ButtonAppearance {
   /** Keeps the accessible name and layout stable while an action is pending. */
   loading?: boolean
 }
@@ -74,10 +93,17 @@ function pressScale(width: number) {
   return width > 600 ? 0.995 : 0.985
 }
 
+function preparePress(target: HTMLElement) {
+  target.style.setProperty('--button-press-scale', String(pressScale(target.offsetWidth)))
+}
+
 export function Button({
   className,
   variant = 'default',
   size = 'default',
+  pill,
+  block,
+  opticallyAlign,
   loading,
   disabled,
   focusableWhenDisabled,
@@ -91,14 +117,16 @@ export function Button({
       data-slot="button"
       {...props}
       onPointerEnter={(event) => {
-        const target = event.currentTarget
-        target.style.setProperty('--button-press-scale', String(pressScale(target.offsetWidth)))
+        preparePress(event.currentTarget)
         onPointerEnter?.(event)
       }}
       disabled={loading || disabled}
       focusableWhenDisabled={focusableWhenDisabled ?? (loading && !disabled)}
       aria-busy={loading || props['aria-busy']}
-      className={mergeClassName(className, baseButtonVariants({ variant, size }))}
+      className={mergeClassName(
+        className,
+        buttonVariants({ variant, size, pill, block, opticallyAlign }),
+      )}
     >
       {loading === undefined ? (
         label
@@ -122,6 +150,67 @@ export function Button({
         </>
       )}
     </ButtonPrimitive>
+  )
+}
+
+export interface ButtonLinkProps extends ComponentProps<'a'>, ButtonAppearance {
+  href: string
+  /** Default to a new tab. An explicit target takes precedence. */
+  external?: boolean
+  disabled?: boolean
+}
+
+function newTabRel(rel = '') {
+  const tokens = rel
+    .split(/\s+/)
+    .filter((token) => token && !/^(opener|noopener|noreferrer)$/i.test(token))
+  return [...tokens, 'noopener', 'noreferrer'].join(' ')
+}
+
+function cancelActivation(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+export function ButtonLink({
+  href,
+  external,
+  target = external ? '_blank' : undefined,
+  rel,
+  disabled,
+  className,
+  variant,
+  size,
+  pill,
+  block,
+  opticallyAlign,
+  onPointerEnter,
+  children,
+  ...props
+}: ButtonLinkProps) {
+  return (
+    <a
+      data-slot="button-link"
+      {...props}
+      href={disabled ? undefined : href}
+      target={disabled ? undefined : target}
+      rel={disabled ? undefined : target?.toLowerCase() === '_blank' ? newTabRel(rel) : rel}
+      data-disabled={disabled ? '' : undefined}
+      {...(disabled && {
+        role: 'link',
+        'aria-disabled': true,
+        tabIndex: undefined,
+        onClickCapture: cancelActivation,
+        onAuxClickCapture: cancelActivation,
+      })}
+      onPointerEnter={(event) => {
+        if (!disabled) preparePress(event.currentTarget)
+        onPointerEnter?.(event)
+      }}
+      className={buttonVariants({ variant, size, pill, block, opticallyAlign, className })}
+    >
+      {buttonLabel(children)}
+    </a>
   )
 }
 

@@ -424,3 +424,52 @@ test('notice actions wrap under the copy and changing the image preserves avatar
   await expect(avatar).toHaveText('MC')
   await expect(avatar.locator('img')).toHaveCSS('opacity', '0')
 })
+
+test('badge and actions share text edges in either direction', async ({ page }) => {
+  const group = page.getByTestId('actions')
+  const badge = group.locator('[data-slot=badge]')
+  const action = group.getByRole('button')
+  const link = group.getByRole('link', { name: 'View home' })
+  const disabled = group.getByRole('link', { name: 'Unavailable link' })
+  await expect(badge).toHaveCSS('height', '24px')
+  await expect(badge.locator('svg')).toHaveCSS('width', '16px')
+  for (const dir of ['ltr', 'rtl']) {
+    await group.evaluate((el, dir) => (el.dir = dir), dir)
+    for (const [control, edge] of [
+      [badge, 'start'],
+      [action, 'start'],
+      [link, 'end'],
+    ] as const) {
+      const inset = await control.evaluate((el, edge) => {
+        const style = el.ownerDocument.defaultView!.getComputedStyle(el)
+        return edge === 'start'
+          ? [style.marginInlineStart, style.paddingInlineStart]
+          : [style.marginInlineEnd, style.paddingInlineEnd]
+      }, edge)
+      expect(parseFloat(inset[1])).toBeGreaterThan(0)
+      expect(parseFloat(inset[0])).toEqual(-parseFloat(inset[1]))
+    }
+  }
+  await expect(disabled).toHaveAttribute('aria-disabled', 'true')
+  expect(await disabled.getAttribute('href')).toBeNull()
+  await disabled.evaluate((el) => el.click())
+  await expect(page).toHaveURL(/\/contracts$/)
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  const popup = page.waitForEvent('popup')
+  await link.press('Enter')
+  const tab = await popup
+  await tab.waitForLoadState()
+  expect(new URL(tab.url()).pathname).toBe('/')
+  expect(await tab.evaluate('window.opener === null')).toBe(true)
+  await tab.close()
+})
+
+test('the not-found action navigates through the router without a reload', async ({ page }) => {
+  await page.goto('/missing-page')
+  const home = page.getByRole('link', { name: 'Back home' })
+  await expect(home).toHaveAttribute('href', '/')
+  await page.locator('html').evaluate((el) => el.setAttribute('data-route-test', 'ready'))
+  await home.press('Enter')
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('html')).toHaveAttribute('data-route-test', 'ready')
+})

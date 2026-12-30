@@ -1,12 +1,14 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query'
-import { Link, Outlet, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { createLink, Outlet, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import { useEffect, type ReactNode } from 'react'
 
-import { Button, buttonVariants } from '#/components/ui/button'
+import { Button, ButtonLink } from '#/components/ui/button'
 import { Card, CardFrame, CardFrameFooter } from '#/components/ui/card'
 import { Toaster } from '#/components/ui/toast'
 import { typography } from '#/components/ui/typography'
 import { cn } from '#/lib/utils'
+
+const HomeLink = createLink(ButtonLink)
 
 export function RootShell() {
   return (
@@ -42,9 +44,9 @@ export function AppErrorPage({ error, reset }: ErrorComponentProps) {
       <Button type="button" size="lg" onClick={handleRetry}>
         Try again
       </Button>
-      <Link to="/" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+      <HomeLink to="/" variant="outline" size="lg">
         Back home
-      </Link>
+      </HomeLink>
     </SystemPage>
   )
 }
@@ -57,9 +59,9 @@ export function NotFoundPage() {
       title="This route ends here."
       copy="The address does not map to a feature in this application."
     >
-      <Link to="/" className={buttonVariants({ size: 'lg' })}>
+      <HomeLink to="/" size="lg">
         Back home
-      </Link>
+      </HomeLink>
     </SystemPage>
   )
 }
