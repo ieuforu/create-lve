@@ -10,6 +10,11 @@ export const iconPaths = {
   chevronRight: 'm9 5 7 7-7 7',
   arrowRight: 'M4 12h16m-7-7 7 7-7 7',
   externalLink: 'M14 3h7v7M21 3 11 13M9 5H6q-3 0-3 3v10q0 3 3 3h10q3 0 3-3v-3',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10v.2',
+  success: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3 6-6',
+  warning:
+    'M10.25 2.55a2 2 0 0 1 3.5 0l8.5 15.5A2 2 0 0 1 20.5 21h-17a2 2 0 0 1-1.75-2.95ZM12 9v4m0 3.5v.2',
+  danger: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 7v6m0 4v.2',
 } as const
 
 const strokes = { regular: 1.5, medium: 1.75, bold: 2.25 }

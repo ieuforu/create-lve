@@ -120,6 +120,39 @@ its size. Icons are decorative by default. Name an icon-only action on its
 button, and use `label` on a standalone icon with meaning. The SVG data
 ships with the app and works independently of Emspace.
 
+### Inline notices and avatars
+
+Import `Alert` and `Avatar` from `#/components/ui/alert` and
+`#/components/ui/avatar`. The alert keeps actions beside short messages
+and moves them below the text in narrow panels. For longer copy, set
+`actionsPlacement="bottom"`. Use `variant="outline"` on a tinted surface
+or `indicator={false}` when another element already signals the status.
+
+```tsx
+<Alert
+  tone="danger"
+  role="alert"
+  title="Upload failed"
+  actions={
+    <Button size="sm" variant="outline" onClick={retry}>
+      Retry
+    </Button>
+  }
+>
+  Check your connection and try again.
+</Alert>
+```
+
+Use the default `note` role for static notices, `status` for routine updates
+and `alert` only when an urgent change needs to be announced. Supported
+tones are `neutral`, `info`, `success`, `warning` and `danger`.
+
+`<Avatar name="Mei Chen" src={photoUrl} size={40} />` reserves its diameter
+in pixels (default 2.25rem). While loading or on failure it shows a supplied
+`icon`, a positive `overflowCount` or initials, in that order. Give counts a
+full label such as `<Avatar name="1,200 more members" overflowCount={1200} />`.
+Set `decorative` when adjacent text already gives the same information.
+
 ## Appearance
 
 The page follows the system by default. Use `setTheme('light' | 'dark' | 'system')`

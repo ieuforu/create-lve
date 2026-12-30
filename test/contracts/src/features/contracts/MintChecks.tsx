@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Alert } from '#/components/ui/alert'
+import { Avatar } from '#/components/ui/avatar'
 import { Button, IconButton } from '#/components/ui/button'
 import { Card, CardHeader, CardTitle, CardDescription, CardAction } from '#/components/ui/card'
 import {
@@ -89,6 +91,33 @@ function ResponsiveChecks() {
           </CardAction>
         </CardHeader>
       </Card>
+    </div>
+  )
+}
+
+function NoticeChecks() {
+  const [loaded, setLoaded] = useState(false)
+  return (
+    <div data-testid="notice" className="grid min-w-0 gap-3">
+      <Alert
+        tone={loaded ? 'success' : 'warning'}
+        title={loaded ? 'Image restored' : 'Image unavailable'}
+        actions={
+          <Button variant="outline" size="sm" onClick={() => setLoaded(!loaded)}>
+            {loaded ? 'Remove image' : 'Load image'}
+          </Button>
+        }
+      >
+        {loaded ? 'Your profile shows the new image.' : 'Your initials are visible instead.'}
+      </Alert>
+      <div className="flex flex-wrap gap-2">
+        <Avatar
+          name="Mei Chen"
+          src={loaded ? '/favicon.svg' : 'data:image/png,invalid'}
+          size={40}
+        />
+        <Avatar name="1,200 more members" overflowCount={1200} size={40} />
+      </div>
     </div>
   )
 }
@@ -207,6 +236,7 @@ export function MintChecks() {
           <Button>Reset size</Button>
         </Density>
       </Density>
+      <NoticeChecks />
     </section>
   )
 }

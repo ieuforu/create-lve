@@ -139,6 +139,8 @@
   --destructive: light-dark(#bd3030, #ff8282);
   --destructive-foreground: light-dark(#fff, #240808);
   --destructive-soft: light-dark(#fff2f2, #422627);
+  --warning: light-dark(#945000, #ffbe6e);
+  --warning-soft: light-dark(#fff4e3, #422f1e);
   --success: light-dark(#107548, #54d298);
   --success-foreground: light-dark(#fff, #041d14);
   --success-soft: light-dark(#e8f7ee, #17382b);
@@ -233,6 +235,8 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);

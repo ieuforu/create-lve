@@ -18,6 +18,10 @@ const names = [
   'chevronRight',
   'arrowRight',
   'externalLink',
+  'info',
+  'success',
+  'warning',
+  'danger',
 ]
 const paths = Object.fromEntries(
   names.map((name) => {
