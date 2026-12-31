@@ -20,11 +20,11 @@ afterEach(() => queryClient.clear())
 it('shares a fresh loader result with the feature and refreshes after invalidation', async () => {
   const fetch = vi.fn(async () => Response.json({ id: 'a' }))
   const item = itemQuery('a', fetch)
-  await queryClient.ensureQueryData(item)
-  await expect(queryClient.fetchQuery(itemQuery('a', fetch))).resolves.toEqual({ id: 'a' })
+  await queryClient.query({ ...item, staleTime: 'static' })
+  await expect(queryClient.query(itemQuery('a', fetch))).resolves.toEqual({ id: 'a' })
   expect(fetch).toHaveBeenCalledTimes(1)
   await queryClient.invalidateQueries({ queryKey: ['items'] })
-  await queryClient.fetchQuery(item)
+  await queryClient.query(item)
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 
@@ -34,9 +34,9 @@ it('rejects a missing body without retrying and accepts a JSON null on recovery'
     .mockResolvedValueOnce(new Response(null, { status: 204 }))
     .mockResolvedValueOnce(Response.json(null))
   const item = itemQuery('a', fetch)
-  await expect(queryClient.fetchQuery(item)).rejects.toThrow('Expected a JSON response body')
+  await expect(queryClient.query(item)).rejects.toThrow('Expected a JSON response body')
   expect(fetch).toHaveBeenCalledTimes(1)
-  await expect(queryClient.fetchQuery(item)).resolves.toBeNull()
+  await expect(queryClient.query(item)).resolves.toBeNull()
 })
 
 it('propagates cancellation to the transport and keeps the previous successful snapshot', async () => {
@@ -54,7 +54,7 @@ it('propagates cancellation to the transport and keeps the previous successful s
       }),
   )
   queryClient.setQueryData(item.queryKey, { id: 'a' })
-  const pending = queryClient.fetchQuery({ ...item, staleTime: 0 })
+  const pending = queryClient.query({ ...item, staleTime: 0 })
   const signal = await started
   await queryClient.cancelQueries({ queryKey: item.queryKey })
   await expect(pending).resolves.toEqual({ id: 'a' })

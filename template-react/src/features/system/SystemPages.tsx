@@ -6,6 +6,7 @@ import { Button, ButtonLink } from '#/components/ui/button'
 import { Card, CardFrame, CardFrameFooter } from '#/components/ui/card'
 import { Toaster } from '#/components/ui/toast'
 import { typography } from '#/components/ui/typography'
+import { isPreloadError } from '#/lib/preloadError'
 import { cn } from '#/lib/utils'
 
 const HomeLink = createLink(ButtonLink)
@@ -33,12 +34,25 @@ export function AppErrorPage({ error, reset }: ErrorComponentProps) {
     void router.invalidate()
   }
 
+  if (isPreloadError(error)) {
+    return (
+      <SystemPage
+        eyebrow="Loading error"
+        title="This page couldn’t load."
+        copy="Check your connection, then reload to get the latest version. Unsaved changes may be lost."
+      >
+        <Button type="button" size="lg" onClick={() => window.location.reload()}>
+          Reload page
+        </Button>
+      </SystemPage>
+    )
+  }
+
   return (
     <SystemPage
-      code="500"
       eyebrow="Application error"
-      title="Something interrupted the flow."
-      copy="The route could not finish its work. Retry it without throwing away the rest of the application."
+      title="Something went wrong."
+      copy="Try again without reloading the page, or go back home."
       detail={import.meta.env.DEV ? errorMessage(error) : undefined}
     >
       <Button type="button" size="lg" onClick={handleRetry}>
@@ -74,7 +88,7 @@ function SystemPage({
   detail,
   children,
 }: {
-  code: string
+  code?: string
   eyebrow: string
   title: string
   copy: string
@@ -88,7 +102,7 @@ function SystemPage({
           <div className="p-5">
             <div className="flex justify-between text-sm text-muted-foreground">
               <span>{eyebrow}</span>
-              <span>{code}</span>
+              {code && <span>{code}</span>}
             </div>
             <h1 id="system-title" className={cn(typography.heading, 'mt-5')}>
               {title}

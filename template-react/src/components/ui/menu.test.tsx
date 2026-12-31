@@ -112,3 +112,53 @@ it('skips disabled items in mixed menus and keeps multi-choice menus open on req
   expect(onChoice).toHaveBeenCalledWith('dark', expect.anything())
   await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
 })
+
+it('keeps ArrowDown available to open a submenu in a horizontal menu', async () => {
+  render(
+    <Menu orientation="horizontal">
+      <MenuTrigger>Actions</MenuTrigger>
+      <MenuContent>
+        <MenuItem disabled>Locked</MenuItem>
+        <MenuSub>
+          <MenuSubTrigger>Move to</MenuSubTrigger>
+          <MenuSubContent>
+            <MenuItem>Projects</MenuItem>
+          </MenuSubContent>
+        </MenuSub>
+      </MenuContent>
+    </Menu>,
+  )
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Actions' }), { key: 'ArrowLeft' })
+  const move = await screen.findByRole('menuitem', { name: 'Move to' })
+  await waitFor(() => expect(move).toHaveFocus())
+  fireEvent.keyDown(move, { key: 'ArrowDown' })
+  const projects = await screen.findByRole('menuitem', { name: 'Projects' })
+  await waitFor(() => expect(projects).toHaveFocus())
+})
+
+it.each([undefined, false])(
+  'respects loopFocus=%s when skipping disabled items at the menu edge',
+  async (loopFocus) => {
+    render(
+      <Menu loopFocus={loopFocus}>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem>First</MenuItem>
+          <MenuItem>Last</MenuItem>
+          <MenuItem disabled>Locked</MenuItem>
+          <MenuItem disabled>Unavailable</MenuItem>
+        </MenuContent>
+      </Menu>,
+    )
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Actions' }), { key: 'ArrowDown' })
+    const first = await screen.findByRole('menuitem', { name: 'First' })
+    const last = screen.getByRole('menuitem', { name: 'Last' })
+    await waitFor(() => expect(first).toHaveFocus())
+    fireEvent.keyDown(first, { key: 'ArrowDown' })
+    await waitFor(() => expect(last).toHaveFocus())
+    fireEvent.keyDown(last, { key: 'ArrowDown' })
+    expect(loopFocus === false ? last : first).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' })
+    await waitFor(() => expect(loopFocus === false ? first : last).toHaveFocus())
+  },
+)

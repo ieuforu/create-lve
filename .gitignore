@@ -8,6 +8,9 @@ dist
 
 *.log
 
+template-*/**/.env
+template-*/**/.env.*
+!template-react/.env.example
 template-*/pnpm-lock.yaml
 template-*/.tanstack/
 template-*/coverage/

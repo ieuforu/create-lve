@@ -1,6 +1,7 @@
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
+import { Dialog, DialogContent, DialogTitle } from './dialog'
 import { TagInput } from './tag-input'
 
 function setup(disabled = false) {
@@ -76,6 +77,28 @@ test('backspace focuses a removable tag first, arrows navigate, escape returns t
   key('Backspace')
   expect(values()).toEqual(['Red'])
   expect(input).toHaveFocus()
+})
+
+test('Escape returns from a tag to the editor before dismissing its dialog', async () => {
+  const onOpenChange = vi.fn()
+  const { getByRole, queryByRole } = render(
+    <Dialog defaultOpen onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogTitle>Preferences</DialogTitle>
+        <TagInput label="Colors" value={['Red']} onValueChange={vi.fn()} />
+      </DialogContent>
+    </Dialog>,
+  )
+  const input = getByRole('textbox', { name: 'Colors' })
+  await waitFor(() => expect(input).toHaveFocus())
+  fireEvent.keyDown(input, { key: 'Backspace' })
+  const remove = getByRole('button', { name: 'Remove Red' })
+  expect(remove).toHaveFocus()
+  fireEvent.keyDown(remove, { key: 'Escape' })
+  expect(onOpenChange).not.toHaveBeenCalled()
+  expect(input).toHaveFocus()
+  fireEvent.keyDown(input, { key: 'Escape' })
+  await waitFor(() => expect(queryByRole('dialog')).not.toBeInTheDocument())
 })
 
 test('disabled tags are not editable or submitted', () => {

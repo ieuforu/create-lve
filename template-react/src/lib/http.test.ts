@@ -68,7 +68,7 @@ describe('HTTP errors and retries', () => {
     const fetch = vi.fn().mockImplementation(async () => jsonResponse({ message: 'Busy' }, 503))
     try {
       await expect(
-        queryClient.fetchQuery({
+        queryClient.query({
           queryKey: ['retry-contract'],
           queryFn: ({ signal }) => apiGet('users', { prefix: options.prefix, fetch, signal }),
           retryDelay: 0,
@@ -88,7 +88,7 @@ describe('HTTP errors and retries', () => {
         .mockImplementation(async () => jsonResponse({ message: 'Client error' }, status))
       try {
         await expect(
-          queryClient.fetchQuery({
+          queryClient.query({
             queryKey: ['retry-contract-4xx', status],
             queryFn: ({ signal }) => apiGet('users', { prefix: options.prefix, fetch, signal }),
             retryDelay: 0,
@@ -107,7 +107,7 @@ describe('HTTP errors and retries', () => {
       .mockImplementation(async () => jsonResponse({ message: 'Retryable' }, status))
     try {
       await expect(
-        queryClient.fetchQuery({
+        queryClient.query({
           queryKey: ['retry-contract-transient', status],
           queryFn: ({ signal }) => apiGet('users', { prefix: options.prefix, fetch, signal }),
           retryDelay: 0,
@@ -124,7 +124,7 @@ describe('HTTP errors and retries', () => {
     const malformedFetch = vi.fn().mockImplementation(async () => new Response('not JSON'))
     try {
       await expect(
-        queryClient.fetchQuery({
+        queryClient.query({
           queryKey: ['retry-contract-network'],
           queryFn: ({ signal }) =>
             apiGet('users', { prefix: options.prefix, fetch: networkFetch, signal }),
@@ -134,7 +134,7 @@ describe('HTTP errors and retries', () => {
       expect(networkFetch).toHaveBeenCalledTimes(2)
 
       await expect(
-        queryClient.fetchQuery({
+        queryClient.query({
           queryKey: ['retry-contract-syntax'],
           queryFn: ({ signal }) =>
             apiGet('users', { prefix: options.prefix, fetch: malformedFetch, signal }),

@@ -1,10 +1,12 @@
+import { noop } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { ContractsPage } from '#/features/contracts/ContractsPage'
-import { titleQuery } from '#/features/contracts/queries'
+import { panelQuery, titleQuery } from '#/features/contracts/queries'
 
 export const Route = createFileRoute('/contracts')({
-  loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(titleQuery)
+  loader: async ({ context: { queryClient } }) => {
+    void queryClient.query(panelQuery).catch(noop)
+    await queryClient.query({ ...titleQuery, staleTime: 'static' })
   },
   component: ContractsPage,
 })

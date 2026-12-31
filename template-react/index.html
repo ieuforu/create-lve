@@ -19,10 +19,55 @@
         }
       } catch {}
     </script>
+    <style>
+      #boot-status {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        text-align: center;
+        font:
+          0.875rem/1.5 system-ui,
+          sans-serif;
+        color: var(--muted-foreground, CanvasText);
+      }
+      #boot-status button {
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      #root:not(:empty) + #boot-status {
+        display: none;
+      }
+    </style>
   </head>
 
   <body>
     <div id="root"></div>
+    <div id="boot-status" role="status">
+      <noscript>Enable JavaScript to use this app.</noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      {
+        const status = document.getElementById('boot-status')
+        // Vite prepends its dev client in the head and moves the entry there in production.
+        const selector = 'script[type="module"][src]'
+        const entry = document.body.querySelector(selector) ?? document.head.querySelector(selector)
+        const loading = setTimeout(() => {
+          if (document.querySelector('#root:empty')) status.textContent = 'Loading…'
+        }, 150)
+        entry.addEventListener('error', () => {
+          clearTimeout(loading)
+          status.textContent = 'Could not load the app. Check your connection.'
+          const retry = document.createElement('button')
+          retry.textContent = 'Reload page'
+          retry.onclick = () => location.reload()
+          status.append(retry)
+        })
+      }
+    </script>
   </body>
 </html>

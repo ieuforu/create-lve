@@ -46,6 +46,9 @@ export function subscribeColorSchemeSync(): () => void {
     }
   }
   window.addEventListener('storage', onStorage)
+  // Another tab may have changed the preference while the entry script was loading.
+  const stored = getStoredScheme()
+  if (stored !== getRenderedScheme()) applySchemeMeta(stored)
   return () => window.removeEventListener('storage', onStorage)
 }
 

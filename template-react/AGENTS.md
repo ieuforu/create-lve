@@ -87,9 +87,10 @@ shared infrastructure, keeping framework-neutral core modules (`http.ts`,
 - Define one feature-owned `queryOptions` factory per read. Include every input
   that changes the result in the key. Pass Query's `signal` to the HTTP call.
   Keep retries in Query. Avoid duplicating server data in a store or loader result.
-- For required content, await `context.queryClient.ensureQueryData(options)` in
-  the route loader and read the same options via `useSuspenseQuery` in the feature.
-  Use `fetchQuery` instead when navigation must wait for stale data to refresh.
+- For required content, use `await queryClient.query({ ...options, staleTime: 'static' })`
+  in the route loader to reuse cached data. Use `await queryClient.query(options)`
+  when navigation must wait for stale data to refresh. Read the original
+  options via `useSuspenseQuery` in the feature.
 - Use `apiGetRequired` for reads that require JSON. It rejects an empty body.
   Explicit JSON null is valid. Validate untrusted payloads in the feature before
   caching. A generic type argument alone does not check the response at runtime.
@@ -126,13 +127,12 @@ Selectors must return primitives or existing references. Update state immutably;
   reusable `queryOptions` / `infiniteQueryOptions` that forward `({ signal })`
   into `#/lib/http` (for example `apiGet('/items', { signal })`) and consume
   them with TanStack Query (`useQuery`, `useSuspenseQuery`, `useInfiniteQuery`).
-  HTTP helpers intentionally return `Promise<T | undefined>` to preserve HTTP
-  204 / empty-body semantics; because TanStack Query rejects `undefined` query
-  data, narrow or validate the payload (or throw on unexpected empty bodies)
-  inside `queryFn`.
-- Start URL-known requests early in route `loader` via
-  `context.queryClient.prefetchQuery` or `ensureQueryData` instead of waiting
-  for child components to mount in a waterfall.
+  `apiGetRequired` returns `Promise<T>`. Other HTTP helpers return
+  `Promise<T | undefined>` for optional bodies. Handle empty responses
+  inside `queryFn` because TanStack Query rejects undefined data.
+- Start independent reads before awaiting required data in the route loader.
+  Use `void context.queryClient.query(options).catch(noop)` with `noop` from
+  `@tanstack/react-query` so a panel failure stays local to its boundary.
 - Keep one canonical `queryKey` per remote resource across the app. Invalidate
   or update it through `queryClient`; never mirror version counters in a client
   store just to re-trigger a query.

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { responseGate } from './responseGate.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/title', (route) => route.fulfill({ json: 'Workspace' }))
@@ -15,18 +16,26 @@ test('the not-found action navigates through the router without a reload', async
   await expect(page.locator('html')).toHaveAttribute('data-route-test', 'ready')
 })
 
-test('loader shares the cache and a failed panel recovers independently', async ({ page }) => {
+test('a slow panel never blocks the title and retries independently', async ({ page }) => {
   let titles = 0,
     panels = 0
+  const { gate, release } = responseGate()
   await page.route('**/api/title', (route) => {
     titles++
     return route.fallback()
   })
-  await page.route('**/api/panel', (route) =>
-    ++panels === 1 ? route.fulfill({ status: 404 }) : route.fallback(),
-  )
-  await page.goto('/contracts')
-  await expect(page.getByRole('heading', { name: 'Workspace' })).toBeVisible()
+  await page.route('**/api/panel', async (route) => {
+    if (++panels > 1) return route.fallback()
+    await gate
+    await route.fulfill({ status: 404 })
+  })
+  try {
+    await page.goto('/contracts')
+    await expect(page.getByRole('heading', { name: 'Workspace' })).toBeVisible()
+    await expect(page.getByText('Loading', { exact: true })).toBeVisible()
+  } finally {
+    release()
+  }
   await page.getByRole('button', { name: 'Retry panel' }).click()
   await expect(page.getByText('Panel data')).toBeVisible()
   expect(titles).toBe(1)

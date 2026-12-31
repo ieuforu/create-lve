@@ -1,6 +1,6 @@
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { cva, type VariantProps } from 'class-variance-authority'
-import type { ComponentProps } from 'react'
+import { createContext, useContext, type ComponentProps } from 'react'
 
 import { cn } from '#/lib/utils'
 
@@ -14,6 +14,8 @@ import overlayStyles from './overlay.module.css'
 import { skipDisabled } from './skipDisabled'
 import { typography } from './typography'
 
+const MenuLoopFocus = createContext(true)
+
 export function Menu<Payload = unknown>({
   // Let an outside click dismiss the menu and reach its target in one gesture.
   modal = false,
@@ -21,7 +23,11 @@ export function Menu<Payload = unknown>({
   ...props
 }: MenuPrimitive.Root.Props<Payload>) {
   const handleOpenChange = usePopupFocus(onOpenChange)
-  return <MenuPrimitive.Root {...props} modal={modal} onOpenChange={handleOpenChange} />
+  return (
+    <MenuLoopFocus value={props.loopFocus ?? true}>
+      <MenuPrimitive.Root {...props} modal={modal} onOpenChange={handleOpenChange} />
+    </MenuLoopFocus>
+  )
 }
 
 export const MenuTrigger = MenuPrimitive.Trigger
@@ -29,23 +35,25 @@ export const MenuGroup = MenuPrimitive.Group
 
 export function MenuSub({ onOpenChange, ...props }: MenuPrimitive.SubmenuRoot.Props) {
   return (
-    <MenuPrimitive.SubmenuRoot
-      {...props}
-      onOpenChange={(open, details) => {
-        // A diagonal crossing can queue a sibling hover before the pointer lands
-        // in this menu. Ignore that stale close only while it still owns focus.
-        const trigger = details.trigger
-        if (!open && details.reason === 'sibling-open' && trigger) {
-          const id = trigger.getAttribute('aria-controls')
-          const popup = id && trigger.ownerDocument.getElementById(id)
-          if (popup && popup.matches(':hover:focus-within')) {
-            details.cancel()
-            return
+    <MenuLoopFocus value={props.loopFocus ?? true}>
+      <MenuPrimitive.SubmenuRoot
+        {...props}
+        onOpenChange={(open, details) => {
+          // A diagonal crossing can queue a sibling hover before the pointer lands
+          // in this menu. Ignore that stale close only while it still owns focus.
+          const trigger = details.trigger
+          if (!open && details.reason === 'sibling-open' && trigger) {
+            const id = trigger.getAttribute('aria-controls')
+            const popup = id && trigger.ownerDocument.getElementById(id)
+            if (popup && popup.matches(':hover:focus-within')) {
+              details.cancel()
+              return
+            }
           }
-        }
-        onOpenChange?.(open, details)
-      }}
-    />
+          onOpenChange?.(open, details)
+        }}
+      />
+    </MenuLoopFocus>
   )
 }
 
@@ -69,6 +77,7 @@ export function MenuContent({
   onKeyDownCapture,
   ...props
 }: MenuContentProps) {
+  const loopFocus = useContext(MenuLoopFocus)
   const baseClass =
     'max-h-(--available-height) min-w-[min(18.75rem,var(--available-width))] overflow-y-auto overscroll-contain scroll-py-1.5 wrap-anywhere max-w-(--available-width) rounded-lg bg-popover p-1.5 text-popover-foreground shadow-overlay forced-colors:outline outline-none'
 
@@ -86,7 +95,7 @@ export function MenuContent({
           data-slot="menu-content"
           onKeyDownCapture={(event) => {
             onKeyDownCapture?.(event)
-            skipDisabled(event, 'menuitem')
+            skipDisabled(event, 'menuitem', loopFocus)
           }}
           className={mergeClassName(className, baseClass, overlayStyles.popup)}
           {...props}

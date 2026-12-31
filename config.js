@@ -2,7 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { stripVTControlCharacters } from 'node:util'
 import fs from 'fs-extra'
-import { execSync, spawn } from 'node:child_process'
+import { execFileSync, execSync, spawn } from 'node:child_process'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -64,21 +64,37 @@ async function applyProjectTransform(ctx) {
   }
 }
 
-async function cleanupTemplate(ctx) {
-  const toRemove = [
-    'pnpm-lock.yaml',
-    'node_modules',
-    'dist',
-    '.tanstack',
-    'coverage',
-    'playwright-report',
-    'test-results',
-  ]
-  await Promise.all(toRemove.map((file) => fs.remove(path.join(ctx.targetDir, file))))
+function isGitMetadata(name) {
+  return name.toLowerCase() === '.git'
+}
 
+// Bare repositories and separate Git directories need not be named .git.
+function isGitDirectory(directory) {
+  return ['HEAD', 'objects', 'refs'].every((name) =>
+    fs.lstatSync(path.join(directory, name), { throwIfNoEntry: false }),
+  )
+}
+
+async function assertSafeToClear(targetDir, signal) {
+  // Check the entire tree before removing the first entry. Never descend into links.
+  const pending = [targetDir]
+  while (pending.length) {
+    signal?.throwIfAborted()
+    const directory = pending.pop()
+    const children = await fs.readdir(directory, { withFileTypes: true })
+    for (const child of children) {
+      if (isGitMetadata(child.name) || (child.name === 'HEAD' && isGitDirectory(directory))) {
+        throw new Error(`目录中包含 Git 仓库，不能清空：${directory}。请使用空子目录。`)
+      }
+      if (child.isDirectory()) pending.push(path.join(directory, child.name))
+    }
+  }
+}
+
+async function initializeProject(ctx) {
   if (ctx.initGit) {
     try {
-      execSync('git init', { cwd: ctx.targetDir, stdio: 'ignore' })
+      execFileSync('git', ['init'], { cwd: ctx.targetDir, stdio: 'ignore' })
     } catch {}
   }
 
@@ -88,20 +104,13 @@ async function cleanupTemplate(ctx) {
   }
 }
 
-async function installDependencies(
-  ctx,
-  { signal, onStep = (_title, _completed, task) => task() } = {},
-) {
-  await onStep('安装依赖', '依赖已安装', () =>
-    runTask(ctx.pkgManager, ['install'], ctx.targetDir, { signal }),
-  )
-}
-
 export {
   __dirname,
   runTask,
   getPackageManagerVersion,
   applyProjectTransform,
-  cleanupTemplate,
-  installDependencies,
+  assertSafeToClear,
+  initializeProject,
+  isGitDirectory,
+  isGitMetadata,
 }

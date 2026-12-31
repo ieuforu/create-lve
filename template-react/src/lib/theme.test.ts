@@ -106,7 +106,9 @@ describe('theme utilities', () => {
   })
 
   it('syncs meta tag on cross-tab storage events until unsubscribed', () => {
+    localStorage.setItem('color-scheme', 'light')
     const unsubscribe = subscribeColorSchemeSync()
+    expect(document.documentElement.dataset.theme).toBe('light')
 
     localStorage.setItem('color-scheme', 'dark')
     window.dispatchEvent(new StorageEvent('storage', { key: 'color-scheme' }))

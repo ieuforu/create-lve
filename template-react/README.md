@@ -1,7 +1,18 @@
 # React Starter
 
-A deliberately small React starter with one architectural path and no demo
-application hidden inside it.
+## Start your app
+
+1. Run `pnpm install` if you skipped installation, then `pnpm dev`.
+2. Replace `src/features/home/HomePage.tsx`. Keep the `HomePage` export or
+   update the import in `src/routes/index.tsx`. Once you remove the starter
+   artwork, delete the unused `Circuit.tsx`, `circuit.module.css`,
+   `react-vite.svg` and `layers.svg` beside it.
+3. Set the language, title and description in `index.html` and replace
+   `public/favicon.svg`.
+4. Vite forwards `/api` requests to `http://localhost:3000` during development.
+   Change the proxy target in `vite.config.ts` or copy `.env.example` to
+   `.env.local` and set `VITE_API_URL` to a public API base URL. Restart
+   the dev server after changing it.
 
 ## Flow
 
@@ -35,33 +46,33 @@ state. Add a store only when the application develops a real cross-feature need.
 - Local Base UI (`@base-ui/react`) primitives, Mint `light-dark()` semantic tokens, Tailwind CSS v4, `cn`, and `cva`
 - Vitest, Testing Library, Oxlint (`ds/no-restyle`), and Oxfmt
 
-## Commands
+## Check and deploy
 
-```bash
-pnpm dev
-pnpm check
-pnpm typecheck
-pnpm build
-pnpm test:e2e
-```
+Run `pnpm check` for formatting, lint, types and unit tests. Install Chromium
+once with `pnpm exec playwright install chromium`, then run `pnpm test:e2e`
+to check navigation against a production build. Tests for the starter layout
+and copy live upstream in create-lve, so you can replace the home page
+without editing tests.
 
 Route generation runs as part of the typecheck, test and build commands. Do not
 edit or commit `src/routeTree.gen.ts`.
 
-The minimal starter home page lives in `src/features/home/HomePage.tsx`. The `/`
-route only maps the URL to that feature, making it a compact reference for the
-intended project structure.
-
-`src/lib/http.ts` provides a typed Ky client for future APIs. TanStack Query owns
-retry policy. Ky retries are disabled by default to prevent multiplied attempts.
-Copy `.env.example` to `.env.local` to override the public API base URL.
+Run `pnpm build` and publish `dist/`. Configure your host to serve
+`index.html` for client-side routes on direct visits. Keep API and asset
+requests outside this fallback. Set `Cache-Control: no-cache` on HTML so
+a reload can pick up new hashed assets after a deployment. If the entry
+script or a route chunk fails to load, the user can reload the current URL.
+Ordinary loader failures offer an in-place retry.
 
 ## Adding a feature
+
+`src/lib/http.ts` provides a typed Ky client for API requests. TanStack Query owns
+retry policy. Ky retries are disabled by default to prevent multiplied attempts.
 
 Define the query once inside the feature. For example, a project detail page
 can share the same cache key across navigation and rendering. Forward the Query
 signal so explicit cancellation reaches Ky. Leaving a route does not by itself
-cancel a shared `ensureQueryData` request.
+cancel a shared loader request.
 
 ```ts
 import { queryOptions } from '@tanstack/react-query'
@@ -76,12 +87,23 @@ export function projectQuery(id: string) {
 }
 ```
 
-In the route loader, await `context.queryClient.ensureQueryData(projectQuery(params.id))`.
-In the feature, read `useSuspenseQuery(projectQuery(id))`. The HTTP helper requires
-a body. Check its shape in the feature when processing untrusted JSON.
+In the route loader, start independent reads in parallel and wait only for
+required content. Import `noop` from `@tanstack/react-query`.
 
-Keep independent panels inside `QueryBoundary` from `#/components/QueryBoundary`.
-A failed panel can then retry without restarting the whole page.
+```ts
+const { queryClient } = context
+void queryClient.query(panelQuery(params.id)).catch(noop)
+await queryClient.query({ ...projectQuery(params.id), staleTime: 'static' })
+```
+
+The loader reuses cached data when available. To wait for stale data to
+refresh, use `await queryClient.query(projectQuery(params.id))` instead.
+In the feature, read `useSuspenseQuery(projectQuery(id))`. `apiGetRequired`
+rejects empty responses. Validate untrusted JSON in the query function before
+caching it.
+
+Wrap the panel in `QueryBoundary` from `#/components/QueryBoundary` so it
+can retry without restarting the whole page.
 
 ```tsx
 <QueryBoundary
@@ -178,7 +200,7 @@ For mutually exclusive options, `RadioGroup` lays out choices horizontally by de
 
 Use a labelled `Checkbox` for each option. For a group, derive `checked` from all options and `indeterminate` from a partial selection. Update the children in `onCheckedChange`. Only checked fields submit.
 
-Open a closed `Select`, `DatePicker` or `DateRangePicker` with Space or an up/down arrow. Enter confirms inside the popup. Typing on a closed select leaves its value unchanged. Search is enabled above 15 initial `items`. Set `searchable` explicitly for asynchronous or JSX-only lists. Localize `searchLabel` and `emptyMessage` on `SelectContent`.
+Open a closed `Select`, `DatePicker` or `DateRangePicker` with Space or an up/down arrow. Enter confirms inside the popup. Typing on a closed select leaves its value unchanged. Search is enabled above 15 initial `items`. Set `searchable` from the first render for asynchronous or JSX-only lists. Changing it remounts the control. Search results can highlight disabled options, but Enter cannot select them. Localize `searchLabel` and `emptyMessage` on `SelectContent`.
 
 Use `<CopyButton aria-label="Copy link" copyValue={url} />` for a standalone action. `CopyTooltip` wraps non-interactive content in a button. Both come from `#/components/ui/copy-tooltip`.
 
@@ -295,7 +317,7 @@ over `--brand-soft`.
 `src/components/ui/controlSizes.ts`. Both use `--input` and `--input-hover`
 for outline borders. An editable input shows `--input-focus` while editing.
 A select shows a `--ring` outline on keyboard focus. Pass `aria-invalid`
-to preserve the `--destructive` border through hover and focus.
+to preserve the `--input-invalid` border through hover and focus.
 
 ## Responsive layout
 
@@ -351,9 +373,8 @@ level from the document structure. Use `cn` to add color or alignment.
 Keep normal letter spacing for mixed scripts. Set `lang` on the page or
 passage so the browser can apply language-specific line breaks. Density
 changes control padding and minimum heights independently of text size.
-For buttons and fields the three steps are 13 / 18, 14 / 20 and 15 / 22.
-The large control keeps the `--text-body` token. Editable inputs use 16 / 24
-on coarse pointers.
+Buttons, select triggers and default sans-serif inputs use 14 / 20 at all
+three sizes. On coarse pointers, `Input` uses 16 / 20.
 
 For RTL, set `dir="rtl"` on the document and wrap the app in
 `<DirectionProvider direction="rtl">` from `@base-ui/react/direction-provider`

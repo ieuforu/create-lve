@@ -7,9 +7,12 @@ import path from 'node:path'
 import {
   __dirname,
   applyProjectTransform,
-  cleanupTemplate,
+  assertSafeToClear,
   getPackageManagerVersion,
-  installDependencies,
+  initializeProject,
+  runTask,
+  isGitDirectory,
+  isGitMetadata,
 } from './config.js'
 
 const { version } = fs.readJsonSync(new URL('./package.json', import.meta.url))
@@ -58,7 +61,8 @@ function printHelp() {
   pnpm create lve my-app --no-install
   pnpm create lve --yes --no-install
 
-非空目录始终需要确认；选择保留或取消会直接结束。`)
+仅含 .git 的目录可直接使用，已有其他文件的 Git 仓库或包含仓库的目录不会被清空。
+其他非空目录始终需要确认；选择保留或取消会直接结束。`)
 }
 
 function printIntro() {
@@ -100,6 +104,9 @@ function validateDirectory(value) {
   const target = path.resolve(value.trim())
   if (target === path.parse(target).root) return '请选择一个项目目录，不能使用磁盘根目录。'
   const canonicalTarget = canonicalPath(target)
+  if ([target, canonicalTarget].some((dir) => dir.split(path.sep).some(isGitMetadata))) {
+    return '不能在 .git 内创建项目，请换一个目录。'
+  }
   const canonicalInstallDir = fs.realpathSync.native(__dirname)
   if (
     isWithin(canonicalInstallDir, canonicalTarget) ||
@@ -107,7 +114,7 @@ function validateDirectory(value) {
   ) {
     return '请选择独立的项目目录，不能覆盖 create-lve 自身的安装目录。'
   }
-  if (fs.existsSync(target) && !fs.lstatSync(target).isDirectory()) {
+  if (fs.lstatSync(target, { throwIfNoEntry: false })?.isDirectory() === false) {
     return '该路径已被文件或符号链接占用，请换一个目录。'
   }
 }
@@ -117,8 +124,14 @@ function answer(value) {
   return value
 }
 
-async function confirmOverwrite(targetDir) {
-  if (!fs.existsSync(targetDir) || fs.readdirSync(targetDir).length === 0) return false
+async function entriesToClear(targetDir) {
+  if (!fs.existsSync(targetDir)) return []
+  const entries = fs.readdirSync(targetDir)
+  if (!entries.length) return []
+  if (entries.some(isGitMetadata)) {
+    if (entries.length === 1) return []
+    throw new Error(`Git 仓库已有其他文件，不能清空：${targetDir}。请使用空子目录。`)
+  }
   if (!interactive)
     throw new Error(`目录非空：${targetDir}。请在交互终端确认清空，或换一个空目录。`)
   p.log.warn(`目录非空，清空会删除其中的所有内容：\n${targetDir}`)
@@ -131,7 +144,7 @@ async function confirmOverwrite(targetDir) {
     }),
   )
   if (!overwrite) throw new Cancelled('已保留原目录，创建结束。')
-  return true
+  return entries
 }
 
 function packageName(targetDir) {
@@ -144,10 +157,22 @@ function packageName(targetDir) {
   return !name || ['node_modules', 'favicon.ico'].includes(name) ? 'react-app' : name
 }
 
-function hasGitAncestor(targetDir) {
-  let current = path.dirname(targetDir)
+function directorySnapshot(directory) {
+  const stat = fs.lstatSync(directory, { bigint: true, throwIfNoEntry: false })
+  return { path: canonicalPath(directory), dev: stat?.dev, ino: stat?.ino, ctime: stat?.ctimeNs }
+}
+
+function checkTarget(directory, before) {
+  const now = directorySnapshot(directory)
+  if (Object.keys(before).some((key) => before[key] !== now[key])) {
+    throw new Error('项目目录已发生变化，已停止创建。')
+  }
+}
+
+function isInsideGitRepository(current) {
   while (true) {
-    if (fs.existsSync(path.join(current, '.git'))) return true
+    if (isGitDirectory(current)) throw new Error('不能在 Git 元数据目录内创建项目，请换一个目录。')
+    if (fs.lstatSync(path.join(current, '.git'), { throwIfNoEntry: false })) return true
     const parent = path.dirname(current)
     if (parent === current) return false
     current = parent
@@ -173,20 +198,6 @@ function nextCommand({ targetDir, pkgManager }, needsInstall) {
     `${pkgManager} dev`,
   ]
   return commands.join(process.platform === 'win32' ? '; ' : ' && ')
-}
-
-async function runStep(title, completed, task) {
-  const spinner = interactive ? p.spinner() : undefined
-  if (spinner) spinner.start(title)
-  else p.log.step(title)
-  try {
-    const result = await task()
-    if (spinner) spinner.stop(completed)
-    return result
-  } catch (error) {
-    if (spinner && !spinner.isCancelled) spinner.error(`${title}失败`)
-    throw error
-  }
 }
 
 async function main() {
@@ -216,14 +227,16 @@ async function main() {
   if (!projectPath.trim()) throw new Error('项目目录不能为空。')
   const targetDir = path.resolve(projectPath.trim())
   if (directory || flags.default) p.log.step(`项目目录  ${projectPath.trim()}`)
-  const shouldOverwrite = await confirmOverwrite(targetDir)
+  const before = directorySnapshot(targetDir)
+  const insideGit = isInsideGitRepository(before.path)
+  const toClear = await entriesToClear(targetDir)
   const ctx = {
     name: packageName(targetDir),
     targetDir,
     templateDir: path.join(__dirname, 'template-react'),
     pkgManager: 'pnpm',
     pkgManagerVersion: undefined,
-    initGit: flags.git && !hasGitAncestor(targetDir),
+    initGit: flags.git && !insideGit,
   }
   if (!fs.existsSync(ctx.templateDir)) throw new Error('未找到 React 模板，请重新安装 create-lve。')
   // Check the installer before making any changes to the target directory.
@@ -237,42 +250,53 @@ async function main() {
   let installed = false
   const startedAt = performance.now()
   try {
-    await runStep('创建项目文件', '项目文件已生成', async () => {
-      controller.signal.throwIfAborted()
-      if (shouldOverwrite) await fs.emptyDir(targetDir)
-      controller.signal.throwIfAborted()
-      await fs.ensureDir(targetDir)
-      await fs.copy(ctx.templateDir, targetDir, {
-        filter: (source) => {
-          const relative = path.relative(ctx.templateDir, source)
-          return (
-            relative !== path.join('src', 'routeTree.gen.ts') &&
-            ![
-              'node_modules',
-              'dist',
-              '.git',
-              '.tanstack',
-              'pnpm-lock.yaml',
-              'coverage',
-              'playwright-report',
-              'test-results',
-            ].includes(relative.split(path.sep)[0])
-          )
-        },
-      })
-      controller.signal.throwIfAborted()
-      await cleanupTemplate(ctx)
-      await applyProjectTransform(ctx)
-      ready = true
+    // Keep the terminal in normal mode so Ctrl+C reaches the abort handler.
+    p.log.step('创建项目文件')
+    controller.signal.throwIfAborted()
+    checkTarget(targetDir, before)
+    if (toClear.length) {
+      await assertSafeToClear(before.path, controller.signal)
+      checkTarget(targetDir, before)
+      for (const entry of toClear) {
+        controller.signal.throwIfAborted()
+        await fs.remove(path.join(before.path, entry))
+      }
+    }
+    controller.signal.throwIfAborted()
+    await fs.ensureDir(targetDir)
+    await fs.copy(ctx.templateDir, targetDir, {
+      overwrite: false,
+      errorOnExist: true,
+      filter: (source) => {
+        const relative = path.relative(ctx.templateDir, source)
+        const name = path.basename(source)
+        if (relative === '.env.example') return true
+        if (name === '.DS_Store' || /^\.env(?:\.|$)/i.test(name)) return false
+        return (
+          relative !== path.join('src', 'routeTree.gen.ts') &&
+          ![
+            'node_modules',
+            'dist',
+            '.git',
+            '.tanstack',
+            'pnpm-lock.yaml',
+            'coverage',
+            'playwright-report',
+            'test-results',
+          ].includes(relative.split(path.sep)[0])
+        )
+      },
     })
+    controller.signal.throwIfAborted()
+    if (ctx.initGit) ctx.initGit = !isInsideGitRepository(before.path)
+    await initializeProject(ctx)
+    await applyProjectTransform(ctx)
+    ready = true
     if (flags.install) {
-      await installDependencies(ctx, {
-        signal: controller.signal,
-        onStep: async (title, completed, task) => {
-          await runStep(title, completed, task)
-          installed = true
-        },
-      })
+      controller.signal.throwIfAborted()
+      p.log.step('安装依赖')
+      await runTask(ctx.pkgManager, ['install'], targetDir, { signal: controller.signal })
+      installed = true
     }
     controller.signal.throwIfAborted()
     const elapsed = ((performance.now() - startedAt) / 1000).toFixed(1)

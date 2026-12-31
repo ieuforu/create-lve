@@ -38,18 +38,25 @@ function run(command, args, cwd = repoDir) {
   assert.equal(result.status, 0, `${command} ${args.join(' ')} failed`)
 }
 
-// Measure the clean starter before adding the repository-only contract route.
-function reportAssets(target) {
+// Allow some dependency drift above the clean starter build.
+const gzipBudgetKiB = { '.js': 155, '.css': 19 }
+
+function checkAssets(target) {
   const dir = path.join(target, 'dist', 'assets')
-  const files = readdirSync(dir)
-  for (const ext of ['.js', '.css']) {
+  const files = readdirSync(dir, { recursive: true })
+  for (const [ext, limit] of Object.entries(gzipBudgetKiB)) {
     const assets = files.filter((name) => name.endsWith(ext))
+    assert.ok(assets.length, `No ${ext} chunks found in dist/assets. Check the build output path.`)
     const bytes = assets.reduce(
       (sum, name) => sum + gzipSync(readFileSync(path.join(dir, name))).length,
       0,
     )
     console.log(
-      `Starter assets ${ext} · ${assets.length} files · ${(bytes / 1024).toFixed(1)} KiB gzip across all chunks`,
+      `Starter assets ${ext} · ${assets.length} files · ${(bytes / 1024).toFixed(1)} / ${limit} KiB gzip across all chunks`,
+    )
+    assert.ok(
+      bytes <= limit * 1024,
+      `Starter ${ext} (${bytes} bytes) exceeds the ${limit} KiB gzip budget. Inspect the build output for new imports or dependency changes.`,
     )
   }
 }
@@ -78,7 +85,7 @@ try {
   run(pnpm, ['--dir', target, 'build'])
   assert.equal(existsSync(path.join(target, 'src/routeTree.gen.ts')), true)
   run(pnpm, ['--dir', target, 'check'])
-  reportAssets(target)
+  checkAssets(target)
   if (browser) {
     cpSync(path.join(repoDir, 'test/contracts'), target, {
       recursive: true,

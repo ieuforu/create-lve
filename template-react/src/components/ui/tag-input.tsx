@@ -76,8 +76,10 @@ export function TagInput(props: TagInputProps) {
           event.shiftKey
         )
           return
-        if (input.current && tagKey(props, input.current, event.target, event.key))
+        if (input.current && tagKey(props, input.current, event.target, event.key)) {
           event.preventDefault()
+          if (event.key === 'Escape') event.stopPropagation()
+        }
       }}
     >
       {value.map((tag, index) => {
