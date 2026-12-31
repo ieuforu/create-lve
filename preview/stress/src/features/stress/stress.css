@@ -1,0 +1,216 @@
+.lab {
+  --ink: light-dark(#087460, #68d6bb);
+  --wash: light-dark(#e0f1eb, #143b33);
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  height: 100dvh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lab aside {
+  display: flex;
+  flex-direction: column;
+  background: light-dark(#f6f8f7, #161b1a);
+  border-right: 1px solid var(--border);
+  gap: 12px;
+  padding: 24px 16px;
+  overflow: auto;
+}
+.lab h2,
+.lab-brand {
+  padding-inline: 8px;
+}
+.lab-brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 17px;
+  margin-bottom: 24px;
+}
+.lab-brand svg {
+  color: #087460;
+}
+.lab-room {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.lab-room:hover {
+  background: var(--muted);
+}
+.lab-room[aria-current='page'] {
+  color: var(--ink);
+  background: var(--wash);
+}
+.lab-room small {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.lab-initial {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  width: 32px;
+  height: 32px;
+  font: 600 14px monospace;
+}
+.lab-running {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.lab-config {
+  margin-block: auto 8px;
+}
+.lab-options {
+  display: flex;
+  gap: 4px;
+  margin: 10px 4px;
+  padding: 3px;
+  background: var(--muted);
+  border-radius: 12px;
+}
+.lab-options a {
+  flex: 1;
+  padding: 6px 0;
+  text-align: center;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.lab-options a[aria-current] {
+  background: var(--card);
+  box-shadow: 0 1px 4px #0001;
+  font-weight: 600;
+}
+.lab-config p {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.lab-meter {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding: 18px 8px 0;
+}
+.lab-meter progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--ink);
+}
+.lab-chat {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.lab-header,
+.lab-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lab-header {
+  padding: 17px 28px;
+  border-bottom: 1px solid var(--border);
+}
+.lab-actions {
+  justify-content: center;
+  padding: 8px 0;
+}
+.lab-timeline {
+  min-height: 0;
+  position: relative;
+}
+.lab-feed {
+  height: 100%;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+}
+.lab-column {
+  width: min(calc(100% - 36px), 740px);
+  margin-inline: auto;
+}
+.lab-jump {
+  position: absolute;
+  inset: auto 0 12px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.lab-jump button {
+  pointer-events: auto;
+  box-shadow: var(--shadow-overlay);
+}
+.stress-composer {
+  margin: 8px auto max(18px, env(safe-area-inset-bottom));
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 3px 14px #00000009;
+}
+.stress-composer kbd {
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .lab {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .lab aside {
+    padding: 6px;
+    gap: 0;
+    overflow: visible;
+    border-right: none;
+  }
+  .lab aside :is(h2, .lab-brand, .lab-config, .lab-meter, .lab-initial, small) {
+    display: none;
+  }
+  .lab nav {
+    display: flex;
+    gap: 2px;
+  }
+  .lab-room {
+    flex: 1;
+    padding: 8px 0;
+    gap: 3px;
+    justify-content: center;
+    margin: 0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .lab-running {
+    margin: 0;
+    width: 4px;
+    height: 4px;
+  }
+  .lab-header {
+    padding: 8px 12px;
+  }
+  .lab-actions {
+    padding: 2px 0;
+    gap: 0;
+  }
+  .lab-column {
+    width: calc(100% - 20px);
+  }
+  .stress-composer {
+    padding: 8px;
+    margin: 4px auto max(6px, env(safe-area-inset-bottom));
+  }
+}

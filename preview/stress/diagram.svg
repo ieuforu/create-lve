@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220"
+  role="img" aria-labelledby="title description" font-family="system-ui, sans-serif">
+  <title id="title">交互延迟变化（模拟数据）</title>
+  <desc id="description">横轴为经过的秒数，纵轴为毫秒。橙色方点代表逐条更新，深青色圆点代表按帧合并。两组曲线仅作示意。</desc>
+  <defs>
+    <linearGradient id="wash" x2="0" y2="1">
+      <stop stop-color="#f4fcf9"/>
+      <stop offset="1" stop-color="#e8f7f1"/>
+    </linearGradient>
+    <pattern id="grid" x="58" y="60" width="26" height="15" patternUnits="userSpaceOnUse">
+      <path d="M0 15V0H26" fill="none" stroke="#d5ebe3"/>
+    </pattern>
+    <marker id="square" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="5" refY="5">
+      <rect x="2" y="2" width="6" height="6" rx="1" fill="#fffaf4" stroke="#dc8249" stroke-width="2"/>
+    </marker>
+    <marker id="dot" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="5" refY="5">
+      <circle cx="5" cy="5" r="4" fill="#076b64" stroke="#f4fcf9" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="220" rx="14" fill="url(#wash)"/>
+  <g fill="#173f3a">
+    <text x="24" y="34" font-size="18" font-weight="650">交互延迟（毫秒）</text>
+    <rect x="177" y="13" width="80" height="28" rx="14" fill="#d8eee6"/>
+    <text x="217" y="32" font-size="14" text-anchor="middle">模拟数据</text>
+    <g font-size="15">
+      <text x="510" y="33">逐条更新</text>
+      <text x="630" y="33">按帧合并</text>
+    </g>
+  </g>
+
+  <rect x="58" y="60" width="624" height="120" fill="url(#grid)"/>
+  <path fill="none" stroke="#c5dfd6"
+    d="M58 60H682M58 90H682M58 120H682M58 150H682M58 180H682
+       M58 60V180M162 60V180M266 60V180M370 60V180M474 60V180M578 60V180M682 60V180"/>
+  <g fill="#476761" font-size="14" text-anchor="end">
+    <text x="46" y="65">120</text>
+    <text x="46" y="95">90</text>
+    <text x="46" y="125">60</text>
+    <text x="46" y="155">30</text>
+    <text x="46" y="185">0</text>
+    <g text-anchor="middle">
+      <text x="58" y="205">0</text>
+      <text x="162" y="205">2</text>
+      <text x="266" y="205">4</text>
+      <text x="370" y="205">6</text>
+      <text x="474" y="205">8</text>
+      <text x="578" y="205">10</text>
+      <text x="682" y="205">12 秒</text>
+    </g>
+  </g>
+
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#dc8249" marker-mid="url(#square)">
+      <path d="M470 27H485H500"/>
+      <polyline marker-start="url(#square)" marker-end="url(#square)"
+        points="58,137 110,114 162,124 214,88 266,106 318,96 370,71 422,104 474,94 526,80 578,102 630,114 682,92"/>
+    </g>
+    <g stroke="#076b64" marker-mid="url(#dot)">
+      <path d="M590 27H605H620"/>
+      <polyline marker-start="url(#dot)" marker-end="url(#dot)"
+        points="58,158 110,151 162,157 214,141 266,152 318,148 370,133 422,150 474,146 526,140 578,153 630,158 682,149"/>
+    </g>
+  </g>
+</svg>

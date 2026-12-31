@@ -2,6 +2,16 @@
 
 Selected milestones from the [create-lve](README.md) project history. The [release list](https://github.com/ieuforu/create-lve/releases) includes versioned release notes.
 
+## [v0.23.1](https://github.com/ieuforu/create-lve/releases/tag/v0.23.1)
+
+- The React starter now explains how to keep drafts and tasks alive across
+  navigation, isolate frequent updates, reconcile concurrent writes, and
+  prevent duplicate submissions.
+- A browser test checks that separate visits to the same URL restore their own
+  scroll positions. The [interaction stress tests](preview/stress/README.md)
+  cover streaming, cancellation, recovery, and long lists. Both stay in the
+  repository and add no runtime code or dependencies to generated projects.
+
 ## [v0.23.0](https://github.com/ieuforu/create-lve/releases/tag/v0.23.0)
 
 - The CLI preserves Git-only directories and refuses to clear populated repositories,

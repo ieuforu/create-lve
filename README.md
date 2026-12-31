@@ -72,7 +72,9 @@ It then adds [browser fixtures](https://github.com/ieuforu/create-lve/tree/main/
 exercises the production build in Chromium. CI repeats this with a fresh install.
 
 Keep product-specific behavior in the app. Reproduce shared failures with a
-focused unit test or browser fixture. The [Markdown example](https://github.com/ieuforu/create-lve/blob/main/preview/markdown/README.md)
+focused unit test or browser fixture. The
+[interaction stress tests](https://github.com/ieuforu/create-lve/blob/main/preview/stress/README.md),
+[Markdown example](https://github.com/ieuforu/create-lve/blob/main/preview/markdown/README.md),
 and [optional Mint comparisons](https://github.com/ieuforu/create-lve/blob/main/test/parity/README.md) stay outside the npm package.
 
 ## License

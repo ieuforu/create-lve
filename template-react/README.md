@@ -28,14 +28,15 @@ request → route → feature → ui + query
 
 Start a feature with the smallest useful file set. Add internal `components`,
 `queries`, `mutations`, `schema` or `types` only when those boundaries become
-real. Features do not import one another. When a business model gains a second
-feature consumer, promote its framework-neutral rules to `src/domain/<name>`;
-`src/lib` remains infrastructure rather than a domain catch-all. Oxlint enforces
-the primary dependency boundaries.
+real. Features do not import one another. Oxlint enforces the primary
+dependency boundaries.
 
-The starter does not install a global client-state library by default. Use
-TanStack Query for server state, TanStack Router for URL state and React for local
-state. Add a store only when the application develops a real cross-feature need.
+Use TanStack Query for server state, TanStack Router for URL state and React
+for local interactions. If a draft or client task must outlive its component,
+keep a store in the feature. Create it with `createStore` from `#/lib/store`
+and read it with `useStore` from `#/lib/useStore`. Move a model, its rules or
+its store to `src/domain/<name>` only when a second feature needs it. Keep
+domain code independent of React.
 
 ## Stack
 
@@ -115,6 +116,23 @@ can retry without restarting the whole page.
 </QueryBoundary>
 ```
 
+### Interactive features
+
+- **Frequent updates.** Subscribe in the smallest view that needs the value.
+  Select a primitive or an existing reference. Reuse unchanged rows when a
+  list grows. Process every event, even when batching display updates by frame.
+- **Concurrent writes.** Serialize conflicting edits to a record or reconcile
+  them with server state. Undo only the failed edit, keep newer changes and
+  show only feedback that still applies.
+- **Scrolling.** Keep [Router scroll restoration](https://tanstack.com/router/latest/docs/guide/scroll-restoration)
+  per history entry on ordinary pages. If a list restores its own position,
+  avoid a second adjustment by the router or browser. Keep the first visible
+  row’s ID and offset when earlier rows load or resize.
+- **Submissions.** Send clicks, form submissions and shortcuts through one
+  action that filters duplicates. Ignore submit-key auto-repeat and Enter
+  used to confirm IME input. Decide which tasks continue across navigation.
+  Discard late results from cancelled or replaced tasks.
+
 ## UI and tooling
 
 `pnpm typecheck` uses `tsrs` against the pinned TypeScript 7.1 baseline. Both
@@ -181,8 +199,9 @@ Relative links stay in the current tab. Absolute HTTP(S) links open a new tab
 with `noopener noreferrer`. Use `external={false}` for same-tab navigation or
 `external` to open a relative URL in a new tab.
 An explicit `target` wins. Disabled links have no destination or tab stop.
-For a pending action, `<Button loading={saving}>` keeps the label width and
-keyboard focus while preventing repeat activation.
+Use `<Button loading={saving}>` to block repeat activation of that button
+while preserving its label width and keyboard focus. If a control accepts
+further edits while saving, keep it enabled and show progress separately.
 
 ### Fields and feedback
 

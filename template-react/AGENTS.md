@@ -107,8 +107,8 @@ shared infrastructure, keeping framework-neutral core modules (`http.ts`,
 1. TanStack Query owns remote/server state.
 2. TanStack Router owns shareable URL state.
 3. React owns local interaction state.
-4. Use a small store only when a concrete client-state requirement cannot fit the
-   first three owners.
+4. Use a small feature store for client state with a lifetime independent of
+   components, even within a single feature (for example, drafts or active tasks).
 
 Build stores with `createStore` from `#/lib/store` and read them in React with
 `useStore` from `#/lib/useStore`. Keep a store in the feature that owns it, or in
@@ -116,10 +116,26 @@ Build stores with `createStore` from `#/lib/store` and read them in React with
 another store library unless a project has a concrete need these helpers cannot
 meet, and record that reason in the change that adds it.
 
-Selectors must return primitives or existing references. Update state immutably;
-`setState` skips subscribers when the next state is the same reference.
+Subscribe where a value is rendered and select only what that view needs.
+Selectors must return primitives or existing references. Update immutably and
+preserve unchanged row references. `setState` skips subscribers when the next
+state is the same reference. For rapid updates, process every business event
+in order. You may batch display updates per animation frame. Publish the
+final state on completion, cancellation or failure without waiting for a frame.
 
 ## Runtime invariants
+
+### Actions and concurrent writes
+
+- Route clicks, form submissions and shortcuts through one action. Reject
+  duplicate submissions there while allowing distinct edits. Ignore submit-key
+  auto-repeat and Enter used to confirm IME composition.
+- Decide which operations survive navigation and which to cancel. Ignore late
+  results from cancelled or replaced operations, even if abort fails.
+- Choose a write policy per resource. Serialize conflicting writes or reconcile
+  out-of-order responses against server state. Client sequence numbers alone
+  cannot guarantee server write order. Revalidate uncertain outcomes. Roll back
+  only the failed change, preserve newer edits and suppress stale feedback.
 
 ### Remote data and route loaders
 
@@ -152,6 +168,10 @@ Selectors must return primitives or existing references. Update state immutably;
 - Do not pair an urgent local `setState` remount `key` with an async router
   `navigate()` assuming the URL prop updates in the same frame. Never put query
   timestamps (`dataUpdatedAt`) in a component `key`.
+- Give each scroll region one restoration owner. Keep Router restoration per
+  history entry on ordinary pages, including repeat visits to the same URL.
+  When a list restores a visible item by ID and offset, prevent competing
+  router or browser adjustments in that region.
 
 ### Failure ownership and React Compiler
 
@@ -219,8 +239,9 @@ Selectors must return primitives or existing references. Update state immutably;
 - Use `IconButton` from the button module for square actions. Provide a meaningful
   `aria-label`. A tooltip adds context. Link extra help using `aria-describedby`
   and a matching content ID. Never depend on hover for the control's name.
-- Bind `Button loading` to the action's pending state. Keep its label stable.
-  Disabled actions use `--opacity-disabled`. Fields retain readable values.
+- Use `Button loading` to block repeat activation while an action is pending.
+  Keep the label stable. For controls that accept further edits, show progress
+  separately. Disabled actions use `--opacity-disabled`. Fields retain readable values.
 - Keep nested portals at `--layer-overlay` in opening order. Notifications use
   `--layer-toast`. Pass collision options via `positionerProps`. Preserve the
   primitive's focus management and check Escape returns to the correct opener.
